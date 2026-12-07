@@ -25,7 +25,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       let solved = "";
       if (label.startsWith("Play time")) {
         const prompt = await p.evaluate(() => { const el = [...document.querySelectorAll(".lyla-root div")].find((d) => d.style.textAlign === "center" && d.style.fontWeight === "900" && d.children.length === 0 && d.style.fontSize === "23px"); return el ? el.textContent : ""; });
-        if (/^Tap each/.test(prompt)) {
+        if (/^Tap (each|the butterflies)/.test(prompt)) {
           const n = await p.evaluate(() => document.querySelectorAll("button[data-count-item]").length);
           for (let k = 0; k < n; k++) { await p.evaluate((k) => { const b = document.querySelectorAll("button[data-count-item]")[k]; b && b.click(); }, k); await wait(120); }
         } else if (/Match/.test(prompt)) {
