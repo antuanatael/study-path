@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Study Path</title>
+    <meta name="description" content="Antua's study path: calculus, chemistry, biology, government, history, and an MBA track." />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E0E11" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Study Path" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <style>
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: #FFFFFF; }
+      @media (prefers-color-scheme: dark) { html, body { background: #0E0E11; } }
+      body { margin: 0; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+      button, input { -webkit-tap-highlight-color: transparent; }
+      button { touch-action: manipulation; }
+      #root { min-height: 100dvh; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Study Path needs JavaScript turned on.</noscript>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>
