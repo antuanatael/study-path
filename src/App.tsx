@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useGrokTheme } from "./kit";
 import type { ReactNode, CSSProperties, PointerEvent, GrokTheme } from "./kit";
+import { LKEY, LylaSection, cleanLyla, readLyla, saveLyla, lylaSeed } from "./lyla";
+import type { LylaProg } from "./lylaContent";
 
 type AnimKind =
   | "limit" | "asym" | "secant" | "shape" | "chain" | "parts" | "optim" | "ripple" | "mvt" | "riemann" | "accum"
@@ -915,6 +917,7 @@ type Screen =
   | { k: "review" };
 
 const KEY = "tutor-study-path-v2";
+const WHO_KEY = "study-path-who-v1";
 const DAY = 86400000;
 const INT = [1, 3, 7, 14, 30];
 
@@ -3520,6 +3523,13 @@ export default function App() {
   const [persist, setPersist] = useState<boolean | null>(null);
   const [rm, setRm] = useState(false);
   const [scr, setScr] = useState<Screen>({ k: "home" });
+  const [who, setWho] = useState<"antua" | "lyla">("antua");
+  const [lyla, setLyla] = useState<LylaProg>(lylaSeed);
+  useEffect(() => {
+    setLyla(readLyla());
+    try { if (lsGet(WHO_KEY) === "lyla") setWho("lyla"); } catch (e) { /* ignore */ }
+  }, []);
+  const pickWho = (w: "antua" | "lyla") => { setWho(w); lsSet(WHO_KEY, w); try { window.scrollTo(0, 0); } catch (e) { /* ignore */ } };
   const [qi, setQi] = useState(0);
   const [res, setRes] = useState<Res[]>([]);
   const [runId, setRunId] = useState(0);
@@ -3698,6 +3708,7 @@ export default function App() {
           </div>
           {streakPill(streak)}
         </div>
+        <WhoToggle who="antua" onPick={pickWho} />
         <div style={{ display: "flex", gap: 6, marginTop: 16 }}>
           {week.map((d, j) => {
             const k = dayKey(d); const on = prog.days.includes(k); const isT = k === today;
@@ -3780,7 +3791,7 @@ export default function App() {
           <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: 750, fontSize: 17 }}>Review queue</span><span style={{ fontSize: 14, color: ink2 }}>{missedIds.length} missed · {dueUnits.length} unit{dueUnits.length === 1 ? "" : "s"} due</span></span>
           <Icon d={IC.right} color={ink3} size={18} />
         </button>
-        <Backup th={th} prog={prog} onImport={(p) => setProg(p)} />
+        <Backup th={th} prog={prog} onImport={(p) => setProg(p)} lyla={lyla} onImportLyla={(p) => setLyla(p)} />
         {footer}
       </div>
     );
@@ -4073,12 +4084,14 @@ export default function App() {
     );
   }
 
+  const showLyla = loaded && who === "lyla";
   return (
-    <div className="sp-root" style={wrap}>
+    <div className="sp-root" style={showLyla ? { ...wrap, background: dk ? "#1B1024" : "#FFF5FB" } : wrap}>
       <style>{CSS}</style>
-      {body}
+      {showLyla ? <LylaSection dark={dk} onExit={() => pickWho("antua")} /> : body}
     </div>
   );
+
 }
 
 // ---------- Home focus groups and subject extras ----------
@@ -4227,13 +4240,13 @@ function BizPanel({ s, th, dk, rm, prog, go }: { s: Subject; th: GrokTheme; dk: 
 }
 
 // ---------- Backup: export / import progress as JSON ----------
-function Backup({ th, prog, onImport }: { th: GrokTheme; prog: Prog; onImport: (p: Prog) => void }) {
+function Backup({ th, prog, onImport, lyla, onImportLyla }: { th: GrokTheme; prog: Prog; onImport: (p: Prog) => void; lyla: LylaProg; onImportLyla: (p: LylaProg) => void }) {
   const [msg, setMsg] = useState("");
   const fileRef = useRef<HTMLInputElement | null>(null);
   const btn: CSSProperties = { font: "inherit", fontSize: 15, fontWeight: 700, minHeight: 46, padding: "0 16px", borderRadius: 14, border: `1px solid ${th.border.default}`, background: th.bg.base, color: th.text.primary, cursor: "pointer", flex: "1 1 140px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 };
   const doExport = async () => {
     try {
-      const data = JSON.stringify({ app: "study-path", version: 1, key: KEY, exportedAt: new Date().toISOString(), progress: prog }, null, 2);
+      const data = JSON.stringify({ app: "study-path", version: 2, key: KEY, exportedAt: new Date().toISOString(), progress: prog, lyla: { key: LKEY, progress: lyla } }, null, 2);
       const name = `study-path-progress-${dayKey(new Date())}.json`;
       const file = typeof File !== "undefined" ? new File([data], name, { type: "application/json" }) : null;
       const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
@@ -4253,12 +4266,19 @@ function Backup({ th, prog, onImport }: { th: GrokTheme; prog: Prog; onImport: (
     const r = new FileReader();
     r.onload = () => {
       try {
-        const raw = JSON.parse(String(r.result)) as { app?: string; progress?: unknown };
-        const p = cleanProg(raw && typeof raw === "object" && "progress" in raw ? raw.progress : raw);
+        const raw = JSON.parse(String(r.result)) as { app?: string; progress?: unknown; lyla?: { progress?: unknown } | unknown };
+        const obj = raw && typeof raw === "object" ? raw : null;
+        const hasAntua = !!obj && "progress" in obj;
+        const ly = obj && obj.lyla && typeof obj.lyla === "object" && "progress" in (obj.lyla as object) ? (obj.lyla as { progress?: unknown }).progress : undefined;
+        const p = cleanProg(hasAntua ? obj?.progress : raw);
         const n = Object.keys(p.done).length;
-        if (!window.confirm(`Replace your current progress with this backup (${n} lesson${n === 1 ? "" : "s"} done)?`)) return;
-        onImport(p);
-        setMsg(`Progress restored: ${n} lesson${n === 1 ? "" : "s"} done.`);
+        const lp = ly !== undefined ? cleanLyla(ly) : null;
+        const ln = lp ? Object.keys(lp.done).length : 0;
+        const parts = [hasAntua || !lp ? `Antua: ${n} lesson${n === 1 ? "" : "s"} done` : "", lp ? `Lyla: ${ln} lesson${ln === 1 ? "" : "s"} done` : ""].filter(Boolean).join(" · ");
+        if (!window.confirm(`Replace your current progress with this backup (${parts})?`)) return;
+        if (hasAntua || !lp) onImport(p);
+        if (lp) { onImportLyla(lp); saveLyla(lp); }
+        setMsg(`Progress restored (${parts}).`);
       } catch (e) { setMsg("That file isn't a Study Path backup."); }
     };
     r.onerror = () => setMsg("Couldn't read that file.");
@@ -4267,13 +4287,27 @@ function Backup({ th, prog, onImport }: { th: GrokTheme; prog: Prog; onImport: (
   return (
     <div style={{ marginTop: 24, borderRadius: 20, padding: 16, border: `1px solid ${th.border.default}`, background: th.bg.subtle }}>
       <div style={{ fontWeight: 800, fontSize: 16, color: th.text.primary }}>Backup</div>
-      <div style={{ fontSize: 13.5, color: th.text.secondary, marginTop: 2 }}>Save your progress as a file, or restore it on a new phone.</div>
+      <div style={{ fontSize: 13.5, color: th.text.secondary, marginTop: 2 }}>Save progress for Antua and Lyla as one file, or restore it on a new phone.</div>
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
         <button className="sp-tap" onClick={doExport} style={btn}>⬆︎ Export progress</button>
         <button className="sp-tap" onClick={() => fileRef.current?.click()} style={btn}>⬇︎ Import progress</button>
       </div>
       <input ref={fileRef} type="file" accept="application/json,.json" aria-label="Choose a backup file" style={{ display: "none" }} onChange={(e) => { doImport(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
       {msg ? <div role="status" style={{ fontSize: 13.5, color: th.text.secondary, marginTop: 10 }}>{msg}</div> : null}
+    </div>
+  );
+}
+
+function WhoToggle({ who, onPick }: { who: "antua" | "lyla"; onPick: (w: "antua" | "lyla") => void }) {
+  const seg = (w: "antua" | "lyla", label: string, g: string): CSSProperties => ({
+    flex: 1, font: "inherit", fontSize: 16, fontWeight: 800, minHeight: 48, borderRadius: 999, border: "none", cursor: "pointer",
+    color: who === w ? "#fff" : "inherit", background: who === w ? g : "transparent", boxShadow: who === w ? "0 4px 14px rgba(0,0,0,.12)" : "none",
+    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+  });
+  return (
+    <div role="tablist" aria-label="Choose learner" style={{ display: "flex", gap: 4, marginTop: 16, padding: 4, borderRadius: 999, border: "1px solid rgba(128,128,128,.25)", background: "rgba(128,128,128,.08)" }}>
+      <button role="tab" aria-selected={who === "antua"} className="sp-tap" onClick={() => onPick("antua")} style={seg("antua", "Antua", "linear-gradient(135deg,#5B5BF7,#D946EF)")}>🎓 Antua</button>
+      <button role="tab" aria-selected={who === "lyla"} className="sp-tap" onClick={() => onPick("lyla")} style={seg("lyla", "Lyla", "linear-gradient(135deg,#F472B6,#A855F7)")}>👑 Lyla</button>
     </div>
   );
 }
