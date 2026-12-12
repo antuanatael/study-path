@@ -2544,6 +2544,31 @@ const SUBJECTS: Subject[] = [
       },
       { id: "mba-st2", track: "Track B · MBA Core", course: "Statistics & Data Analysis", title: "Statistics: The Rest of the Course", sub: "Course path", outline: ["Probability and distributions", "Sampling and confidence intervals", "Hypothesis tests and A/B tests", "Regression: forecasting revenue from drivers", "Data visualization and dashboards"] },
       {
+        id: "biz-stats", track: "Track B · MBA Core", course: "Statistics & Data Analysis", title: "Business Statistics: Regression, Testing & Forecasting", sub: "Decisions from data", tier: 3,
+        cards: [
+          C("The decision toolkit", "Statistics turns noisy data into decisions with stated uncertainty [1].", TI(["Descriptive", "Mean, median, standard deviation"], ["Inference", "Confidence intervals, hypothesis tests"], ["Regression", "How y moves with x, holding others fixed"], ["Forecasting", "Trend, seasonality, ARIMA, smoothing"]), "Estimate, test, predict."),
+          C("Hypothesis testing", "Fisher popularized significance tests [2]; Neyman & Pearson framed tests as decisions with two error types [3].", ST("State H₀ and H₁ | e.g. new price doesn't change mean sales", "Choose α | usually 0.05 (Type I error rate)", "Compute a test statistic | t = (x̄ − μ₀) ÷ (s ÷ √n)", "Find the p-value | chance of data this extreme if H₀ is true", "Decide, then report the effect size | significance ≠ importance"), "Never stop at the p-value."),
+          C("Regression", "Ordinary least squares picks the line minimizing squared errors; it's linear algebra and calculus [1].", EQ("ŷ = b₀ + b₁x", "b₁ = @f{Σ(x − x̄)(y − ȳ)}{Σ(x − x̄)²}", "b = (XᵀX)⁻¹Xᵀy (matrix form)", "R² = share of variance explained"), "Slope = covariance ÷ variance."),
+          C("Worked: ad spend and sales", "Monthly ad spend x ($k): 1, 2, 3, 4, 5. Sales y ($k): 12, 15, 21, 24, 28.", ST("x̄ = 3, ȳ = 20 | means", "Σ(x − x̄)(y − ȳ) = 16 + 5 + 0 + 4 + 16 = 41 | cross-products", "Σ(x − x̄)² = 10 | spread", "b₁ = 4.1, b₀ = 20 − 4.1 × 3 = 7.7 | line", "Each extra $1k of ads ↔ $4.1k sales | correlation, not proof of causation"), "Interpret with care."),
+          C("Forecasting", "Box & Jenkins (1970) built the ARIMA method [4]; modern practice compares many models on holdout data [5].", TI(["Naive", "Next = last value (the benchmark)"], ["Moving average", "Smooths noise"], ["Exponential smoothing", "Recent data weighted more"], ["ARIMA", "Autoregression + differencing + moving average"], ["Seasonality", "Repeating patterns (holidays)"], ["Accuracy", "MAE, MAPE on a holdout set"]), "Beat the naive forecast first."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "n = 36 stores, mean daily sales $500, s = $60. Standard error?", ["SE = s ÷ √n", "60 ÷ 6"], "$10"],
+            ["Medium", "95% confidence interval for the mean?", ["x̄ ± 1.96 × SE (large n)", "500 ± 19.6"], "$480.40 to $519.60"],
+            ["Medium", "H₀: μ = 480. Test statistic?", ["t = (500 − 480) ÷ 10"], "t = 2.0; p ≈ 0.05, borderline"],
+            ["Hard", "Exponential smoothing, α = 0.3: last forecast 100, actual 120. Next forecast?", ["F = αA + (1 − α)F_old", "0.3 × 120 + 0.7 × 100 = 36 + 70"], "106"]
+          ), "Show the formula, then the numbers."),
+          C("Debate: the p-value controversy", "Research methods.", DB(["Defenders", "Tests control error rates when designed in advance (Neyman–Pearson) [3]."], ["Critics", "p-hacking and 'p < 0.05' thresholds inflate false findings; the ASA's 2016 statement warned against misuse."], ["Alternatives", "Confidence intervals, Bayesian methods, and pre-registration."]), "Use judgment, not thresholds."),
+          C("Flashcards", "Spaced review cards.", FC(["Standard error", "s ÷ √n"], ["Type I error", "Rejecting a true H₀ (rate α)"], ["OLS slope", "Cov(x, y) ÷ Var(x)"], ["R²", "Share of variance explained"], ["ARIMA", "Box–Jenkins time-series model"]), "Stats core."),
+        ],
+        quiz: [
+          q("A p-value is…", ["P(H₀ true)", "P(data this extreme | H₀)", "the effect size", "1 − power"], 1, "Conditional on H₀."),
+          q("Quadrupling n cuts the standard error by…", ["4×", "2×", "nothing", "16×"], 1, "√n."),
+          q("A good forecast should first beat…", ["ARIMA", "the naive forecast", "regression", "R²"], 1, "Benchmark."),
+        ],
+        links: [["al-linear", "OLS is a projection: b = (XᵀX)⁻¹Xᵀy."], ["calc-apps", "Least squares minimizes a sum, an optimization problem."], ["calc-measure", "Probability rests on measure theory."], ["chem-anal", "Calibration curves are regression."], ["bio-gen", "Chi-square tests check Mendelian ratios."]],
+        refs: ["Wooldridge, Jeffrey M. Introductory Econometrics: A Modern Approach. 7th ed. Cengage Learning, 2020.", "Fisher, R. A. Statistical Methods for Research Workers. Oliver & Boyd, 1925.", "Neyman, J. & E. S. Pearson. \"On the Problem of the Most Efficient Tests of Statistical Hypotheses.\" Philosophical Transactions of the Royal Society A 231 (1933): 289–337.", "Box, George E. P. & Gwilym M. Jenkins. Time Series Analysis: Forecasting and Control. Holden-Day, 1970.", "Hyndman, Rob J. & George Athanasopoulos. Forecasting: Principles and Practice. 3rd ed. OTexts, 2021."],
+      },
+      {
         id: "mba-mk1", track: "Track B · MBA Core", course: "Marketing Management", title: "Marketing: STP & the 4Ps", sub: "Who you serve and how you win them",
         cards: [
           C("Segment, target, position", "Marketing starts by choosing customers, not tactics. Then the 4Ps deliver the promise.", AN("fourp"), "STP picks the customer; the 4Ps serve them."),
@@ -2904,6 +2929,12 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "refs": [
 "Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
 "Strang, Gilbert & Edwin Herman. Calculus Volume 1. OpenStax, 2016."
+],
+"links": [
+[
+"biz-stats",
+"Least squares is an optimization problem."
+]
 ]
 },
 "calc-usub": {
@@ -3289,6 +3320,38 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "gov-policy": {
 "refs": [
 "Constitution of the United States (1787)."
+]
+},
+"al-linear": {
+"links": [
+[
+"biz-stats",
+"Regression in matrix form: b = (XᵀX)⁻¹Xᵀy."
+]
+]
+},
+"al-matrix": {
+"links": [
+[
+"biz-stats",
+"Solving the normal equations is a matrix computation."
+]
+]
+},
+"calc-measure": {
+"links": [
+[
+"biz-stats",
+"Probability theory behind statistical inference."
+]
+]
+},
+"mba-st1": {
+"links": [
+[
+"biz-stats",
+"Next: regression, testing, and forecasting."
+]
 ]
 }
 };
