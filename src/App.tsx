@@ -34,7 +34,10 @@ type MC = { t: "mc"; q: string; o: string[]; a: number; w: string };
 type OR = { t: "order"; q: string; o: string[]; w: string };
 type FI = { t: "fill"; q: string; acc: string[]; w: string };
 type Q = MC | OR | FI;
-type Unit = { id: string; title: string; sub: string; tag?: string; track?: string; course?: string; cards?: Card[]; quiz?: Q[]; outline?: string[] };
+type Unit = { id: string; title: string; sub: string; tag?: string; track?: string; course?: string; cards?: Card[]; quiz?: Q[]; outline?: string[]; tier?: number; links?: [string, string][]; refs?: string[] };
+const TIER_NAMES = ["", "College foundations", "Upper-division", "Graduate", "Doctoral · research frontier"];
+const TIER_SHORT = ["", "Tier 1 · Foundations", "Tier 2 · Upper-division", "Tier 3 · Graduate", "Tier 4 · Doctoral"];
+const TIER_COL = ["#64748B", "#0EA5E9", "#8B5CF6", "#F97316", "#E11D48"];
 type Subject = { id: string; name: string; c: string; on: string; g: [string, string]; icon: string; blurb: string; units: Unit[] };
 
 const F = (...steps: string[]): Vis => ({ t: "flow", steps });
@@ -74,6 +77,9 @@ const IC = {
   play: "M8 5v14l11-7z",
   biz: "M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M4 13h16M11 13v2h2v-2",
   map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",
+  trig: "M4 20h16L4 5zM4 16h4v4",
+  geom: "M4 4h16v16H4zM12 7a5 5 0 1 0 .01 0z",
+  alg: "M5 5l14 14M19 5L5 19",
 };
 
 // ---------- Math renderer: plain strings with a tiny markup, drawn with HTML/CSS (no LaTeX shown to the reader) ----------
@@ -469,6 +475,408 @@ const SUBJECTS: Subject[] = [
           q("Euler: y′ = y, y(0) = 1, h = 0.5. y(0.5) ≈", ["1.5", "1.65", "2", "0.5"], 0, "1 + 0.5·1."),
         ],
       },
+      {
+        id: "calc-real", title: "Real Analysis: ε–δ", sub: "Proofs behind limits and continuity", tier: 3,
+        cards: [
+          C("Definitions", "Rigor came with Cauchy and Weierstrass in the 19th century [1].", EQ("@lim{x→a} f(x) = L ⇔ ∀ε > 0 ∃δ > 0: 0 < |x − a| < δ ⇒ |f(x) − L| < ε", "Completeness: every bounded set of reals has a least upper bound", "Uniform continuity: δ independent of x"), "For every ε there is a δ."),
+          C("Worked proof", "Prove @lim{x→2} (3x + 1) = 7.", ST("Given ε > 0, want |3x + 1 − 7| < ε | goal", "|3x − 6| = 3|x − 2| | simplify", "Choose δ = ε/3 | scratch work", "0 < |x − 2| < δ ⇒ 3|x − 2| < 3δ = ε ∎ | verify"), "Work backward, then write forward."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "For lim (2x) = 4 at x = 2, what δ works?", ["|2x − 4| = 2|x − 2|"], "δ = ε/2"],
+            ["Medium", "Prove x² → 4 as x → 2.", ["|x² − 4| = |x − 2||x + 2|", "If |x − 2| < 1 then |x + 2| < 5", "δ = min(1, ε/5)"], "δ = min(1, ε/5)"],
+            ["Hard", "Show f(x) = 1/x is not uniformly continuous on (0, 1).", ["Take xₙ = 1/n, yₙ = 1/(n + 1)", "|xₙ − yₙ| → 0 but |f(xₙ) − f(yₙ)| = 1"], "Not uniformly continuous ∎"],
+          ), "Bound the extra factor."),
+          C("Flashcards", "Spaced review cards.", FC(["ε–δ limit", "∀ε ∃δ: 0 < |x − a| < δ ⇒ |f − L| < ε"], ["Completeness axiom", "Least upper bound property"], ["Uniform continuity", "One δ works for all x"], ["Heine–Cantor", "Continuous on [a, b] ⇒ uniformly continuous"]), "Definitions."),
+        ],
+        quiz: [
+          q("For lim 5x = 10 at 2, δ = ?", ["ε", "ε/5", "5ε", "ε²"], 1, "|5x − 10| = 5|x − 2|."),
+          q("Completeness distinguishes ℝ from…", ["ℂ", "ℚ", "ℤ", "ℝ²"], 1, "√2 gaps."),
+          q("Continuous on [a, b] implies…", ["differentiable", "uniformly continuous", "linear", "bounded derivative"], 1, "Heine–Cantor."),
+        ],
+        links: [["calc-limits", "The intuitive version of these definitions."], ["calc-measure", "Next: integration beyond Riemann."]],
+        refs: ["Rudin, Walter. Principles of Mathematical Analysis. McGraw-Hill, 1953.", "Spivak, Michael. Calculus. W. A. Benjamin, 1967."],
+      },
+      {
+        id: "calc-measure", title: "Measure & the Lebesgue Integral", sub: "Integration for the 20th century", tier: 4,
+        cards: [
+          C("Why Riemann isn't enough", "The Dirichlet function (1 on rationals, 0 on irrationals) has no Riemann integral on [0, 1]. Lebesgue (1902) instead measured the sets where f takes each value, and it integrates to 0 [1][2].", SP(["Riemann", ["Slice the domain (x-axis)", "Fails for wild functions", "Limits and integrals don't always commute"]], ["Lebesgue", ["Slice the range (y-axis)", "Measure of {f > t}", "Dominated convergence theorem"]]), "Measure the level sets."),
+          C("Key theorems", "The tools of modern analysis and probability [2].", EQ("Monotone convergence: 0 ≤ fₙ ↑ f ⇒ ∫fₙ → ∫f", "Dominated convergence: |fₙ| ≤ g, ∫g < ∞ ⇒ ∫fₙ → ∫f", "Lᵖ spaces are complete (Riesz–Fischer)", "Kolmogorov (1933): probability = measure with total mass 1"), "Swap limits and integrals safely."),
+          C("Open questions", "Measure theory frontiers.", TI(["Banach–Tarski", "Non-measurable sets need the axiom of choice"], ["Geometric measure theory", "Minimal surfaces, rectifiability"], ["Kakeya sets", "Measure zero with lines in every direction"], ["Optimal transport", "Villani (2010 Fields Medal)"]), "Measure meets geometry."),
+          C("Flashcards", "Spaced review cards.", FC(["Lebesgue measure of ℚ ∩ [0, 1]", "0"], ["Dominated convergence theorem", "|fₙ| ≤ g integrable ⇒ limit and integral commute"], ["Lebesgue (1902)", "Thesis 'Intégrale, longueur, aire'"], ["Kolmogorov (1933)", "Axiomatized probability via measure"]), "Results."),
+        ],
+        quiz: [
+          q("∫ Dirichlet function over [0, 1] (Lebesgue) =", ["1", "0", "undefined", "1/2"], 1, "Rationals have measure 0."),
+          q("Probability was axiomatized via measure by…", ["Lebesgue", "Kolmogorov", "Riemann", "Cauchy"], 1, "1933."),
+          q("Dominated convergence lets you…", ["swap limit and integral", "differentiate", "find δ", "sum series"], 0, "With an integrable bound."),
+        ],
+        links: [["t-front", "Carleson's theorem is stated 'almost everywhere', a measure-theoretic idea."], ["biz-front", "Black–Scholes uses stochastic calculus built on measure theory."]],
+        refs: ["Lebesgue, Henri. \"Intégrale, longueur, aire.\" Annali di Matematica Pura ed Applicata 7 (1902): 231–359.", "Rudin, Walter. Real and Complex Analysis. McGraw-Hill, 1966."],
+      },
+    ],
+  },
+  {
+    id: "trig", name: "Trigonometry", c: "#0891B2", on: "#FFFFFF", g: ["#06B6D4", "#0E7490"], icon: IC.trig,
+    blurb: "From SOH-CAH-TOA to Fourier analysis.",
+    units: [
+      {
+        id: "t-right", title: "Right Triangles & the Unit Circle", sub: "SOH-CAH-TOA to radians", tier: 1,
+        cards: [
+          C("Definitions", "In a right triangle with angle θ: sin θ = opposite/hypotenuse, cos θ = adjacent/hypotenuse, tan θ = opposite/adjacent. On the unit circle, the point at angle θ is (cos θ, sin θ), which extends the definitions to every angle [1].", TI(["sin θ", "@f{opp}{hyp} · y-coordinate"], ["cos θ", "@f{adj}{hyp} · x-coordinate"], ["tan θ", "@f{sin θ}{cos θ}"], ["Radians", "π rad = 180°"], ["30-60-90", "sides 1 : @sqrt{3} : 2"], ["45-45-90", "sides 1 : 1 : @sqrt{2}"]), "Unit circle: (cos θ, sin θ)."),
+          C("Worked examples", "Exact values and a real-world height.", ST("sin 30° = @f{1}{2}, cos 30° = @f{@sqrt{3}}{2} | 30-60-90 triangle, hypotenuse 2", "120° = @f{2π}{3} rad | multiply by @f{π}{180}", "cos(@f{2π}{3}) = −@f{1}{2} | reference angle 60°, quadrant II", "A ladder of length 10 at 60°: height = 10 sin 60° | opposite = hyp · sin", "= 10·@f{@sqrt{3}}{2} = @n{5@sqrt{3} ≈ 8.66} | done"), "Reference angle + quadrant sign."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Convert 225° to radians.", ["Multiply by @f{π}{180}", "@f{225π}{180} = @f{5π}{4}"], "@f{5π}{4}"],
+            ["Medium", "Find sin(@f{7π}{6}).", ["Reference angle @f{π}{6}", "Quadrant III: sine negative", "−sin(@f{π}{6})"], "−@f{1}{2}"],
+            ["Hard", "tan θ = @f{3}{4}, θ in quadrant III. Find sin θ and cos θ.", ["Triangle 3-4-5", "Quadrant III: both negative", "sin θ = −@f{3}{5}, cos θ = −@f{4}{5}"], "sin θ = −@f{3}{5}, cos θ = −@f{4}{5}"],
+          ), "Draw the triangle every time."),
+          C("Flashcards", "Spaced review cards.", FC(["sin 60°", "@f{@sqrt{3}}{2}"], ["180° in radians", "π"], ["Point on the unit circle at θ", "(cos θ, sin θ)"], ["ASTC rule", "All, Sine, Tangent, Cosine are positive in quadrants I–IV"]), "Exact values."),
+        ],
+        quiz: [
+          q("cos(π) = ?", ["0", "1", "−1", "@f{1}{2}"], 2, "Point (−1, 0)."),
+          fill("90° = ___ radians (write as π/2)", ["π/2", "pi/2"], "π/2."),
+          q("In quadrant II, which is positive?", ["cos", "tan", "sin", "none"], 2, "ASTC."),
+        ],
+        links: [["calc-chain", "The derivatives of sin and cos rely on radian measure."], ["ge-coord", "The unit circle is the coordinate-geometry circle x² + y² = 1."]],
+        refs: ["Gelfand, I. M. & Mark Saul. Trigonometry. Birkhäuser, 2001."],
+      },
+      {
+        id: "t-ident", title: "Identities & Equations", sub: "Pythagorean, sum, double-angle", tier: 1,
+        cards: [
+          C("Core identities", "Most identities follow from the unit circle and the angle-sum formulas [1].", EQ("sin²θ + cos²θ = 1", "sin(a ± b) = sin a cos b ± cos a sin b", "cos(a ± b) = cos a cos b ∓ sin a sin b", "sin 2θ = 2 sin θ cos θ", "cos 2θ = cos²θ − sin²θ = 1 − 2sin²θ"), "Everything flows from Pythagoras and angle sums."),
+          C("Worked examples", "An exact value and an equation.", ST("sin 75° = sin(45° + 30°) | angle sum", "= @f{@sqrt{2}}{2}·@f{@sqrt{3}}{2} + @f{@sqrt{2}}{2}·@f{1}{2} | plug in", "= @n{@f{@sqrt{6} + @sqrt{2}}{4}} | simplify", "Solve 2sin²x − sin x − 1 = 0 on [0, 2π) | quadratic in sin x", "(2 sin x + 1)(sin x − 1) = 0 ⇒ sin x = −@f{1}{2} or 1 | factor", "x = @n{@f{π}{2}, @f{7π}{6}, @f{11π}{6}} | read off the circle"), "Treat sin x like a variable."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Simplify (1 − cos²x)/sin x.", ["1 − cos²x = sin²x", "@f{sin²x}{sin x}"], "sin x"],
+            ["Medium", "Find cos 15°.", ["cos(45° − 30°)", "cos45 cos30 + sin45 sin30", "@f{@sqrt{6}}{4} + @f{@sqrt{2}}{4}"], "@f{@sqrt{6} + @sqrt{2}}{4}"],
+            ["Hard", "Prove @f{sin 2x}{1 + cos 2x} = tan x.", ["sin 2x = 2 sin x cos x", "1 + cos 2x = 2cos²x", "Ratio: @f{2 sin x cos x}{2cos²x} = @f{sin x}{cos x}"], "tan x ∎"],
+          ), "Work one side to the other."),
+          C("Flashcards", "Spaced review cards.", FC(["sin 2θ", "2 sin θ cos θ"], ["cos 2θ (three forms)", "cos²θ − sin²θ = 1 − 2sin²θ = 2cos²θ − 1"], ["Pythagorean identity", "sin²θ + cos²θ = 1"], ["1 + tan²θ", "sec²θ"]), "Know them cold."),
+        ],
+        quiz: [
+          q("sin²x + cos²x = ?", ["0", "1", "2", "tan x"], 1, "Unit circle."),
+          q("cos 2θ equals…", ["2cos θ", "1 − 2sin²θ", "2 sin θ cos θ", "sin²θ"], 1, "One of three forms."),
+          fill("1 + tan²θ = ___²θ", ["sec"], "Divide the Pythagorean identity by cos²θ."),
+        ],
+        links: [["calc-tech", "Trig substitution and trig integrals use exactly these identities."]],
+        refs: ["Gelfand, I. M. & Mark Saul. Trigonometry. Birkhäuser, 2001."],
+      },
+      {
+        id: "t-laws", title: "Laws of Sines & Cosines, Vectors", sub: "Any triangle, any direction", tier: 2,
+        cards: [
+          C("The laws", "For any triangle with sides a, b, c opposite angles A, B, C [1].", EQ("@f{a}{sin A} = @f{b}{sin B} = @f{c}{sin C} = 2R", "c² = a² + b² − 2ab cos C", "Area = @f{1}{2}ab sin C", "u·v = |u||v| cos θ"), "Law of cosines generalizes Pythagoras."),
+          C("Worked example", "Two sides and the included angle.", ST("a = 5, b = 7, C = 60° | SAS", "c² = 25 + 49 − 2·5·7·@f{1}{2} = 39 | law of cosines", "c = @n{@sqrt{39} ≈ 6.24} | side", "Area = @f{1}{2}·5·7·sin 60° = @n{@f{35@sqrt{3}}{4}} | area formula"), "SAS → cosines; AAS/ASA → sines."),
+          C("Proof sketch: law of cosines", "Place C at the origin with side b along the x-axis. Then A = (b, 0) and B = (a cos C, a sin C). The distance formula gives c² = (a cos C − b)² + a²sin²C = a² − 2ab cos C + b² ∎ [1].", EQ("B = (a cos C, a sin C)", "c² = (a cos C − b)² + (a sin C)²", "= a²(cos²C + sin²C) − 2ab cos C + b²"), "Coordinates turn trig into algebra."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "u = ⟨3, 4⟩, v = ⟨4, 3⟩. Find u·v.", ["3·4 + 4·3"], "24"],
+            ["Medium", "Angle between u and v above.", ["cos θ = @f{24}{5·5}", "θ = arccos(0.96)"], "≈ 16.3°"],
+            ["Hard", "A = 40°, a = 8, b = 10. How many triangles? (SSA)", ["sin B = @f{10 sin 40°}{8} ≈ 0.803", "B ≈ 53.5° or 126.5°", "Both leave room for C (40 + 126.5 < 180)"], "Two triangles (ambiguous case)"],
+          ), "Watch the SSA ambiguous case."),
+          C("Flashcards", "Spaced review cards.", FC(["Law of sines", "a/sin A = b/sin B = c/sin C"], ["Law of cosines", "c² = a² + b² − 2ab cos C"], ["Dot product and angle", "u·v = |u||v| cos θ"], ["Ambiguous case", "SSA can give 0, 1, or 2 triangles"]), "Formulas."),
+        ],
+        quiz: [
+          q("Given SAS, use…", ["law of sines", "law of cosines", "Pythagoras only", "tangent"], 1, "Find the third side."),
+          q("If C = 90°, the law of cosines becomes…", ["c = a + b", "c² = a² + b²", "sin C = 1", "a = b"], 1, "cos 90° = 0."),
+          fill("u·v = 0 means the vectors are ___", ["perpendicular", "orthogonal"], "cos θ = 0."),
+        ],
+        links: [["al-linear", "The dot product is the gateway to inner-product spaces."], ["ge-euclid", "Law of cosines extends Euclid's Elements II.12–13."]],
+        refs: ["Gelfand, I. M. & Mark Saul. Trigonometry. Birkhäuser, 2001."],
+      },
+      {
+        id: "t-complex", title: "Euler's Formula & Complex Numbers", sub: "Trig meets exponentials", tier: 2,
+        cards: [
+          C("Euler's formula", "Euler showed e^{iθ} = cos θ + i sin θ (Introductio, 1748) [1]. With θ = π this gives e^{iπ} + 1 = 0. Multiplying complex numbers multiplies their lengths and adds their angles [2].", EQ("e^{iθ} = cos θ + i sin θ", "z = r e^{iθ}", "(cos θ + i sin θ)ⁿ = cos nθ + i sin nθ", "z₁z₂ = r₁r₂ e^{i(θ₁ + θ₂)}"), "Rotation is multiplication."),
+          C("Worked examples", "De Moivre in action.", ST("(1 + i)⁸ | write in polar form", "1 + i = @sqrt{2} e^{iπ/4} | r = √2, θ = π/4", "(1 + i)⁸ = (@sqrt{2})⁸ e^{i·2π} = 16 | raise to the 8th", "cos 3θ via De Moivre | expand (c + is)³", "Real part: c³ − 3cs² = @n{4cos³θ − 3cos θ} | use s² = 1 − c²"), "Polar form makes powers easy."),
+          C("Proof sketch", "Compare power series: eˣ = Σ xⁿ/n!. Substituting x = iθ and splitting even and odd powers gives exactly the cos and sin series [2].", EQ("e^{iθ} = Σ (iθ)ⁿ/n!", "even n: 1 − θ²/2! + θ⁴/4! − … = cos θ", "odd n: i(θ − θ³/3! + …) = i sin θ"), "Taylor series prove it."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Write 2e^{iπ/2} in a + bi form.", ["cos(π/2) = 0, sin(π/2) = 1", "2(0 + i)"], "2i"],
+            ["Medium", "Find all cube roots of 1.", ["e^{2πik/3}, k = 0, 1, 2", "1, −@f{1}{2} ± @f{@sqrt{3}}{2}i"], "1, −@f{1}{2} ± @f{@sqrt{3}}{2}i"],
+            ["Hard", "Derive sin(a + b) from Euler's formula.", ["e^{i(a+b)} = e^{ia}e^{ib}", "Expand (cos a + i sin a)(cos b + i sin b)", "Imaginary part: sin a cos b + cos a sin b"], "sin a cos b + cos a sin b"],
+          ), "Use e^{iθ} for every identity."),
+          C("Flashcards", "Spaced review cards.", FC(["Euler's formula", "e^{iθ} = cos θ + i sin θ"], ["De Moivre's theorem", "(cos θ + i sin θ)ⁿ = cos nθ + i sin nθ"], ["nth roots of unity", "e^{2πik/n}, k = 0…n−1"], ["Euler's identity", "e^{iπ} + 1 = 0"]), "Core results."),
+        ],
+        quiz: [
+          q("e^{iπ} = ?", ["1", "−1", "i", "0"], 1, "cos π + i sin π."),
+          q("Multiplying complex numbers ___ their angles", ["multiplies", "adds", "subtracts", "ignores"], 1, "Exponents add."),
+          fill("Number of 5th roots of unity: ___", ["5"], "Equally spaced on the circle."),
+        ],
+        links: [["calc-series", "Euler's formula is proved with Taylor series."], ["al-galois", "Roots of unity are the first example of a Galois group."]],
+        refs: ["Euler, Leonhard. Introductio in analysin infinitorum. Lausanne: Bousquet, 1748.", "Maor, Eli. Trigonometric Delights. Princeton University Press, 1998."],
+      },
+      {
+        id: "t-fourier", title: "Fourier Series", sub: "Every periodic signal is a sum of sines", tier: 3,
+        cards: [
+          C("The idea", "Fourier claimed in 1807 (published 1822) that periodic functions can be written as sums of sines and cosines [1]. The coefficients come from orthogonality: ∫ sin(mx)sin(nx) dx over [−π, π] is 0 unless m = n [2].", EQ("f(x) ~ @f{a₀}{2} + Σ (aₙ cos nx + bₙ sin nx)", "aₙ = @f{1}{π}@int{−π}{π} f(x) cos nx dx", "bₙ = @f{1}{π}@int{−π}{π} f(x) sin nx dx"), "Orthogonality extracts each coefficient."),
+          C("Worked: the square wave", "f = −1 on (−π, 0), +1 on (0, π).", ST("f is odd ⇒ aₙ = 0 | symmetry", "bₙ = @f{2}{π}@int{0}{π} sin nx dx = @f{2}{nπ}(1 − cos nπ) | compute", "bₙ = @f{4}{nπ} for odd n, 0 for even n | cos nπ = (−1)ⁿ", "f ~ @f{4}{π}(sin x + @f{sin 3x}{3} + @f{sin 5x}{5} + …) | series", "At x = @f{π}{2}: 1 = @f{4}{π}(1 − @f{1}{3} + @f{1}{5} − …) ⇒ @n{@f{π}{4} = 1 − @f{1}{3} + …} | Leibniz series"), "Jumps make coefficients decay like 1/n."),
+          C("Gibbs phenomenon", "Near a jump, partial sums overshoot by about 9% of the jump size, and the overshoot does not shrink as more terms are added. It only gets narrower [2].", TI(["Smooth f", "fast coefficient decay"], ["Jump in f", "coefficients ~ 1/n"], ["Gibbs overshoot", "≈ 9% of jump"], ["Parseval", "Σ|cₙ|² relates to ∫|f|²"]), "Smoothness ⇔ decay."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Is f(x) = x on (−π, π) odd or even? Which coefficients vanish?", ["f(−x) = −f(x): odd", "Cosine terms are even"], "Odd; all aₙ = 0"],
+            ["Medium", "Compute bₙ for f(x) = x on (−π, π).", ["bₙ = @f{2}{π}@int{0}{π} x sin nx dx", "Parts: = @f{2(−1)^{n+1}}{n}"], "bₙ = @f{2(−1)^{n+1}}{n}"],
+            ["Hard", "Use Parseval on f(x) = x to find Σ 1/n².", ["@f{1}{π}@int{−π}{π} x² dx = @f{2π²}{3}", "Σ bₙ² = Σ @f{4}{n²}", "4Σ 1/n² = @f{2π²}{3}"], "Σ 1/n² = @f{π²}{6}"],
+          ), "Parseval turns integrals into sums."),
+          C("Flashcards", "Spaced review cards.", FC(["Fourier coefficient bₙ", "@f{1}{π}@int{−π}{π} f sin nx dx"], ["Orthogonality", "∫ sin mx sin nx = 0 for m ≠ n"], ["Gibbs phenomenon", "≈ 9% overshoot at jumps"], ["Basel problem via Parseval", "Σ 1/n² = π²/6"]), "Key results."),
+        ],
+        quiz: [
+          q("An odd function's Fourier series has only…", ["cosines", "sines", "constants", "exponentials"], 1, "aₙ = 0."),
+          q("Gibbs overshoot as N → ∞…", ["vanishes", "stays about 9%", "grows", "becomes 50%"], 1, "Narrower, not smaller."),
+          fill("Σ 1/n² = π²/___", ["6"], "Parseval or Euler."),
+        ],
+        links: [["calc-series", "Fourier series are infinite series of functions."], ["chem-front", "Spectroscopy and crystallography rely on Fourier transforms."]],
+        refs: ["Fourier, Joseph. Théorie analytique de la chaleur. Paris: Firmin Didot, 1822.", "Stein, Elias M. & Rami Shakarchi. Fourier Analysis: An Introduction. Princeton University Press, 2003."],
+      },
+      {
+        id: "t-front", title: "Frontiers: Convergence & Harmonic Analysis", sub: "When does a Fourier series converge?", tier: 4,
+        cards: [
+          C("A century-long question", "Does the Fourier series of a function converge back to the function [1]?", TL(["1829", "Dirichlet: convergence for piecewise smooth functions"], ["1873", "du Bois-Reymond: a continuous function whose series diverges at a point"], ["1923", "Kolmogorov: an L¹ function whose series diverges almost everywhere"], ["1966", "Carleson: for L² functions, convergence almost everywhere [2]"], ["1968", "Hunt extends this to Lᵖ, p > 1 [3]"]), "Continuity is not enough; L² is."),
+          C("Carleson's theorem", "If f ∈ L²[−π, π], its Fourier partial sums Sₙf(x) → f(x) for almost every x. This is one of the deepest results in 20th-century analysis and was conjectured by Luzin [2].", EQ("f ∈ L² ⇒ Sₙf(x) → f(x) a.e.", "Key tool: maximal operator sup|Sₙf|", "Lᵖ, p > 1: Hunt (1968)", "p = 1: false (Kolmogorov)"), "Almost everywhere, in L²."),
+          C("Open frontiers", "Active research areas today.", TI(["Restriction conjecture", "Fourier transforms on curved surfaces; open in dimension ≥ 3"], ["Kakeya problem", "Wang & Zahl (2025 preprint) claim a proof in ℝ³; under review"], ["Time-frequency analysis", "Lacey–Thiele's proofs of Carleson-type results"], ["Decoupling", "Bourgain–Demeter (2015), applied to number theory"]), "Harmonic analysis meets geometry and number theory."),
+          C("Flashcards", "Spaced review cards.", FC(["Carleson's theorem (1966)", "L² Fourier series converge almost everywhere"], ["Kolmogorov (1923)", "An L¹ function with an a.e.-divergent Fourier series"], ["Hunt (1968)", "Extended Carleson to Lᵖ, p > 1"], ["du Bois-Reymond (1873)", "Continuous function with divergence at a point"]), "Theorems by year."),
+        ],
+        quiz: [
+          q("Carleson proved convergence a.e. for…", ["L¹", "L²", "continuous only", "smooth only"], 1, "1966."),
+          q("Who found an L¹ counterexample?", ["Fourier", "Kolmogorov", "Hunt", "Dirichlet"], 1, "1923."),
+          q("A continuous function's Fourier series…", ["always converges", "can diverge at a point", "never converges", "is finite"], 1, "du Bois-Reymond."),
+        ],
+        links: [["calc-measure", "'Almost everywhere' and Lᵖ spaces come from Lebesgue measure theory."]],
+        refs: ["Stein, Elias M. & Rami Shakarchi. Fourier Analysis: An Introduction. Princeton University Press, 2003.", "Carleson, Lennart. \"On convergence and growth of partial sums of Fourier series.\" Acta Mathematica 116 (1966): 135–157.", "Hunt, Richard A. \"On the convergence of Fourier series.\" In Orthogonal Expansions and their Continuous Analogues, Southern Illinois University Press, 1968: 235–255."],
+      },
+      { id: "t-ol1", title: "Inverse Trig & Polar Graphs", sub: "Domains, ranges, rose curves", tier: 1, outline: ["Inverse trig functions and restricted domains", "Graphing sinusoids: amplitude, period, phase", "Polar graphs: roses, limaçons"] },
+    ],
+  },
+  {
+    id: "geom", name: "Geometry", c: "#7C3AED", on: "#FFFFFF", g: ["#8B5CF6", "#6D28D9"], icon: IC.geom,
+    blurb: "Euclid to Perelman: proof, curvature, and topology.",
+    units: [
+      {
+        id: "ge-euclid", title: "Euclid & Proof", sub: "Axioms, congruence, Pythagoras", tier: 1,
+        cards: [
+          C("Axiomatic method", "Euclid's Elements (c. 300 BCE) derives hundreds of propositions from definitions, common notions, and five postulates [1]. The fifth (parallel) postulate looked less obvious than the rest, and it puzzled mathematicians for 2,000 years.", F("Definitions | point, line, circle", "Postulates | e.g., a circle can be drawn with any center and radius", "Fifth postulate | the parallel postulate", "Propositions | proved step by step", "Book I, Prop. 47 | Pythagorean theorem"), "Everything is proved from a few assumptions."),
+          C("Worked proof: angle sum", "The angles of a triangle sum to 180° (Elements I.32) [1].", ST("Triangle ABC; draw the line through A parallel to BC | parallel postulate", "Alternate angles: ∠(left at A) = ∠B, ∠(right at A) = ∠C | alternate interior angles", "Angles at A on a straight line: ∠B + ∠A + ∠C = 180° | straight angle", "∴ @n{A + B + C = 180°} ∎ | depends on the parallel postulate"), "This proof fails without the parallel postulate."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Legs 5 and 12. Hypotenuse?", ["c² = 25 + 144 = 169"], "13"],
+            ["Medium", "Prove base angles of an isosceles triangle are equal.", ["AB = AC; draw the bisector from A to D on BC", "△ABD ≅ △ACD by SAS", "Corresponding parts: ∠B = ∠C"], "∠B = ∠C ∎"],
+            ["Hard", "Prove Pythagoras with similar triangles.", ["Drop the altitude from the right angle to the hypotenuse c, splitting it into p and q", "Similar triangles: a² = cp, b² = cq", "Add: a² + b² = c(p + q) = c²"], "a² + b² = c² ∎"],
+          ), "Name the congruence or similarity rule each step."),
+          C("Flashcards", "Spaced review cards.", FC(["Elements I.47", "Pythagorean theorem"], ["Parallel postulate", "Euclid's fifth postulate"], ["SAS", "Side-angle-side congruence"], ["Angle sum (Euclidean)", "180°"]), "Foundations."),
+        ],
+        quiz: [
+          q("The triangle angle-sum proof depends on…", ["the parallel postulate", "SAS only", "circles", "algebra"], 0, "Elements I.32."),
+          fill("Legs 8 and 15 give hypotenuse ___", ["17"], "64 + 225 = 289."),
+          q("Euclid's Elements dates to about…", ["1000 BCE", "300 BCE", "300 CE", "1600 CE"], 1, "Alexandria."),
+        ],
+        links: [["g-hellen", "Euclid worked in Hellenistic Alexandria."], ["t-laws", "The law of cosines extends Pythagoras."]],
+        refs: ["Euclid. The Thirteen Books of Euclid's Elements. Trans. T. L. Heath. Cambridge University Press, 1908."],
+      },
+      {
+        id: "ge-coord", title: "Analytic Geometry & Conics", sub: "Descartes, circles, parabolas, ellipses", tier: 1,
+        cards: [
+          C("Coordinates", "Descartes' La Géométrie (1637) turned geometry into algebra [1]. Every conic is a second-degree equation.", TI(["Distance", "@sqrt{(x₂ − x₁)² + (y₂ − y₁)²}"], ["Circle", "(x − h)² + (y − k)² = r²"], ["Parabola", "y = @f{x²}{4p}: focus (0, p)"], ["Ellipse", "@f{x²}{a²} + @f{y²}{b²} = 1"], ["Hyperbola", "@f{x²}{a²} − @f{y²}{b²} = 1"], ["Eccentricity", "e < 1 ellipse, = 1 parabola, > 1 hyperbola"]), "Shapes as equations."),
+          C("Worked example", "Complete the square to identify a conic.", ST("x² + y² − 6x + 4y − 3 = 0 | given", "(x² − 6x + 9) + (y² + 4y + 4) = 3 + 9 + 4 | complete squares", "(x − 3)² + (y + 2)² = 16 | factor", "Circle: center @n{(3, −2)}, radius @n{4} | read off"), "Complete the square."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Distance from (1, 2) to (4, 6).", ["@sqrt{9 + 16}"], "5"],
+            ["Medium", "Focus of y = x²/8.", ["4p = 8", "p = 2"], "(0, 2)"],
+            ["Hard", "Foci of x²/25 + y²/9 = 1.", ["c² = a² − b² = 16", "c = 4"], "(±4, 0)"],
+          ), "c² = a² − b² for ellipses."),
+          C("Flashcards", "Spaced review cards.", FC(["Circle equation", "(x − h)² + (y − k)² = r²"], ["Ellipse foci", "c² = a² − b²"], ["Hyperbola foci", "c² = a² + b²"], ["Descartes", "La Géométrie, 1637"]), "Conics."),
+        ],
+        quiz: [
+          q("Eccentricity 1 means a…", ["circle", "ellipse", "parabola", "hyperbola"], 2, "e = 1."),
+          fill("Center of (x − 2)² + (y + 5)² = 9 is (2, ___)", ["-5", "−5"], "Sign flips."),
+          q("Who introduced coordinate geometry?", ["Euclid", "Descartes", "Gauss", "Klein"], 1, "1637 (with Fermat)."),
+        ],
+        links: [["calc-polar", "Conics in polar form; Kepler orbits."], ["al-poly", "Completing the square is algebra."]],
+        refs: ["Descartes, René. La Géométrie. Leiden, 1637 (appendix to Discours de la méthode)."],
+      },
+      {
+        id: "ge-transf", title: "Transformations & the Erlangen Program", sub: "Geometry as invariants of a group", tier: 2,
+        cards: [
+          C("Klein's idea", "Felix Klein (1872) defined a geometry as the study of properties that stay unchanged under a group of transformations [1].", TI(["Euclidean", "Rigid motions: distance, angle"], ["Similarity", "Adds scaling: angle, ratio"], ["Affine", "Parallelism, ratios on lines"], ["Projective", "Incidence, cross-ratio"], ["Topology", "Continuity only"]), "Bigger group, fewer invariants."),
+          C("Worked example", "Rotations as matrices.", ST("Rotate (x, y) by θ | linear map", "R = [[cos θ, −sin θ], [sin θ, cos θ]] | rotation matrix", "R(90°)·(1, 0) = (0, 1) | check", "det R = cos²θ + sin²θ = 1 | preserves area and orientation", "RᵀR = I | preserves length"), "Isometries form the group O(2)."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Reflect (3, 5) across y = x.", ["Swap coordinates"], "(5, 3)"],
+            ["Medium", "Compose two reflections across lines meeting at angle α.", ["Each reflection reverses orientation", "Two reverse twice: a rotation", "The angle doubles"], "Rotation by 2α"],
+            ["Hard", "Show the cross-ratio of 4 collinear points is preserved by x ↦ 1/x (for nonzero points).", ["(a, b; c, d) = @f{(c − a)(d − b)}{(c − b)(d − a)}", "Substitute 1/a etc.; each difference becomes @f{a − c}{ac}", "Denominators cancel in the ratio"], "Invariant ∎"],
+          ), "Composition reveals the group."),
+          C("Flashcards", "Spaced review cards.", FC(["Erlangen Program", "Klein, 1872: geometry = invariants of a group"], ["Rotation matrix det", "1"], ["Projective invariant", "Cross-ratio"], ["Two reflections", "A rotation (or translation if the lines are parallel)"]), "Ideas."),
+        ],
+        quiz: [
+          q("Klein's Erlangen Program dates to…", ["1637", "1872", "1899", "1905"], 1, "Erlangen."),
+          q("Projective geometry preserves…", ["distance", "angles", "cross-ratio", "area"], 2, "The key invariant."),
+          fill("det of a rotation matrix = ___", ["1"], "Orientation preserved."),
+        ],
+        links: [["al-groups", "Transformation groups are the motivating examples of abstract groups."], ["chem-bonding", "Molecular symmetry groups classify orbitals and spectra."]],
+        refs: ["Klein, Felix. Vergleichende Betrachtungen über neuere geometrische Forschungen. Erlangen: Deichert, 1872.", "Coxeter, H. S. M. Introduction to Geometry. Wiley, 1961."],
+      },
+      {
+        id: "ge-noneuc", title: "Non-Euclidean Geometry", sub: "Dropping the parallel postulate", tier: 3,
+        cards: [
+          C("Timeline", "Three people independently found consistent geometries without the parallel postulate [1].", TL(["c. 1813–24", "Gauss explores privately"], ["1829", "Lobachevsky publishes hyperbolic geometry"], ["1832", "János Bolyai's appendix"], ["1854", "Riemann's lecture on curved spaces"], ["1868", "Beltrami's models prove consistency"], ["1899", "Hilbert's rigorous axioms [2]"]), "Independence of the fifth postulate."),
+          C("Compare geometries", "The angle sum measures curvature.", SP(["Hyperbolic (K < 0)", ["Infinitely many parallels", "Angle sum < 180°", "Area = π − angle sum (K = −1)", "Poincaré disk model"]], ["Spherical (K > 0)", ["No parallels", "Angle sum > 180°", "Area = angle sum − π (K = 1)", "Great circles are 'lines'"]]), "Angle excess or defect = curvature × area."),
+          C("Worked example", "Spherical triangle on a unit sphere.", ST("Triangle: north pole + two equator points 90° apart | three right angles", "Angle sum = 270° = @f{3π}{2} | excess π/2", "Area = excess = @f{π}{2} | Girard's theorem", "Check: 1/8 of the sphere area 4π = @n{@f{π}{2}} ✓ | octant"), "Girard: area = excess."),
+          C("Flashcards", "Spaced review cards.", FC(["Hyperbolic angle sum", "< 180°"], ["Girard's theorem", "Spherical triangle area = angle excess (unit sphere)"], ["Lobachevsky", "Published hyperbolic geometry in 1829"], ["Beltrami (1868)", "Models proving hyperbolic geometry consistent"]), "Results."),
+        ],
+        quiz: [
+          q("In hyperbolic geometry, triangle angle sums are…", ["> 180°", "= 180°", "< 180°", "undefined"], 2, "Negative curvature."),
+          q("Who proved consistency with models?", ["Euclid", "Beltrami", "Descartes", "Euler"], 1, "1868."),
+          fill("Spherical triangle with angles 90°, 90°, 90° on a unit sphere: area = π/___", ["2"], "Excess π/2."),
+        ],
+        links: [["ge-diff", "Gauss's curvature explains non-Euclidean geometry."]],
+        refs: ["Gray, Jeremy. Ideas of Space: Euclidean, Non-Euclidean, and Relativistic. 2nd ed. Oxford: Clarendon Press, 1989.", "Hilbert, David. Grundlagen der Geometrie. Leipzig: Teubner, 1899."],
+      },
+      {
+        id: "ge-diff", title: "Curvature & the Theorema Egregium", sub: "Differential geometry of surfaces", tier: 3,
+        cards: [
+          C("Gaussian curvature", "At each point of a surface, K = κ₁κ₂, the product of the principal curvatures. Gauss proved in 1827 that K depends only on distances measured within the surface, his 'remarkable theorem' [1][2].", EQ("K = κ₁κ₂", "Sphere of radius R: K = @f{1}{R²}", "Cylinder: K = 0 (one κ is 0)", "Gauss–Bonnet: @i@i K dA = 2πχ(S)"), "Curvature is intrinsic."),
+          C("Why maps distort", "A sphere has K > 0 and a plane has K = 0. By the Theorema Egregium, no map can preserve all distances. That is why every world map distorts something [2].", F("Sphere | K = 1/R²", "Plane | K = 0", "Isometry preserves K | Theorema Egregium", "∴ no distance-preserving map | every projection distorts"), "Pizza-slice trick: bend one way, stiff the other."),
+          C("Worked: Gauss–Bonnet", "Check it on a sphere.", ST("K = @f{1}{R²}, area 4πR² | sphere", "@i@i K dA = @f{1}{R²}·4πR² = 4π | integrate", "χ(sphere) = 2 | V − E + F", "2πχ = @n{4π} ✓ | matches"), "Local curvature totals to global topology."),
+          C("Flashcards", "Spaced review cards.", FC(["Theorema Egregium", "Gaussian curvature is intrinsic (Gauss, 1827)"], ["Gauss–Bonnet", "∫∫K dA = 2πχ"], ["K of a cylinder", "0"], ["Euler characteristic of a torus", "0"]), "Theorems."),
+        ],
+        quiz: [
+          q("Why can't a flat map preserve distances on Earth?", ["Earth rotates", "K differs (Theorema Egregium)", "Map ink", "Projection laws"], 1, "Curvature is intrinsic."),
+          fill("Total curvature of any sphere-like surface = ___π", ["4"], "2π·2."),
+          q("K of a cylinder is…", ["1", "0", "−1", "∞"], 1, "Flat in one direction."),
+        ],
+        links: [["calc-appint", "Arc length and surface area are first steps toward differential geometry."], ["ge-front", "Curvature drives Ricci flow and geometrization."]],
+        refs: ["Gauss, Carl Friedrich. Disquisitiones generales circa superficies curvas. Göttingen, 1827.", "do Carmo, Manfredo P. Differential Geometry of Curves and Surfaces. Prentice-Hall, 1976."],
+      },
+      {
+        id: "ge-front", title: "Frontiers: Geometrization & Packing", sub: "Poincaré, Thurston, Perelman, Kepler", tier: 4,
+        cards: [
+          C("Timeline", "Landmark results [1][2][3].", TL(["1904", "Poincaré poses his conjecture"], ["1982", "Thurston's geometrization conjecture [1]"], ["1982", "Hamilton introduces Ricci flow"], ["2002–03", "Perelman's arXiv preprints [2]"], ["2006", "Perelman declines the Fields Medal"], ["2005/2017", "Hales: Kepler conjecture (Annals 2005; formal proof 2017) [3]"]), "A century from conjecture to proof."),
+          C("Ricci flow", "Hamilton's Ricci flow evolves a metric to smooth out curvature: ∂g/∂t = −2 Ric(g). Perelman controlled the singularities (with surgery) to prove geometrization, which implies the Poincaré conjecture [2].", F("Arbitrary 3-manifold metric | ", "Ricci flow | curvature diffuses", "Singularities | Perelman's surgery", "Pieces | one of Thurston's 8 geometries", "Simply connected closed case | 3-sphere (Poincaré)"), "Analysis solves topology."),
+          C("Open questions", "Current frontiers.", TI(["Smooth 4D Poincaré", "Open: exotic 4-spheres?"], ["Sphere packing", "Viazovska (2016): solved in dimension 8; then 24 with coauthors"], ["Formal proofs", "Computer-verified proofs (Flyspeck, Lean)"], ["Hyperbolic 3-manifolds", "Volumes and arithmetic"]), "Dimension 4 is special."),
+          C("Flashcards", "Spaced review cards.", FC(["Poincaré conjecture", "Simply connected closed 3-manifold is the 3-sphere"], ["Ricci flow", "∂g/∂t = −2 Ric (Hamilton, 1982)"], ["Thurston's eight geometries", "Model geometries for 3-manifold pieces"], ["Viazovska", "Optimal sphere packing in dimension 8 (2016)"]), "Results."),
+        ],
+        quiz: [
+          q("Who proved the Poincaré conjecture?", ["Thurston", "Perelman", "Hamilton", "Hales"], 1, "Using Hamilton's Ricci flow."),
+          q("Hales proved…", ["Fermat", "Kepler conjecture", "Poincaré", "Riemann hypothesis"], 1, "Sphere packing in 3D."),
+          fill("Thurston's geometrization lists ___ model geometries", ["8", "eight"], "Including hyperbolic."),
+        ],
+        links: [["calc-measure", "Geometric analysis builds on measure theory and PDEs."], ["al-galois", "Groups classify geometries, from Klein to Thurston."]],
+        refs: ["Thurston, William P. \"Three dimensional manifolds, Kleinian groups and hyperbolic geometry.\" Bulletin of the American Mathematical Society 6, no. 3 (1982): 357–381.", "Perelman, Grisha. \"The entropy formula for the Ricci flow and its geometric applications.\" arXiv:math/0211159 (2002).", "Hales, Thomas C. \"A proof of the Kepler conjecture.\" Annals of Mathematics 162, no. 3 (2005): 1065–1185."],
+      },
+      { id: "ge-ol1", title: "Projective & Algebraic Geometry", sub: "Points at infinity to varieties", tier: 3, outline: ["Projective plane and duality", "Bézout's theorem", "Varieties and the Nullstellensatz"] },
+    ],
+  },
+  {
+    id: "alg", name: "Advanced Algebra", c: "#EA580C", on: "#FFFFFF", g: ["#F97316", "#C2410C"], icon: IC.alg,
+    blurb: "Polynomials to Galois theory and the Langlands program.",
+    units: [
+      {
+        id: "al-poly", title: "Functions, Polynomials & Logarithms", sub: "The language of advanced algebra", tier: 1,
+        cards: [
+          C("Toolkit", "Results you'll use in every later course [1].", TI(["Quadratic formula", "x = @f{−b ± @sqrt{b² − 4ac}}{2a}"], ["Factor theorem", "p(a) = 0 ⇔ (x − a) divides p"], ["Fundamental theorem", "Degree-n polynomial has n complex roots (with multiplicity)"], ["Log rules", "log(xy) = log x + log y; log xⁿ = n log x"], ["Change of base", "log_b x = @f{ln x}{ln b}"], ["Inverse", "y = bˣ ⇔ x = log_b y"]), "Logs turn products into sums."),
+          C("Worked examples", "Compound growth and a cubic.", ST("$1,000 at 6% compounded yearly: when does it double? | 1000(1.06)ᵗ = 2000", "t = @f{ln 2}{ln 1.06} ≈ @n{11.9 years} | take ln", "x³ − 6x² + 11x − 6 = 0 | try integer divisors of 6", "p(1) = 0 ⇒ divide: (x − 1)(x² − 5x + 6) | synthetic division", "= (x − 1)(x − 2)(x − 3) ⇒ @n{x = 1, 2, 3} | factor"), "Rational roots: divisors of the constant over divisors of the leading coefficient."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Solve 2ˣ = 32.", ["32 = 2⁵"], "x = 5"],
+            ["Medium", "Solve log₃(x) + log₃(x − 8) = 2.", ["log₃(x(x − 8)) = 2", "x² − 8x = 9", "(x − 9)(x + 1) = 0; reject −1"], "x = 9"],
+            ["Hard", "Show x² + 1 has no real roots but two complex roots.", ["Discriminant 0 − 4 < 0", "x = ±@sqrt{−1}"], "x = ±i"],
+          ), "Check log domains."),
+          C("Flashcards", "Spaced review cards.", FC(["Discriminant b² − 4ac < 0", "No real roots, two complex"], ["log_b(xy)", "log_b x + log_b y"], ["Doubling time at rate r", "ln 2 / ln(1 + r)"], ["Fundamental Theorem of Algebra", "Degree n ⇒ n complex roots"]), "Rules."),
+        ],
+        quiz: [
+          q("ln(e⁵) = ?", ["e", "5", "1", "5e"], 1, "Inverse functions."),
+          fill("Roots of x² − 5x + 6: 2 and ___", ["3"], "Factor."),
+          q("A degree-5 polynomial has how many complex roots (with multiplicity)?", ["1", "3", "5", "Unknown"], 2, "Gauss, 1799."),
+        ],
+        links: [["calc-limits", "Factoring powers the 0/0 playbook."], ["biz-fin", "Compound growth and logs drive finance math."], ["chem-acid", "pH is a logarithm: −log[H⁺]."]],
+        refs: ["Artin, Michael. Algebra. Prentice Hall, 1991."],
+      },
+      {
+        id: "al-matrix", title: "Systems & Matrices", sub: "Gaussian elimination and determinants", tier: 1,
+        cards: [
+          C("Matrices encode systems", "Ax = b. Gaussian elimination reduces A to row-echelon form. A is invertible ⇔ det A ≠ 0 ⇔ the system has a unique solution [1].", EQ("Ax = b", "det [[a, b], [c, d]] = ad − bc", "A⁻¹ = @f{1}{ad − bc}[[d, −b], [−c, a]]", "det(AB) = det A · det B"), "det ≠ 0 ⇔ unique solution."),
+          C("Worked: elimination", "Solve x + y + z = 6, 2y + 5z = −4, 2x + 5y − z = 27.", ST("R3 − 2R1: 3y − 3z = 15 ⇒ y − z = 5 | eliminate x", "From R2 and new R3: y = z + 5 ⇒ 2(z + 5) + 5z = −4 | substitute", "7z = −14 ⇒ z = −2, y = 3 | solve", "x = 6 − 3 + 2 = @n{5} | back-substitute", "Solution (5, 3, −2) | check in all three"), "Eliminate, then back-substitute."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "det [[3, 1], [4, 2]]", ["3·2 − 1·4"], "2"],
+            ["Medium", "Inverse of [[2, 1], [5, 3]].", ["det = 6 − 5 = 1", "Swap a, d; negate b, c"], "[[3, −1], [−5, 2]]"],
+            ["Hard", "Balance C₃H₈ + O₂ → CO₂ + H₂O as a linear system.", ["aC₃H₈ + bO₂ → cCO₂ + dH₂O", "C: 3a = c; H: 8a = 2d; O: 2b = 2c + d", "a = 1 ⇒ c = 3, d = 4, b = 5"], "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O"],
+          ), "Chemistry balancing is linear algebra."),
+          C("Flashcards", "Spaced review cards.", FC(["2×2 determinant", "ad − bc"], ["Invertible matrix", "det ≠ 0"], ["Row-echelon form", "Staircase of leading entries after elimination"], ["det(AB)", "det A · det B"]), "Facts."),
+        ],
+        quiz: [
+          q("det A = 0 means…", ["unique solution", "A is not invertible", "A = 0", "A is diagonal"], 1, "No inverse."),
+          fill("det [[1, 2], [3, 4]] = ___", ["-2", "−2"], "4 − 6."),
+          q("Balancing chemical equations can be done with…", ["calculus", "linear systems", "trig", "geometry"], 1, "Atom conservation."),
+        ],
+        links: [["chem-stoich", "Balancing equations is solving a linear system."], ["al-linear", "Matrices are linear maps."]],
+        refs: ["Strang, Gilbert. Linear Algebra and Its Applications. Academic Press, 1976."],
+      },
+      {
+        id: "al-linear", title: "Vector Spaces & Eigenvalues", sub: "Linear algebra as structure", tier: 2,
+        cards: [
+          C("Key definitions", "A vector space is closed under addition and scalar multiplication. A linear map T satisfies T(au + bv) = aT(u) + bT(v). An eigenvector satisfies Tv = λv with v ≠ 0 [1].", TI(["Basis", "Independent spanning set"], ["Dimension", "Size of any basis"], ["Rank–nullity", "dim V = rank T + nullity T"], ["Eigenvalues", "roots of det(A − λI) = 0"], ["Diagonalizable", "n independent eigenvectors"], ["Spectral theorem", "Symmetric real A: orthonormal eigenbasis"]), "Structure over computation."),
+          C("Worked: eigenvalues", "A = [[2, 1], [1, 2]].", ST("det(A − λI) = (2 − λ)² − 1 | characteristic polynomial", "= (λ − 1)(λ − 3) ⇒ λ = 1, 3 | roots", "λ = 3: (A − 3I)v = 0 ⇒ v = (1, 1) | eigenvector", "λ = 1: v = (1, −1) | orthogonal, as the spectral theorem predicts", "A = PDP⁻¹, D = diag(1, 3) | diagonalized"), "Symmetric ⇒ orthogonal eigenvectors."),
+          C("Proof: distinct eigenvalues ⇒ independent", "Suppose v₁, v₂ have eigenvalues λ₁ ≠ λ₂ and c₁v₁ + c₂v₂ = 0. Apply A: c₁λ₁v₁ + c₂λ₂v₂ = 0. Subtract λ₂ times the first equation: c₁(λ₁ − λ₂)v₁ = 0 ⇒ c₁ = 0, then c₂ = 0 ∎ [1].", EQ("c₁v₁ + c₂v₂ = 0", "c₁λ₁v₁ + c₂λ₂v₂ = 0", "c₁(λ₁ − λ₂)v₁ = 0"), "Induction extends to n vectors."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Eigenvalues of [[4, 0], [0, −1]].", ["Diagonal entries"], "4, −1"],
+            ["Medium", "Rank of a 3×5 matrix with nullity 3.", ["Rank–nullity: 5 = rank + 3"], "2"],
+            ["Hard", "Compute Aⁿ for A = [[2, 1], [1, 2]].", ["A = PDP⁻¹", "Aⁿ = PDⁿP⁻¹", "= @f{1}{2}[[3ⁿ + 1, 3ⁿ − 1], [3ⁿ − 1, 3ⁿ + 1]]"], "@f{1}{2}[[3ⁿ + 1, 3ⁿ − 1], [3ⁿ − 1, 3ⁿ + 1]]"],
+          ), "Diagonalize to take powers."),
+          C("Flashcards", "Spaced review cards.", FC(["Rank–nullity theorem", "dim V = rank + nullity"], ["Characteristic polynomial", "det(A − λI)"], ["Spectral theorem", "Real symmetric ⇒ orthonormal eigenbasis"], ["Distinct eigenvalues", "⇒ linearly independent eigenvectors"]), "Theorems."),
+        ],
+        quiz: [
+          q("Real symmetric matrices have…", ["complex eigenvalues", "real eigenvalues, orthogonal eigenvectors", "no eigenvalues", "det 0"], 1, "Spectral theorem."),
+          fill("Eigenvalues of [[2, 1], [1, 2]]: 1 and ___", ["3"], "(λ − 1)(λ − 3)."),
+          q("Rank–nullity relates rank to…", ["trace", "nullity", "determinant", "eigenvalues"], 1, "dim V."),
+        ],
+        links: [["chem-front", "Quantum chemistry is eigenvalue problems: Hψ = Eψ."], ["biz-val", "Portfolio covariance matrices are symmetric: eigen-analysis (PCA)."]],
+        refs: ["Axler, Sheldon. Linear Algebra Done Right. Springer, 1996."],
+      },
+      {
+        id: "al-groups", title: "Groups & Symmetry", sub: "Abstract algebra begins", tier: 2,
+        cards: [
+          C("Definition", "A group is a set with an associative operation, an identity, and inverses. Examples: integers under +, rotations of a square, permutations [1].", TI(["ℤ under +", "infinite, abelian"], ["D₄", "8 symmetries of a square, non-abelian"], ["Sₙ", "permutations, n! elements"], ["ℤ/nℤ", "clock arithmetic"], ["Lagrange", "|H| divides |G|"], ["Homomorphism", "φ(ab) = φ(a)φ(b)"]), "Symmetry made algebraic."),
+          C("Proof: Lagrange's theorem", "Let H be a subgroup of a finite group G. The cosets gH partition G, and each has |H| elements (h ↦ gh is a bijection). So |G| = (number of cosets)·|H| ∎ [1].", F("Cosets gH | translates of H", "Partition | cosets are equal or disjoint", "Equal size | each has |H| elements", "∴ |G| = k|H| | Lagrange"), "Counting proves structure."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Order of the element 4 in ℤ/6ℤ.", ["4, 8 ≡ 2, 12 ≡ 0", "3 steps"], "3"],
+            ["Medium", "Can a group of order 15 have a subgroup of order 4?", ["Lagrange: 4 must divide 15"], "No"],
+            ["Hard", "Prove every group of prime order p is cyclic.", ["Take g ≠ e; ⟨g⟩ has order > 1", "Order divides p ⇒ equals p", "So ⟨g⟩ = G"], "Cyclic ∎"],
+          ), "Lagrange is the workhorse."),
+          C("Flashcards", "Spaced review cards.", FC(["Group axioms", "Closure, associativity, identity, inverses"], ["Lagrange's theorem", "|H| divides |G|"], ["|Sₙ|", "n!"], ["Abelian", "ab = ba for all a, b"]), "Definitions."),
+        ],
+        quiz: [
+          q("Order of D₄ (square symmetries)?", ["4", "6", "8", "24"], 2, "4 rotations + 4 reflections."),
+          q("Lagrange says subgroup orders…", ["equal |G|", "divide |G|", "are prime", "are even"], 1, "Cosets."),
+          fill("|S₄| = ___", ["24"], "4!."),
+        ],
+        links: [["ge-transf", "Klein: every geometry is a group of transformations."], ["chem-bonding", "Point groups classify molecular symmetry."]],
+        refs: ["Dummit, David S. & Richard M. Foote. Abstract Algebra. 3rd ed. Wiley, 2004."],
+      },
+      {
+        id: "al-rings", title: "Rings, Fields & Ideals", sub: "Arithmetic in the abstract", tier: 3,
+        cards: [
+          C("Structures", "Rings have + and ×; fields also allow division. Ideals generalize 'multiples of n'. Emmy Noether's 1921 paper founded modern ring theory through the ascending chain condition [1][2].", TI(["Ring", "ℤ, polynomials ℝ[x]"], ["Field", "ℚ, ℝ, ℂ, ℤ/pℤ"], ["Ideal", "nℤ in ℤ"], ["Quotient", "ℤ/nℤ, ℝ[x]/(x² + 1) ≅ ℂ"], ["PID", "Every ideal generated by one element"], ["Noetherian", "Ascending chains of ideals stabilize"]), "Quotients build new number systems."),
+          C("Worked: building ℂ", "ℝ[x]/(x² + 1).", ST("Work with polynomials mod x² + 1 | quotient ring", "x² ≡ −1 | so x behaves like i", "Each class is a + bx | remainder of degree < 2", "x² + 1 irreducible over ℝ ⇒ the ideal is maximal | key fact", "Quotient by a maximal ideal is a field ⇒ @n{≅ ℂ} | done"), "Maximal ideal ⇔ field quotient."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Is ℤ/6ℤ a field?", ["2·3 = 0: zero divisors"], "No"],
+            ["Medium", "Find the inverse of 3 in ℤ/7ℤ.", ["3·5 = 15 ≡ 1"], "5"],
+            ["Hard", "Show ℤ/nℤ is a field ⇔ n is prime.", ["If n = ab with 1 < a, b < n: zero divisors", "If n prime: gcd(a, n) = 1 ⇒ Bézout gives inverses"], "Proved ∎"],
+          ), "Bézout gives inverses."),
+          C("Flashcards", "Spaced review cards.", FC(["Maximal ideal M", "R/M is a field"], ["Prime ideal P", "R/P is an integral domain"], ["ℝ[x]/(x² + 1)", "≅ ℂ"], ["Noether (1921)", "Idealtheorie in Ringbereichen"]), "Theorems."),
+        ],
+        quiz: [
+          q("ℤ/pℤ is a field when p is…", ["even", "prime", "square", "any"], 1, "No zero divisors."),
+          q("Who founded abstract ring theory (1921)?", ["Galois", "Noether", "Abel", "Euler"], 1, "Mathematische Annalen."),
+          fill("Inverse of 2 in ℤ/5ℤ is ___", ["3"], "2·3 = 6 ≡ 1."),
+        ],
+        links: [["al-galois", "Field extensions are the setting for Galois theory."]],
+        refs: ["Dummit, David S. & Richard M. Foote. Abstract Algebra. 3rd ed. Wiley, 2004.", "Noether, Emmy. \"Idealtheorie in Ringbereichen.\" Mathematische Annalen 83 (1921): 24–66."],
+      },
+      {
+        id: "al-galois", title: "Galois Theory & Frontiers", sub: "Why the quintic has no formula; Langlands", tier: 4,
+        cards: [
+          C("Timeline", "From formulas to structure [1][2].", TL(["1545", "Cardano publishes cubic and quartic formulas"], ["1824", "Abel: no general radical formula for degree 5"], ["1832", "Galois dies at 20; ideas published by Liouville in 1846"], ["1967", "Langlands' letter to Weil"], ["1995", "Wiles proves Fermat's Last Theorem via modularity [3]"]), "Symmetries of roots decide solvability."),
+          C("The fundamental theorem", "For a Galois extension L/K, subgroups of Gal(L/K) correspond one-to-one, with order reversed, to intermediate fields. A polynomial is solvable by radicals ⇔ its Galois group is solvable [1].", F("Polynomial f | roots in a splitting field L", "Gal(L/K) | permutations of roots", "Correspondence | subgroups ↔ intermediate fields", "S₅ is not solvable | A₅ is simple", "∴ general quintic | no radical formula"), "Group structure ⇔ field structure."),
+          C("Worked example", "x⁵ − 4x + 2 over ℚ.", ST("Irreducible by Eisenstein (p = 2) | so 5 | |G|", "Exactly 3 real roots | calculus: two critical points", "Complex conjugation swaps 2 roots: a transposition | in G", "5-cycle + transposition generate S₅ | standard lemma", "S₅ not solvable ⇒ @n{not solvable by radicals} | done"), "Concrete unsolvable quintic."),
+          C("Research frontier", "The Langlands program links Galois groups, automorphic forms, and harmonic analysis. It has been called a 'grand unified theory' of mathematics.", TI(["Modularity", "Wiles; Taylor–Wiles (1995)"], ["Geometric Langlands", "Proof announced 2024 (Gaitsgory, Raskin, et al.)"], ["Inverse Galois problem", "Is every finite group a Galois group over ℚ? Open"], ["Function fields", "Lafforgue (2002 Fields Medal)"]), "Symmetry at the deepest level."),
+          C("Flashcards", "Spaced review cards.", FC(["Abel–Ruffini", "No general radical formula for degree ≥ 5"], ["Solvable by radicals ⇔", "Galois group is solvable"], ["Inverse Galois problem", "Open: every finite group over ℚ?"], ["Wiles (1995)", "Annals of Mathematics: Fermat's Last Theorem"]), "Big results."),
+        ],
+        quiz: [
+          q("Why no quintic formula?", ["Too many roots", "S₅ is not solvable", "Complex numbers", "No one tried"], 1, "Galois."),
+          q("Which problem is still open?", ["Fermat's Last Theorem", "Inverse Galois problem", "Quintic formula", "Poincaré"], 1, "Over ℚ."),
+          fill("Galois' work was published by Liouville in ___", ["1846"], "Journal de Mathématiques."),
+        ],
+        links: [["t-complex", "Roots of unity give cyclic Galois groups."], ["ge-front", "Like geometrization, Langlands unifies via symmetry."]],
+        refs: ["Dummit, David S. & Richard M. Foote. Abstract Algebra. 3rd ed. Wiley, 2004.", "Galois, Évariste. \"Œuvres mathématiques.\" Journal de Mathématiques Pures et Appliquées 11 (1846): 381–444.", "Wiles, Andrew. \"Modular elliptic curves and Fermat's Last Theorem.\" Annals of Mathematics 141, no. 3 (1995): 443–551."],
+      },
+      { id: "al-ol1", title: "Modules & Representation Theory", sub: "Linear algebra over rings", tier: 3, outline: ["Modules over a PID", "Character tables of finite groups", "Representations in chemistry and physics"] },
     ],
   },
   {
@@ -560,6 +968,42 @@ const SUBJECTS: Subject[] = [
       { id: "chem-eq", title: "Chemical Equilibrium", sub: "When forward equals reverse", outline: ["aA + bB ⇌ cC + dD: K = @f{[C]^{c}[D]^{d}}{[A]^{a}[B]^{b}}", "Q vs K predicts direction", "Le Chatelier's principle", "ICE tables"] },
       { id: "chem-acid", title: "Acids & Bases", sub: "Protons on the move", outline: ["Brønsted–Lowry acids and bases", "pH = −log[H⁺]; pH + pOH = 14 at 25 °C", "K_{a}, K_{b}; strong vs weak", "Buffers: pH = pK_{a} + log @f{[A⁻]}{[HA]}"] },
       { id: "chem-kin", title: "Kinetics & Thermodynamics", sub: "How fast, and whether at all", outline: ["Rate laws and reaction order", "Activation energy and catalysts", "Entropy and the second law", "ΔG = ΔH − TΔS; ΔG < 0 is spontaneous"] },
+      {
+        id: "chem-qm", title: "Quantum Chemistry", sub: "Schrödinger equation, orbitals, spectroscopy", tier: 3,
+        cards: [
+          C("The core equation", "Molecules are described by the time-independent Schrödinger equation, an eigenvalue problem. Exact solutions exist only for one-electron systems, so chemistry relies on approximations [1].", EQ("Ĥψ = Eψ", "Born–Oppenheimer: separate nuclear and electron motion", "Hartree–Fock: each electron in the average field of the others", "Particle in a box: Eₙ = @f{n²h²}{8mL²}"), "Chemistry is an eigenvalue problem."),
+          C("Worked: particle in a box", "A conjugated π-system modeled as a 1D box.", ST("Eₙ = @f{n²h²}{8mL²} | energy levels", "ΔE(1→2) = @f{3h²}{8mL²} | difference", "Longer L ⇒ smaller gap | more conjugation", "⇒ absorbs longer wavelengths | why β-carotene is orange"), "Bigger box, redder absorption."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "How does E₂ compare with E₁ in a box?", ["Eₙ ∝ n²"], "E₂ = 4E₁"],
+            ["Medium", "Doubling L changes E₁ by what factor?", ["E ∝ 1/L²"], "×1/4"],
+            ["Hard", "Why does Hartree–Fock miss 'correlation energy'?", ["Mean field ignores instantaneous electron–electron avoidance", "Exact E − HF E (limit) = correlation energy"], "Mean-field approximation"],
+          ), "Scaling laws first."),
+          C("Flashcards", "Spaced review cards.", FC(["Born–Oppenheimer approximation", "Separate electron and nuclear motion"], ["Hartree–Fock", "Mean-field orbital method"], ["Correlation energy", "Exact minus Hartree–Fock energy"], ["Particle-in-a-box energy", "n²h²/8mL²"]), "Methods."),
+        ],
+        quiz: [
+          q("Ĥψ = Eψ is an…", ["equilibrium", "eigenvalue problem", "rate law", "gas law"], 1, "Linear algebra."),
+          q("Hartree–Fock treats electrons…", ["exactly", "in an average field", "classically", "as nuclei"], 1, "Mean field."),
+          fill("In a box, E₃ = ___ E₁", ["9"], "n²."),
+        ],
+        links: [["al-linear", "Hamiltonians are operators; energies are eigenvalues."], ["chem-atoms", "Orbitals from the foundations lesson, now derived."]],
+        refs: ["Szabo, Attila & Neil S. Ostlund. Modern Quantum Chemistry. Macmillan, 1982."],
+      },
+      {
+        id: "chem-front", title: "Frontiers: DFT & Electron Transfer", sub: "Theory behind modern computational chemistry", tier: 4,
+        cards: [
+          C("Density functional theory", "Hohenberg and Kohn (1964) proved the ground-state energy is a functional of the electron density alone [1]. Kohn and Sham (1965) made it practical [2]. Kohn shared the 1998 Nobel Prize in Chemistry.", TL(["1964", "Hohenberg–Kohn theorems [1]"], ["1965", "Kohn–Sham equations [2]"], ["1988", "B3LYP-era hybrid functionals"], ["1998", "Nobel Prize: Kohn and Pople"]), "Density, not wavefunction."),
+          C("Marcus theory", "Rudolph Marcus (1956) explained electron-transfer rates with a parabola-crossing model. His prediction of an 'inverted region', where rates fall as reactions get more favorable, was confirmed in 1984 (Nobel Prize 1992) [3].", EQ("k ∝ exp(−@f{(λ + ΔG°)²}{4λk_BT})", "λ = reorganization energy", "Max rate at −ΔG° = λ", "Inverted region: −ΔG° > λ"), "Counterintuitive and confirmed."),
+          C("Open questions", "Current research debates.", DB(["Functional development", "No universal exchange-correlation functional; 'Jacob's ladder' of approximations."], ["Machine learning", "Neural-network potentials vs physics-based models."], ["Strong correlation", "DFT struggles with transition-metal and multi-reference systems."]), "Approximation is the frontier."),
+          C("Flashcards", "Spaced review cards.", FC(["Hohenberg–Kohn (1964)", "Energy is a functional of density"], ["Kohn–Sham (1965)", "Practical DFT via fictitious non-interacting electrons"], ["Marcus inverted region", "Rates fall at very negative ΔG°"], ["Reorganization energy λ", "Energy to distort without transferring the electron"]), "Theory."),
+        ],
+        quiz: [
+          q("DFT's central variable is…", ["wavefunction", "electron density", "entropy", "pressure"], 1, "Hohenberg–Kohn."),
+          q("Marcus predicted…", ["the inverted region", "the octet rule", "VSEPR", "Le Chatelier"], 0, "Confirmed 1984."),
+          fill("Kohn shared the Nobel Prize in ___", ["1998"], "With Pople."),
+        ],
+        links: [["t-fourier", "Spectroscopy and crystallography use Fourier transforms."], ["bio-front", "AlphaFold and DFT both use computation to predict structure."]],
+        refs: ["Hohenberg, P. & W. Kohn. \"Inhomogeneous Electron Gas.\" Physical Review 136 (1964): B864–B871.", "Kohn, W. & L. J. Sham. \"Self-Consistent Equations Including Exchange and Correlation Effects.\" Physical Review 140 (1965): A1133–A1138.", "Marcus, R. A. \"On the Theory of Oxidation-Reduction Reactions Involving Electron Transfer. I.\" Journal of Chemical Physics 24 (1956): 966–978."],
+      },
     ],
   },
   {
@@ -651,6 +1095,37 @@ const SUBJECTS: Subject[] = [
       { id: "bio-photo", title: "Photosynthesis", sub: "Capturing light", outline: ["6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂", "Light reactions in thylakoids", "Calvin cycle in the stroma (rubisco)", "C₄ and CAM plants"] },
       { id: "bio-eco", title: "Ecology", sub: "Organisms and environments", outline: ["Organism → population → community → ecosystem → biosphere", "About 10% of energy passes up each level", "Carbon and nitrogen cycles", "Exponential vs logistic growth"] },
       { id: "bio-phys", title: "Human Physiology", sub: "Systems in balance", outline: ["Homeostasis and negative feedback", "Action potentials and synapses", "Hormones and target cells", "Innate vs adaptive immunity"] },
+      {
+        id: "bio-popgen", title: "Population Genetics", sub: "Hardy–Weinberg, drift, selection", tier: 3,
+        cards: [
+          C("Hardy–Weinberg", "With no selection, mutation, migration, or drift, allele frequencies stay constant and genotypes follow p² + 2pq + q² = 1 (Hardy 1908) [1].", EQ("p + q = 1", "p² + 2pq + q² = 1", "Drift variance per generation: @f{pq}{2N}", "Fixation probability of a new neutral allele: @f{1}{2N}"), "The null model of evolution."),
+          C("Worked example", "Cystic fibrosis carriers.", ST("Recessive disease frequency q² = 1/2500 | observed", "q = 1/50 = 0.02, p = 0.98 | square root", "Carriers 2pq = 2(0.98)(0.02) | heterozygotes", "≈ @n{0.039 ≈ 1 in 25} | done"), "Carriers far outnumber the affected."),
+          C("Historians of science debate", "Neutral theory vs selection.", DB(["Motoo Kimura (1968)", "Most molecular evolution is neutral drift [2]."], ["Selectionists", "Adaptive evolution is widespread at the molecular level."], ["W. D. Hamilton (1964)", "Inclusive fitness explains altruism [3]."]), "Drift vs selection."),
+          C("Flashcards", "Spaced review cards.", FC(["Hardy–Weinberg", "p² + 2pq + q² = 1"], ["Genetic drift", "Random change in allele frequency, strongest in small populations"], ["Neutral theory", "Kimura, 1968"], ["Hamilton's rule", "rB > C"]), "Models."),
+        ],
+        quiz: [
+          fill("If q = 0.1, carriers 2pq = ___", ["0.18", ".18"], "2·0.9·0.1."),
+          q("Drift is strongest when…", ["N is large", "N is small", "selection is strong", "mutation is high"], 1, "Variance ∝ 1/N."),
+          q("Who proposed the neutral theory?", ["Darwin", "Kimura", "Hamilton", "Mendel"], 1, "1968."),
+        ],
+        links: [["al-poly", "Hardy–Weinberg is a binomial expansion."], ["bio-evo", "Evolution foundations."]],
+        refs: ["Hardy, G. H. \"Mendelian Proportions in a Mixed Population.\" Science 28 (1908): 49–50.", "Kimura, Motoo. \"Evolutionary Rate at the Molecular Level.\" Nature 217 (1968): 624–626.", "Hamilton, W. D. \"The Genetical Evolution of Social Behaviour. I.\" Journal of Theoretical Biology 7 (1964): 1–16."],
+      },
+      {
+        id: "bio-front", title: "Frontiers: Editing & Structure", sub: "CRISPR, AlphaFold, open questions", tier: 4,
+        cards: [
+          C("Timeline", "Landmark papers [1][2][3].", TL(["1953", "Watson & Crick: DNA double helix [1]"], ["2012", "Jinek et al.: programmable Cas9 cutting [2]"], ["2020", "Nobel Prize: Charpentier and Doudna"], ["2021", "AlphaFold: near-experimental accuracy for protein structures [3]"], ["2023", "First CRISPR therapy approved (Casgevy, sickle-cell disease)"], ["2024", "Nobel Prize: Hassabis, Jumper (AlphaFold) and Baker"]), "From structure to editing to prediction."),
+          C("Debates", "Live controversies.", DB(["Germline editing", "2018 He Jiankui case: broad condemnation; calls for moratoria."], ["Prediction vs understanding", "Does AlphaFold explain folding or only predict it?"], ["Equity", "Access to costly gene therapies."]), "Science, ethics, policy."),
+          C("Flashcards", "Spaced review cards.", FC(["Jinek et al. 2012", "Science: Cas9 as a programmable DNA cutter"], ["AlphaFold (2021)", "Nature: protein structure prediction"], ["Watson & Crick (1953)", "Nature 171: double helix"], ["Casgevy", "First approved CRISPR therapy, 2023"]), "Papers."),
+        ],
+        quiz: [
+          q("Programmable Cas9 cutting was shown in…", ["1953", "2012", "2021", "2023"], 1, "Jinek et al."),
+          q("AlphaFold predicts…", ["DNA sequences", "protein 3D structures", "ecosystems", "pH"], 1, "From sequence."),
+          q("The 2018 controversy concerned…", ["AlphaFold", "germline-edited babies", "PCR", "cloning sheep"], 1, "He Jiankui."),
+        ],
+        links: [["chem-front", "Computational chemistry and structure prediction."], ["gov-front", "Biotech regulation is a policy frontier."]],
+        refs: ["Watson, J. D. & F. H. C. Crick. \"Molecular Structure of Nucleic Acids.\" Nature 171 (1953): 737–738.", "Jinek, Martin et al. \"A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity.\" Science 337 (2012): 816–821.", "Jumper, John et al. \"Highly accurate protein structure prediction with AlphaFold.\" Nature 596 (2021): 583–589."],
+      },
     ],
   },
   {
@@ -741,11 +1216,147 @@ const SUBJECTS: Subject[] = [
       { id: "gov-courts", title: "The Courts", sub: "Interpreting the law", outline: ["Article III; 9 justices set by Congress", "Judicial review and stare decisis", "Restraint vs activism", "Rule of four"] },
       { id: "gov-elec", title: "Elections & Participation", sub: "How citizens shape government", outline: ["538 electors, 270 to win", "Primaries and caucuses", "Parties, interest groups, PACs; Citizens United (2010)", "Voter turnout"] },
       { id: "gov-policy", title: "Ideology & Policy", sub: "What government should do", outline: ["Liberal, conservative, libertarian", "Political socialization", "Fiscal vs monetary policy", "Agenda → enactment → implementation"] },
+      {
+        id: "gov-theory", title: "Political Theory & Social Choice", sub: "Rawls, Arrow, Downs", tier: 3,
+        cards: [
+          C("Three classics", "Graduate political science draws on normative theory and formal theory [1][2][3].", TI(["Rawls (1971)", "Justice as fairness; the veil of ignorance"], ["Arrow (1951)", "No ranked voting rule satisfies all fairness axioms"], ["Downs (1957)", "Median voter: parties converge to the center"], ["Condorcet paradox", "Majority preferences can cycle"]), "Norms and models."),
+          C("Worked: Condorcet cycle", "Three voters, three options.", ST("V1: A > B > C; V2: B > C > A; V3: C > A > B | preferences", "A vs B: A wins 2–1 (V1, V3) | pairwise", "B vs C: B wins 2–1 (V1, V2) | pairwise", "C vs A: C wins 2–1 (V2, V3) | pairwise", "@n{A > B > C > A}: no majority winner | cycle"), "Majority rule can be intransitive."),
+          C("Flashcards", "Spaced review cards.", FC(["Arrow's impossibility theorem", "No ranked rule meets all of Arrow's conditions (3+ options)"], ["Veil of ignorance", "Rawls: choose principles not knowing your place"], ["Median voter theorem", "Downs/Black: single-peaked preferences favor the median"], ["Condorcet paradox", "Cyclic majorities"]), "Theorems."),
+        ],
+        quiz: [
+          q("Arrow's theorem concerns…", ["courts", "aggregating ranked preferences", "federalism", "taxes"], 1, "Social choice."),
+          q("The veil of ignorance is from…", ["Hobbes", "Rawls", "Downs", "Madison"], 1, "1971."),
+          fill("Downs predicts parties converge to the ___ voter", ["median"], "1957."),
+        ],
+        links: [["g-phil", "Aristotle's regime types are the ancestor of comparative politics."], ["am-histog", "Liberal consensus vs multiple traditions."]],
+        refs: ["Rawls, John. A Theory of Justice. Harvard University Press, 1971.", "Arrow, Kenneth J. Social Choice and Individual Values. Wiley, 1951.", "Downs, Anthony. An Economic Theory of Democracy. Harper & Row, 1957."],
+      },
+      {
+        id: "gov-front", title: "Frontiers: Democratic Backsliding", sub: "Research on how democracies erode", tier: 4,
+        cards: [
+          C("The research agenda", "How do democracies decline without coups [1][2]?", TI(["Polyarchy (Dahl, 1971)", "Contestation + participation define democracy"], ["Competitive authoritarianism", "Levitsky & Way (2010): elections exist but are unfair"], ["Executive aggrandizement", "Bermeo (2016): gradual, legal erosion"], ["Measurement", "V-Dem and Freedom House indices"]), "Erosion, not breakdown."),
+          C("Debates", "Live disagreements.", DB(["Levitsky & Ziblatt (2018)", "Norms of mutual toleration and forbearance protect democracy."], ["Measurement critics", "Expert-coded indices may overstate global decline."], ["Institutionalists", "Courts and federalism as guardrails."]), "Is backsliding real or measured?"),
+          C("Flashcards", "Spaced review cards.", FC(["Polyarchy", "Dahl, 1971"], ["Competitive authoritarianism", "Levitsky & Way, 2010"], ["Executive aggrandizement", "Bermeo, 2016"], ["How Democracies Die", "Levitsky & Ziblatt, 2018"]), "Concepts."),
+        ],
+        quiz: [
+          q("Competitive authoritarianism means…", ["no elections", "unfair elections in a non-democracy", "monarchy", "direct democracy"], 1, "Levitsky & Way."),
+          q("Bermeo's 2016 article stresses…", ["coups", "gradual executive aggrandizement", "revolutions", "wars"], 1, "Journal of Democracy."),
+          q("Dahl's term for real-world democracy is…", ["polyarchy", "anarchy", "oligarchy", "republic"], 0, "1971."),
+        ],
+        links: [["r-revol", "Rome's Republic eroded through legal-looking steps too."], ["g-pelop", "IR realism, the other half of political science."]],
+        refs: ["Dahl, Robert A. Polyarchy: Participation and Opposition. Yale University Press, 1971.", "Levitsky, Steven & Lucan A. Way. Competitive Authoritarianism. Cambridge University Press, 2010.", "Bermeo, Nancy. \"On Democratic Backsliding.\" Journal of Democracy 27, no. 1 (2016): 5–19.", "Levitsky, Steven & Daniel Ziblatt. How Democracies Die. Crown, 2018."],
+      },
     ],
   },
   {
-    id: "hist", name: "History", c: "#E08A00", on: "#2B1600", g: ["#F7B500", "#F08C00"], icon: IC.hist,
-    blurb: "World and U.S. highlights as timelines and chains of cause and effect.",
+    id: "greek", name: "Greek History", c: "#2563EB", on: "#FFFFFF", g: ["#3B82F6", "#1D4ED8"], icon: IC.hist,
+    blurb: "From the polis to Hellenism, with the historians' debates.",
+    units: [
+      {
+        id: "g-archaic", title: "Archaic Greece & the Persian Wars", sub: "Polis, colonies, Marathon, Salamis", tier: 1,
+        cards: [
+          C("Timeline", "Greece was never one state. Hundreds of self-governing city-states (poleis) shared language, gods, and festivals like the Olympics [1].", TL(["c. 800–700 BCE", "Rise of the polis; alphabet adapted from Phoenician"], ["776 BCE", "Traditional date of the first Olympic Games"], ["c. 750–550 BCE", "Colonies from Spain to the Black Sea"], ["508/507 BCE", "Cleisthenes' reforms in Athens"], ["490 BCE", "Marathon"], ["480 BCE", "Thermopylae and Salamis"], ["479 BCE", "Plataea: Persia driven out"]), "Many poleis, one culture."),
+          C("Cause & effect", "Why small, poor city-states beat the Persian Empire.", DO("Ionian Revolt (499–494) | Athens aids Greek cities in Asia Minor", "Darius invades (490) | Athenian hoplites win at Marathon", "Themistocles builds a fleet | silver from Laurion mines", "Xerxes invades (480) | Thermopylae delays, Salamis wins at sea", "Plataea (479) | Persian land army defeated", "Delian League (478) | Athens leads, then dominates"), "Victory created the Athenian empire."),
+          C("Primary source: Herodotus", "Herodotus of Halicarnassus (c. 484–425 BCE) is called the first historian because he investigated causes, not just events [2]. The word 'history' comes from his Greek 'historia', meaning inquiry. Translation: A. D. Godley (Loeb, 1920), quoted from memory, so check it against the Loeb text before citing it.", PS("This is the display of the inquiry of Herodotus of Halicarnassus, so that things done by man not be forgotten in time…", "Herodotus, Histories 1.1 (trans. Godley)"), "History begins as inquiry into causes."),
+          C("Flashcards", "Spaced review cards.", FC(["Polis", "A self-governing Greek city-state with its surrounding land"], ["490 BCE", "Battle of Marathon"], ["Salamis (480 BCE)", "Greek naval victory that turned back Xerxes"], ["Delian League", "Alliance led by Athens after 478 BCE; became an empire"]), "Dates and terms."),
+        ],
+        quiz: [
+          q("The Greek victory at sea in 480 BCE was…", ["Marathon", "Salamis", "Plataea", "Thermopylae"], 1, "Themistocles' fleet."),
+          ord("Put in order", ["First Olympic Games (traditional)", "Cleisthenes' reforms", "Marathon", "Salamis"], "776, 508, 490, 480 BCE."),
+          q("Herodotus called his work a 'historia', meaning…", ["chronicle", "inquiry", "poem", "law"], 1, "Investigation."),
+        ],
+        links: [["g-democ", "The fleet that won Salamis was rowed by poor citizens, which strengthened Athenian democracy."], ["hist-ancient", "Places Greece within the river-valley civilizations that came before it."]],
+        refs: ["Hansen, Mogens Herman & Thomas Heine Nielsen, eds. An Inventory of Archaic and Classical Poleis. Oxford University Press, 2004.", "Herodotus. The Histories. Trans. A. D. Godley. Loeb Classical Library, Harvard University Press, 1920."],
+      },
+      {
+        id: "g-democ", title: "Athenian Democracy", sub: "Citizens, lot, assembly, and its limits", tier: 2,
+        cards: [
+          C("How it worked", "Athens practiced direct democracy: adult male citizens voted in the Assembly, most officials were chosen by lot, and large citizen juries ran the courts [1]. Women, slaves, and resident foreigners (metics) were excluded.", TI(["Ekklesia", "Assembly of all citizens; voted on laws and war"], ["Boule", "Council of 500, chosen by lot, set the agenda"], ["Dikasteria", "Juries of hundreds of citizens"], ["Ostracism", "Vote to exile a citizen for 10 years"], ["Lot (sortition)", "Most offices filled randomly"], ["Strategoi", "10 generals: elected, not chosen by lot"]), "Lot, not elections, was the democratic method."),
+          C("Primary source: Aristotle", "Aristotle's Politics (4th c. BCE) analyzed 158 Greek constitutions and classified regimes [2]. Translation: Benjamin Jowett (1885), quoted from memory.", PS("…man is by nature a political animal.", "Aristotle, Politics 1.2 (trans. Jowett)"), "For Aristotle, life in a polis completes human nature."),
+          C("Historians debate", "How democratic, and how successful, was Athens?", DB(["Moses Finley (1973)", "Ancient democracy shows real mass participation; modern democracies are thinner [3]."], ["Mogens Herman Hansen (1991)", "A detailed institutional reconstruction from inscriptions and speeches [1]."], ["Josiah Ober (2015)", "Democracy plus dispersed knowledge produced unusual economic growth in classical Greece [4]."]), "Participation, institutions, performance."),
+          C("Essay practice", "Plan first.", ES("Was Athenian democracy a model or a warning for modern republics?", "Thesis | Both: it showed mass participation was possible but excluded most residents.", "Institutions | Assembly, lot, juries.", "Achievements | Salamis, culture, growth (Ober).", "Limits | Slavery, women excluded, empire over allies.", "Madison's view | Federalist No. 10 and No. 63 prefer representation.", "Conclusion | An inspiration filtered through representative design."), "Model and warning."),
+          C("Flashcards", "Spaced review cards.", FC(["Sortition", "Choosing officials by lot"], ["Ekklesia", "The Athenian Assembly"], ["Who could vote in Athens?", "Adult male citizens only"], ["Ostracism", "A vote to exile a citizen for 10 years"]), "Institutions."),
+        ],
+        quiz: [
+          q("Most Athenian officials were chosen by…", ["election", "lot", "inheritance", "the king"], 1, "Generals were the main exception."),
+          q("Which group could vote in the Assembly?", ["Metics", "Women", "Adult male citizens", "Slaves"], 2, "A narrow citizen body."),
+          fill("Aristotle: man is by nature a ___ animal", ["political"], "Politics, Book 1."),
+        ],
+        links: [["gov-found", "The Framers studied Athens and Rome, and mostly chose representation over direct democracy."], ["r-republic", "Polybius compared Rome's mixed constitution with Greek democracy."]],
+        refs: ["Hansen, Mogens Herman. The Athenian Democracy in the Age of Demosthenes. Blackwell, 1991.", "Aristotle. Politics. Trans. Benjamin Jowett. Oxford: Clarendon Press, 1885.", "Finley, M. I. Democracy Ancient and Modern. Rutgers University Press, 1973.", "Ober, Josiah. The Rise and Fall of Classical Greece. Princeton University Press, 2015."],
+      },
+      {
+        id: "g-phil", title: "Socrates, Plato, Aristotle", sub: "Philosophy in the polis", tier: 2,
+        cards: [
+          C("Three generations", "Socrates taught Plato, and Plato taught Aristotle. Aristotle in turn tutored the young Alexander [1].", TL(["469 BCE", "Socrates born"], ["399 BCE", "Socrates tried and executed in Athens"], ["c. 387 BCE", "Plato founds the Academy"], ["335 BCE", "Aristotle founds the Lyceum"], ["343 BCE", "Aristotle becomes Alexander's tutor"]), "Teacher to student, for three generations."),
+          C("Primary source: Plato's Apology", "Plato's account of Socrates' defense at his trial in 399 BCE. Socrates was charged with impiety and corrupting the young [2]. Translation: Benjamin Jowett (1871), quoted from memory.", PS("…the life which is unexamined is not worth living…", "Plato, Apology 38a (trans. Jowett)"), "Philosophy as a way of life."),
+          C("Key ideas", "Their core claims.", TI(["Socrates", "Questioning (elenchus); virtue is knowledge"], ["Plato", "Forms; philosopher-kings (Republic)"], ["Aristotle", "Logic, empirical classification, the golden mean"], ["Regimes (Aristotle)", "Rule by one, few, or many, each with a good and a corrupt form"]), "Questioning, ideals, observation."),
+          C("Flashcards", "Spaced review cards.", FC(["Socrates' execution", "399 BCE, Athens"], ["Plato's school", "The Academy"], ["Aristotle's school", "The Lyceum"], ["Theory of Forms", "Plato: true reality is unchanging ideal Forms"]), "People and ideas."),
+        ],
+        quiz: [
+          q("Who taught Alexander the Great?", ["Socrates", "Plato", "Aristotle", "Herodotus"], 2, "From 343 BCE."),
+          fill("Socrates was executed in ___ BCE", ["399"], "Charged with impiety."),
+          q("Plato's ideal ruler is the…", ["tyrant", "philosopher-king", "assembly", "general"], 1, "Republic."),
+        ],
+        links: [["gov-theory", "Aristotle's classification of regimes is the starting point of comparative politics."], ["g-hellen", "Aristotle tutored Alexander, linking philosophy to the Hellenistic world."]],
+        refs: ["Guthrie, W. K. C. A History of Greek Philosophy. 6 vols. Cambridge University Press, 1962–1981.", "Plato. The Dialogues of Plato. Trans. Benjamin Jowett. Oxford: Clarendon Press, 1871."],
+      },
+      {
+        id: "g-pelop", title: "The Peloponnesian War & Thucydides", sub: "Power, fear, and the first analytic history", tier: 3,
+        cards: [
+          C("Timeline", "Athens and Sparta fought for 27 years, from 431 to 404 BCE [1].", TL(["431 BCE", "War begins"], ["430–426 BCE", "Plague in Athens; Pericles dies 429"], ["421 BCE", "Peace of Nicias"], ["416 BCE", "Melian Dialogue"], ["415–413 BCE", "Sicilian Expedition disaster"], ["404 BCE", "Athens surrenders"]), "27 years of war."),
+          C("Thucydides' explanation", "Thucydides separated the 'truest cause' from the stated grievances. He wrote that the growth of Athenian power, and the fear it caused in Sparta, made war inevitable (1.23) [1].", DO("Athenian power grows | Delian League becomes an empire", "Spartan fear | allies like Corinth push for war", "Immediate disputes | Corcyra, Potidaea, the Megarian Decree", "War (431) | Sparta invades Attica"), "Underlying cause vs immediate triggers."),
+          C("Historians debate", "Is Thucydides a guide to modern great-power politics?", DB(["Realists (e.g., Kenneth Waltz, 1979)", "Treat Thucydides as the founder of realism: power and fear drive states [2]."], ["Graham Allison (2017)", "The 'Thucydides Trap': rising power vs ruling power, applied to the U.S. and China [3]."], ["Classicists' critique", "Thucydides is a literary artist with Athenian biases; the Megarian Decree and other choices mattered."]), "Theory vs historical specificity."),
+          C("Essay practice", "Plan first.", ES("Assess Thucydides' claim that the war was caused by Athenian growth and Spartan fear.", "Thesis | Persuasive as a structural cause, but choices made war happen.", "Structure | The Delian League's tribute and power.", "Triggers | Corcyra, Potidaea, the Megarian Decree.", "Agency | Pericles' strategy; Spartan assembly vote.", "Modern use | Allison's analogy and its limits.", "Conclusion | Structure made war likely; decisions made it real."), "Structure vs agency."),
+          C("Flashcards", "Spaced review cards.", FC(["Thucydides 1.23", "Athenian growth and Spartan fear made war inevitable"], ["Melian Dialogue", "'The strong do what they can' realism debate, 416 BCE"], ["Sicilian Expedition", "415–413 BCE Athenian disaster"], ["Thucydides Trap", "Allison's 2017 term for rising-power conflict"]), "Causes and theory."),
+        ],
+        quiz: [
+          q("Thucydides' 'truest cause' was…", ["the Megarian Decree", "Athenian growth and Spartan fear", "the plague", "Persian gold"], 1, "Book 1.23."),
+          ord("Put in order", ["War begins", "Peace of Nicias", "Sicilian Expedition", "Athens surrenders"], "431, 421, 415, 404 BCE."),
+          q("The 'Thucydides Trap' was coined by…", ["Waltz", "Allison", "Finley", "Gibbon"], 1, "2017 book."),
+        ],
+        links: [["hist-cold", "Cold War analysts read Thucydides as a model of bipolar rivalry."], ["gov-front", "IR realism and power-transition theory are part of modern political science."]],
+        refs: ["Thucydides. History of the Peloponnesian War. Trans. Richard Crawley. London: J. M. Dent, 1874.", "Waltz, Kenneth N. Theory of International Politics. Addison-Wesley, 1979.", "Allison, Graham. Destined for War: Can America and China Escape Thucydides's Trap? Houghton Mifflin Harcourt, 2017."],
+      },
+      {
+        id: "g-hellen", title: "Alexander & the Hellenistic World", sub: "Greek culture from Egypt to India", tier: 3,
+        cards: [
+          C("Timeline", "Alexander's conquests spread Greek language and cities across the former Persian Empire. His successors (the Diadochi) divided it into kingdoms [1].", TL(["336 BCE", "Alexander becomes king of Macedon"], ["333 BCE", "Issus"], ["331 BCE", "Gaugamela; Alexandria founded c. 331"], ["326 BCE", "Reaches the Indus"], ["323 BCE", "Dies in Babylon"], ["31 BCE", "Actium: Rome absorbs Ptolemaic Egypt (30 BCE)"]), "323 to 31 BCE is the Hellenistic age."),
+          C("Connections: Greek to Roman", "Polybius, a Greek hostage in Rome (2nd c. BCE), wrote to explain to Greeks how Rome conquered the Mediterranean [2]. Rome took over Greek art, philosophy (Stoicism), and the Greek-speaking East.", F("Hellenistic kingdoms | Ptolemies, Seleucids, Antigonids", "Roman wars in the East | Macedonia falls 168–146 BCE", "Polybius explains Rome | mixed constitution", "Greco-Roman culture | Greek language of the Eastern Empire", "Byzantium | Greek-speaking Roman Empire until 1453"), "Rome conquered Greece; Greek culture shaped Rome."),
+          C("Historians debate", "Was Hellenism cultural fusion or colonial rule?", DB(["J. G. Droysen (1836)", "Coined 'Hellenismus': a fusion of Greek and Eastern cultures that prepared the way for Christianity."], ["Peter Green (1990)", "Stresses exploitation and a Greco-Macedonian elite ruling over native peoples [1]."], ["Recent scholarship", "Uses papyri and local sources to show negotiation and mixing on the ground."]), "Fusion or domination?"),
+          C("Flashcards", "Spaced review cards.", FC(["Hellenistic period", "323–31 BCE"], ["Diadochi", "Alexander's successor-generals"], ["Alexandria", "Founded c. 331 BCE; the Library and Museum"], ["Polybius", "Greek historian of Rome's rise; mixed constitution"]), "Dates and names."),
+        ],
+        quiz: [
+          q("Alexander died in…", ["336 BCE", "323 BCE", "146 BCE", "31 BCE"], 1, "In Babylon."),
+          q("Who coined the term 'Hellenismus'?", ["Polybius", "Droysen", "Gibbon", "Green"], 1, "In 1836."),
+          fill("The battle that ended the Hellenistic era (31 BCE) was ___", ["Actium"], "Octavian over Antony and Cleopatra."),
+        ],
+        links: [["r-republic", "Polybius used Greek political theory to explain the Roman Republic."], ["a-india", "Alexander reached the Indus; Greco-Bactrian kingdoms and Gandhara art followed."]],
+        refs: ["Green, Peter. Alexander to Actium: The Historical Evolution of the Hellenistic Age. University of California Press, 1990.", "Polybius. The Histories. Trans. W. R. Paton. Loeb Classical Library, Harvard University Press, 1922–1927."],
+      },
+      {
+        id: "g-front", title: "Frontiers in Greek History", sub: "Origins, economy, and method", tier: 4,
+        cards: [
+          C("Open questions", "Research today centers on a few big debates.", TI(["Origins", "How much did Greece owe to Egypt and the Near East?"], ["Economy", "Primitivist (Finley) or growth (Ober, Morris)?"], ["Evidence", "Inscriptions, archaeology, and DNA vs literary texts"], ["Slavery", "How central was slave labor to Athenian democracy?"]), "Texts plus new evidence."),
+          C("Historians debate: Black Athena", "A major historiographical controversy of the 1980s–90s.", DB(["Martin Bernal (1987)", "Argued 19th-century racism erased Egyptian and Phoenician influence on Greek culture [1]."], ["Mary Lefkowitz (1996)", "Defended the evidence for a largely Greek origin and criticized Bernal's methods [2]."], ["Current consensus", "Near Eastern influence is real (alphabet, myths, art styles); Bernal's specific claims are mostly rejected."]), "Historiography reveals the historians' own era."),
+          C("Historians debate: the ancient economy", "Was the Greek economy 'primitive'?", DB(["M. I. Finley (1973)", "The Ancient Economy: status and politics, not markets, governed economic life [3]."], ["Josiah Ober (2015)", "Classical Greece saw real per-capita growth driven by institutions [4]."]), "Markets vs status."),
+          C("Essay practice", "Plan first.", ES("How have modern political concerns shaped the study of ancient Greece?", "Thesis | Each era found its own Greece.", "19th c. | Romantic and racial Hellenism (Bernal's critique).", "Cold War | Athens vs Sparta as democracy vs totalitarianism.", "Economics | Finley vs Ober growth debates.", "Method | Archaeology and epigraphy as correctives.", "Conclusion | Historiography is part of the evidence."), "Historians in context."),
+          C("Flashcards", "Spaced review cards.", FC(["Black Athena", "Bernal, 1987: Afroasiatic roots of Greek culture"], ["Not Out of Africa", "Lefkowitz, 1996 rebuttal"], ["The Ancient Economy", "Finley, 1973: primitivist view"], ["Ober's thesis", "Greek democracy fostered economic growth"]), "Debates by author."),
+        ],
+        quiz: [
+          q("Who wrote Black Athena?", ["Lefkowitz", "Bernal", "Finley", "Ober"], 1, "Vol. 1, 1987."),
+          q("Finley's view of the ancient economy is called…", ["modernist", "primitivist", "Marxist-only", "monetarist"], 1, "Status over markets."),
+          q("Ober (2015) argues classical Greece…", ["had no growth", "grew economically", "was ruled by Persia", "had no slavery"], 1, "The Rise and Fall of Classical Greece."),
+        ],
+        links: [["af-early", "The Black Athena debate concerns Egypt's place in the story of civilization."], ["biz-front", "The ancient-economy debate uses the tools of institutional economics."]],
+        refs: ["Bernal, Martin. Black Athena: The Afroasiatic Roots of Classical Civilization. Vol. 1. Rutgers University Press, 1987.", "Lefkowitz, Mary. Not Out of Africa. Basic Books, 1996.", "Finley, M. I. The Ancient Economy. University of California Press, 1973.", "Ober, Josiah. The Rise and Fall of Classical Greece. Princeton University Press, 2015."],
+      },
+      { id: "g-ol1", title: "Sparta & Greek Society", sub: "Helots, women, and myth", tier: 2, outline: ["Spartan society and the helots", "Women in Greek poleis", "Greek religion and festivals"] },
+    ],
+  },
+  {
+    id: "roman", name: "Roman History", c: "#B91C1C", on: "#FFFFFF", g: ["#DC2626", "#7F1D1D"], icon: IC.hist,
+    blurb: "Republic, Empire, and Byzantium, through primary sources and debates.",
     units: [
       {
         id: "hist-ancient", title: "Ancient Foundations", sub: "First civilizations, Greece, Rome",
@@ -768,6 +1379,421 @@ const SUBJECTS: Subject[] = [
           q("The Roman Republic models…", ["direct democracy", "representative government", "absolute monarchy", "feudalism"], 1, "Elected representatives."),
         ],
       },
+      {
+        id: "r-republic", title: "The Roman Republic", sub: "Consuls, Senate, assemblies, and conquest", tier: 1,
+        cards: [
+          C("Timeline", "Rome grew from a city-state to the ruler of the Mediterranean [1].", TL(["509 BCE", "Republic founded (traditional)"], ["494 BCE", "First secession of the plebs; tribunes"], ["c. 450 BCE", "Twelve Tables"], ["264–146 BCE", "Punic Wars with Carthage"], ["146 BCE", "Carthage and Corinth destroyed"], ["133 BCE", "Tiberius Gracchus killed"]), "Conquest abroad, conflict at home."),
+          C("Mixed constitution", "Polybius argued that Rome's stability came from mixing monarchy (consuls), aristocracy (Senate), and democracy (assemblies), each checking the others [2].", TI(["Consuls", "Two, elected yearly: the 'monarchic' element"], ["Senate", "Former magistrates: the 'aristocratic' element"], ["Assemblies", "Citizens voted on laws and elections"], ["Tribunes", "Could veto actions harming plebeians"], ["Cursus honorum", "Ladder of offices"], ["Dictator", "Emergency rule, 6-month limit"]), "Checks and balances, ancient version."),
+          C("Flashcards", "Spaced review cards.", FC(["Twelve Tables", "Rome's first written law, c. 450 BCE"], ["Tribune of the plebs", "Office with veto power to protect plebeians"], ["Punic Wars", "264–146 BCE vs Carthage"], ["Mixed constitution", "Polybius: consuls, Senate, assemblies balance power"]), "Institutions."),
+        ],
+        quiz: [
+          q("Polybius' 'monarchic' element in Rome was…", ["the Senate", "the consuls", "the tribunes", "the assemblies"], 1, "Two consuls."),
+          ord("Put in order", ["Republic founded", "Twelve Tables", "Punic Wars begin", "Tiberius Gracchus killed"], "509, c. 450, 264, 133 BCE."),
+          fill("Rome fought Carthage in the ___ Wars", ["Punic"], "264–146 BCE."),
+        ],
+        links: [["gov-powers", "The Framers, through Montesquieu and Polybius, borrowed the idea of a mixed, checked government."], ["g-hellen", "Polybius was a Greek writing to explain Rome to Greeks."]],
+        refs: ["Beard, Mary. SPQR: A History of Ancient Rome. Profile Books, 2015.", "Polybius. The Histories, Book 6. Trans. W. R. Paton. Loeb Classical Library, Harvard University Press, 1922–1927."],
+      },
+      {
+        id: "r-revol", title: "The Fall of the Republic", sub: "Gracchi to Augustus, 133–27 BCE", tier: 2,
+        cards: [
+          C("Cause & effect", "A century of political violence ended the Republic [1].", DO("Conquest wealth | land concentrates; small farmers displaced", "Gracchi (133, 121) | land reform; first political killings", "Marius' army reforms | soldiers loyal to generals", "Sulla marches on Rome (88, 82) | dictatorship", "Caesar crosses the Rubicon (49) | civil war; killed 44", "Octavian wins at Actium (31) | Augustus 27 BCE"), "Armies loyal to men, not the state."),
+          C("Historians debate", "Why did the Republic fall?", DB(["Ronald Syme (1939)", "The Roman Revolution: an oligarchy of aristocratic factions was replaced by Augustus's own faction [2]."], ["Erich Gruen (1974)", "The Last Generation of the Roman Republic: the Republic was still working; civil war, not decay, destroyed it [3]."], ["Fergus Millar (1998)", "The crowd and assemblies mattered more than Syme allowed; the Republic had a democratic side [4]."]), "Oligarchy, accident, or democracy?"),
+          C("Essay practice", "Plan first.", ES("Was the fall of the Roman Republic inevitable after 133 BCE?", "Thesis | Structural strains made it likely, not inevitable.", "Structures | Land, armies, empire's wealth.", "Choices | Caesar, Pompey, the Senate's refusal to compromise.", "Counterpoint (Gruen) | Institutions still functioned in the 60s BCE.", "Augustus | Kept republican forms while ruling alone.", "Conclusion | Contingent collapse on a weak foundation."), "Structure vs contingency."),
+          C("Flashcards", "Spaced review cards.", FC(["Rubicon", "Caesar crossed it in 49 BCE, starting civil war"], ["Ides of March", "Caesar killed, March 15, 44 BCE"], ["Syme's thesis", "The Roman Revolution (1939): faction politics"], ["Principate", "Augustus's system: monarchy in republican form"]), "Events and theses."),
+        ],
+        quiz: [
+          q("Who wrote The Roman Revolution (1939)?", ["Gibbon", "Syme", "Gruen", "Beard"], 1, "Ronald Syme."),
+          ord("Put in order", ["Tiberius Gracchus killed", "Sulla's dictatorship", "Caesar crosses the Rubicon", "Augustus takes the title"], "133, 82, 49, 27 BCE."),
+          q("Gruen argued the Republic…", ["was doomed from 133", "was still functioning before civil war", "was never real", "fell to invasion"], 1, "Last Generation, 1974."),
+        ],
+        links: [["gov-pres", "Debates over executive power often cite Caesar and Augustus."], ["hist-early", "The Founders' fear of a 'Caesar' shaped the presidency's limits."]],
+        refs: ["Beard, Mary. SPQR: A History of Ancient Rome. Profile Books, 2015.", "Syme, Ronald. The Roman Revolution. Oxford: Clarendon Press, 1939.", "Gruen, Erich S. The Last Generation of the Roman Republic. University of California Press, 1974.", "Millar, Fergus. The Crowd in Rome in the Late Republic. University of Michigan Press, 1998."],
+      },
+      {
+        id: "r-empire", title: "Empire & Pax Romana", sub: "Augustus to the crisis of the third century", tier: 2,
+        cards: [
+          C("Timeline", "About two centuries of relative peace inside the empire [1].", TL(["27 BCE", "Augustus"], ["43 CE", "Conquest of Britain begins"], ["79 CE", "Vesuvius buries Pompeii"], ["117 CE", "Empire at its largest under Trajan"], ["212 CE", "Caracalla grants citizenship to almost all free inhabitants"], ["235–284 CE", "Crisis of the third century"]), "Peace, citizenship, then crisis."),
+          C("Primary source: Tacitus", "Tacitus puts this speech in the mouth of Calgacus, a British leader, before a battle in 83 CE. It is the Roman historian imagining an enemy's critique of empire [2]. Translation: Church & Brodribb (1877), quoted from memory.", PS("To robbery, slaughter, plunder, they give the lying name of empire; they make a solitude and call it peace.", "Tacitus, Agricola 30 (trans. Church & Brodribb)"), "Romans could critique their own empire."),
+          C("Flashcards", "Spaced review cards.", FC(["Pax Romana", "c. 27 BCE–180 CE relative peace"], ["Constitutio Antoniniana", "212 CE: citizenship for nearly all free people"], ["Trajan", "Emperor at the empire's greatest extent, 117 CE"], ["Agricola 30", "'They make a solitude and call it peace'"]), "Peace and its critics."),
+        ],
+        quiz: [
+          fill("Caracalla extended citizenship in ___ CE", ["212"], "Constitutio Antoniniana."),
+          q("The Calgacus speech is written by…", ["Calgacus himself", "Tacitus", "Polybius", "Augustus"], 1, "A Roman imagining a critic."),
+          q("The crisis of the third century ran from…", ["27 BCE–14 CE", "235–284 CE", "410–476 CE", "1204–1261"], 1, "About 26 emperors."),
+        ],
+        links: [["hist-ww1", "Modern imperialists cited Rome as a model, and critics cited Tacitus against them."]],
+        refs: ["Beard, Mary. SPQR: A History of Ancient Rome. Profile Books, 2015.", "Tacitus. Agricola and Germania. Trans. A. J. Church & W. J. Brodribb. London: Macmillan, 1877."],
+      },
+      {
+        id: "r-late", title: "Late Antiquity & Byzantium", sub: "Constantine to 1453", tier: 3,
+        cards: [
+          C("Timeline", "The Roman Empire continued in the East for a thousand years after 476 [1].", TL(["313", "Edict of Milan: tolerance for Christians"], ["330", "Constantinople founded"], ["395", "Permanent East–West division"], ["527–565", "Justinian; codifies Roman law"], ["988", "Vladimir of Kiev baptized into Byzantine Orthodoxy"], ["1054", "East–West church schism"], ["1204", "Fourth Crusade sacks Constantinople"], ["1453", "Ottoman conquest"]), "Rome did not end in 476."),
+          C("Connections: Roman to Russian", "Kievan Rus' took Orthodox Christianity, the Cyrillic alphabet's Byzantine Greek models, and imperial ideas from Constantinople [2]. After 1453, Muscovite writers called Moscow the 'Third Rome'.", F("Rome | first capital", "Constantinople | 'New Rome', 330–1453", "Conversion of Rus' (988) | Orthodox world", "1453 | Constantinople falls", "Moscow | 'Third Rome' idea, early 1500s", "Tsar | from 'Caesar'"), "An imperial idea traveled to Moscow."),
+          C("Historians debate", "Decline or transformation?", DB(["Edward Gibbon (1776–89)", "Byzantium as a long, decadent decline [3]."], ["Peter Brown (1971)", "'Late antiquity' as a creative era of religious and cultural change [4]."], ["Judith Herrin (2007)", "Byzantium shielded Europe and transmitted Greek learning; not merely 'decline' [1]."]), "Recasting a 'decadent' empire."),
+          C("Flashcards", "Spaced review cards.", FC(["Corpus Juris Civilis", "Justinian's codification of Roman law"], ["1054", "Great Schism between Rome and Constantinople"], ["988", "Vladimir's baptism; Rus' becomes Orthodox"], ["Third Rome", "Moscow as heir of Rome and Constantinople"]), "Continuity."),
+        ],
+        quiz: [
+          q("Constantinople fell to the Ottomans in…", ["476", "1054", "1204", "1453"], 3, "Mehmed II."),
+          q("Which ruler codified Roman law?", ["Constantine", "Justinian", "Augustus", "Vladimir"], 1, "6th century."),
+          q("Peter Brown's concept is…", ["decline and fall", "late antiquity", "the Third Rome", "feudalism"], 1, "1971."),
+        ],
+        links: [["ru-kiev", "Byzantium gave Rus' its faith, its church, and its ideas of rule."], ["ru-mongol", "After 1453, Muscovy claimed the 'Third Rome' inheritance."]],
+        refs: ["Herrin, Judith. Byzantium: The Surprising Life of a Medieval Empire. Allen Lane, 2007.", "Obolensky, Dimitri. The Byzantine Commonwealth: Eastern Europe, 500–1453. Weidenfeld & Nicolson, 1971.", "Gibbon, Edward. The History of the Decline and Fall of the Roman Empire. 6 vols. London: Strahan & Cadell, 1776–1789.", "Brown, Peter. The World of Late Antiquity, AD 150–750. Thames & Hudson, 1971."],
+      },
+      {
+        id: "r-front", title: "Frontiers in Roman History", sub: "Climate, disease, economy, collapse", tier: 4,
+        cards: [
+          C("New evidence", "Science is reshaping Roman history.", TI(["Ice cores", "Lead pollution tracks mining and the economy"], ["Ancient DNA", "Confirms Yersinia pestis in the Justinianic Plague"], ["Climate proxies", "A 'Roman Climate Optimum', then cooling"], ["Skeletons", "Height and health as living-standard data"]), "Natural science meets history."),
+          C("Historians debate", "What caused the end of the Western Empire?", DB(["Peter Heather (2005)", "Hunnic pressure pushed Goths into the empire; external shocks were decisive [1]."], ["Bryan Ward-Perkins (2005)", "The archaeology shows a real material collapse [2]."], ["Kyle Harper (2017)", "Climate change and pandemics (Antonine, Cyprian, Justinianic plagues) were central [3]."], ["Keith Hopkins (1978)", "Conquest and slavery transformed the Roman economy and society [4]."]), "Barbarians, collapse, or nature?"),
+          C("Essay practice", "Plan first.", ES("How has scientific evidence changed explanations for the fall of Rome?", "Thesis | Science adds environmental causes without replacing political ones.", "Climate | Harper's cooling and drought evidence.", "Disease | aDNA confirms plague.", "Material collapse | Ward-Perkins' pottery and coins.", "Limits | Correlation vs causation; human choices.", "Conclusion | A multi-causal model."), "Evaluate new evidence."),
+          C("Flashcards", "Spaced review cards.", FC(["The Fate of Rome", "Kyle Harper, 2017: climate and disease"], ["Ward-Perkins' evidence", "Pottery, coins, cattle size: material decline"], ["Heather's thesis", "Huns and Goths as the external trigger"], ["Justinianic Plague", "541 CE onward; Yersinia pestis"]), "Debates and evidence."),
+        ],
+        quiz: [
+          q("Who stresses climate and pandemics?", ["Heather", "Harper", "Gibbon", "Syme"], 1, "The Fate of Rome."),
+          q("Ancient DNA confirmed the Justinianic Plague was…", ["smallpox", "Yersinia pestis", "measles", "malaria"], 1, "Bubonic plague bacterium."),
+          q("Ward-Perkins relies mainly on…", ["sermons", "archaeology", "poetry", "law codes"], 1, "Material evidence."),
+        ],
+        links: [["bio-eco", "Climate and disease ecology are the biological side of the Roman collapse debate."], ["hist-ancient", "Compare with the classic causes of the West's fall."]],
+        refs: ["Heather, Peter. The Fall of the Roman Empire: A New History. Macmillan, 2005.", "Ward-Perkins, Bryan. The Fall of Rome and the End of Civilization. Oxford University Press, 2005.", "Harper, Kyle. The Fate of Rome: Climate, Disease, and the End of an Empire. Princeton University Press, 2017.", "Hopkins, Keith. Conquerors and Slaves. Cambridge University Press, 1978."],
+      },
+      { id: "r-ol1", title: "Roman Law & Society", sub: "Slavery, family, citizenship", tier: 2, outline: ["Roman slavery and manumission", "Family and the paterfamilias", "Law from the Twelve Tables to Justinian"] },
+    ],
+  },
+  {
+    id: "asian", name: "Asian History", c: "#DB2777", on: "#FFFFFF", g: ["#EC4899", "#BE185D"], icon: IC.hist,
+    blurb: "China, Japan, India, and Southeast Asia, from classical empires to theory.",
+    units: [
+      {
+        id: "a-china", title: "Classical China", sub: "Dynasties, Confucius, and the imperial state", tier: 1,
+        cards: [
+          C("Timeline", "China's imperial state took shape under the Qin and Han [1].", TL(["c. 1600–1046 BCE", "Shang: oracle bones, earliest Chinese writing"], ["1046–256 BCE", "Zhou; Mandate of Heaven"], ["551–479 BCE", "Confucius (traditional dates)"], ["221 BCE", "Qin unifies China; first emperor"], ["206 BCE–220 CE", "Han dynasty; Silk Road"], ["605", "Sui: civil service exams begin (traditionally dated)"], ["618–907", "Tang dynasty"]), "Unification and bureaucracy."),
+          C("Primary source: the Analects", "The Analects are the sayings of Confucius as compiled by his disciples [2]. Translation: James Legge (1861), quoted from memory.", PS("What you do not want done to yourself, do not do to others.", "Confucius, Analects 15.23 (trans. Legge)"), "Ethics of reciprocity and ritual order."),
+          C("Dynastic cycle", "Traditional Chinese historiography explained rise and fall through the Mandate of Heaven.", CY("Virtuous founder | gains Mandate", "Prosperity | strong government", "Corruption & taxes | decline", "Disasters, revolts | Mandate lost", "New dynasty | claims Mandate"), "The ruler's legitimacy depends on good government."),
+          C("Flashcards", "Spaced review cards.", FC(["Mandate of Heaven", "Heaven grants rule to virtuous dynasties and withdraws it from bad ones"], ["221 BCE", "Qin unification"], ["Han dynasty", "206 BCE–220 CE; Confucian state, Silk Road"], ["Analects 15.23", "Reciprocity: do not do to others what you would not want"]), "Core terms."),
+        ],
+        quiz: [
+          q("China was first unified by the…", ["Han", "Qin", "Zhou", "Tang"], 1, "221 BCE."),
+          q("The Mandate of Heaven explains…", ["trade", "dynastic legitimacy", "Buddhism", "writing"], 1, "Rise and fall of dynasties."),
+          fill("The Han dynasty began in ___ BCE", ["206"], "And lasted to 220 CE."),
+        ],
+        links: [["a-mongol", "The Mongols conquered China and ruled it as the Yuan dynasty (1271–1368)."], ["g-phil", "Confucius and Socrates lived in the same 'Axial Age'."]],
+        refs: ["Fairbank, John King & Merle Goldman. China: A New History. 2nd enlarged ed. Harvard University Press, 2006.", "Confucius. The Chinese Classics, Vol. 1: Confucian Analects. Trans. James Legge. London: Trübner, 1861."],
+      },
+      {
+        id: "a-india", title: "Classical India & Southeast Asia", sub: "Maurya, Gupta, and the Indianized states", tier: 1,
+        cards: [
+          C("Timeline", "South Asia's classical empires and their influence across Southeast Asia [1].", TL(["c. 2600–1900 BCE", "Indus (Harappan) cities"], ["c. 563–483 BCE", "Buddha (traditional dates; debated)"], ["c. 321 BCE", "Chandragupta founds the Maurya Empire"], ["c. 268–232 BCE", "Ashoka; edicts on dhamma"], ["c. 320–550 CE", "Gupta 'classical age'"], ["c. 1113–1150", "Angkor Wat built (Khmer)"]), "Empires and cultural reach."),
+          C("Key ideas", "Indian religions and states shaped much of Asia.", TI(["Ashoka", "After the Kalinga war, promoted dhamma through rock edicts"], ["Buddhism", "Spread to Sri Lanka, China, Japan, Southeast Asia"], ["Gupta science", "Decimal place-value system with zero developed in India"], ["Indianized states", "Funan, Srivijaya, Angkor used Sanskrit and Hindu-Buddhist kingship"]), "Ideas traveled by trade, not conquest."),
+          C("Historians debate", "How to write early Indian history.", DB(["Colonial historians (e.g., James Mill, 1817)", "Portrayed India as static and despotic."], ["Romila Thapar (2002)", "Early India as dynamic, with social and economic change [1]."], ["Southeast Asianists", "'Indianization' was local choice and adaptation, not colonization."]), "Rejecting the 'unchanging East'."),
+          C("Flashcards", "Spaced review cards.", FC(["Ashoka", "Mauryan emperor; edicts promoting dhamma"], ["Gupta Empire", "c. 320–550 CE"], ["Angkor Wat", "Khmer temple, early 12th century"], ["Place-value zero", "Developed in India; reached Europe via Arabic texts"]), "Empires and ideas."),
+        ],
+        quiz: [
+          q("Ashoka ruled the…", ["Gupta", "Maurya", "Mughal", "Khmer"], 1, "3rd century BCE."),
+          q("Angkor Wat was built by the…", ["Khmer", "Gupta", "Mongols", "Tang"], 0, "Cambodia."),
+          fill("Our 'Arabic' numerals with zero came from ___", ["India"], "Through Arabic scholars."),
+        ],
+        links: [["al-poly", "Place-value notation from India is the foundation of algebra."], ["g-hellen", "Alexander's invasion and Greco-Bactrian kingdoms linked India to the Greek world."]],
+        refs: ["Thapar, Romila. Early India: From the Origins to AD 1300. Allen Lane, 2002.", "Lieberman, Victor. Strange Parallels: Southeast Asia in Global Context, c. 800–1830. Vol. 1. Cambridge University Press, 2003."],
+      },
+      {
+        id: "a-mongol", title: "The Mongol Empire", sub: "Eurasia connected, 1206–1368", tier: 2,
+        cards: [
+          C("Timeline", "The largest contiguous land empire in history [1].", TL(["1206", "Temüjin proclaimed Chinggis Khan"], ["1219–21", "Khwarazm destroyed"], ["1237–40", "Conquest of the Rus' principalities; Kiev falls 1240"], ["1258", "Baghdad sacked"], ["1260", "Ain Jalut: Mamluks stop the Mongols"], ["1271", "Kublai founds the Yuan dynasty"], ["1368", "Ming expel the Yuan"]), "From Korea to Hungary."),
+          C("Connections: Asian to Russian", "The Golden Horde ruled the Rus' lands through tribute for about 240 years, until 1480 [2]. Muscovy rose as the Horde's tax collector.", F("Mongol conquest (1237–40) | Rus' principalities submit", "Golden Horde | tribute, yarlyk patents for princes", "Moscow princes | collect tribute, gain power", "Kulikovo (1380) | first major Rus' victory", "1480 | Ivan III ends tribute"), "The Mongols shaped Muscovite state-building."),
+          C("Historians debate", "Destroyers or connectors?", DB(["Older view", "Mongol conquest as catastrophic destruction (Baghdad, Kiev)."], ["Thomas Allsen (2001)", "The Mongols moved experts, goods, and knowledge across Eurasia [3]."], ["'Pax Mongolica'", "Secure trade routes (Marco Polo) but also spread of plague in the 1340s."]), "Both violent and connective."),
+          C("Flashcards", "Spaced review cards.", FC(["1206", "Chinggis Khan proclaimed"], ["Golden Horde", "Mongol khanate ruling the Rus' lands"], ["Ain Jalut (1260)", "Mamluk victory over the Mongols"], ["Yuan dynasty", "Mongol rule in China, 1271–1368"]), "Dates and khanates."),
+        ],
+        quiz: [
+          q("Who stopped the Mongols at Ain Jalut?", ["Rus'", "Mamluks", "Song", "Byzantines"], 1, "1260."),
+          q("Kiev fell to the Mongols in…", ["988", "1240", "1380", "1480"], 1, "Batu's campaign."),
+          fill("The Mongol dynasty in China was the ___", ["Yuan"], "1271–1368."),
+        ],
+        links: [["ru-mongol", "Muscovy grew under the Golden Horde."], ["a-china", "The Yuan were one dynasty in China's long dynastic cycle."]],
+        refs: ["Weatherford, Jack. Genghis Khan and the Making of the Modern World. Crown, 2004.", "Halperin, Charles J. Russia and the Golden Horde. Indiana University Press, 1985.", "Allsen, Thomas T. Culture and Conquest in Mongol Eurasia. Cambridge University Press, 2001."],
+      },
+      {
+        id: "a-modern", title: "Modern East Asia", sub: "Opium Wars, Meiji, war, and revolution", tier: 2,
+        cards: [
+          C("Timeline", "Western imperialism provoked very different responses [1][2].", TL(["1839–42", "First Opium War; Treaty of Nanjing"], ["1850–64", "Taiping Rebellion"], ["1853", "Perry's ships reach Japan"], ["1868", "Meiji Restoration"], ["1894–95", "Sino-Japanese War"], ["1911", "Qing dynasty falls"], ["1937–45", "Japan's war in China"], ["1949", "People's Republic of China"], ["1945–54", "Vietnam's war for independence from France"]), "Imperialism, reform, revolution."),
+          C("Compare responses", "Why did Japan industrialize fast while Qing China struggled?", SP(["Japan (Meiji)", ["New elite abolished feudal domains", "Borrowed Western institutions selectively", "Conscript army, railways, schools", "Became an imperial power itself"]], ["Qing China", ["Huge, rebellion-torn empire", "Self-Strengthening limited to arms", "Unequal treaties, indemnities", "Dynasty fell in 1911"]]), "State capacity and elite unity."),
+          C("Historians debate", "How to explain Asia's modern path.", DB(["Fairbank's 'impact-response' (1950s)", "China changed mainly in response to the West."], ["Paul Cohen (1984)", "'China-centered' history: internal dynamics mattered most."], ["John Dower (1999)", "Postwar Japan's democracy was co-created by Americans and Japanese [3]."]), "Western impact vs internal drivers."),
+          C("Flashcards", "Spaced review cards.", FC(["Treaty of Nanjing", "1842; Hong Kong ceded, treaty ports"], ["Meiji Restoration", "1868; Japan's rapid modernization"], ["Taiping Rebellion", "1850–64; one of history's deadliest civil wars"], ["1949", "Founding of the People's Republic of China"]), "Turning points."),
+        ],
+        quiz: [
+          q("The Meiji Restoration was in…", ["1842", "1853", "1868", "1911"], 2, "Japan."),
+          q("Paul Cohen urged a…", ["Western-impact view", "China-centered history", "Marxist-only view", "Japan-first view"], 1, "Discovering History in China, 1984."),
+          ord("Put in order", ["First Opium War", "Meiji Restoration", "Qing falls", "PRC founded"], "1839, 1868, 1911, 1949."),
+        ],
+        links: [["hist-ww2", "Japan's war in China and the Pacific was half of World War II."], ["hist-cold", "Korea and Vietnam were Cold War battlegrounds."]],
+        refs: ["Spence, Jonathan D. The Search for Modern China. W. W. Norton, 1990.", "Jansen, Marius B. The Making of Modern Japan. Harvard University Press, 2000.", "Dower, John W. Embracing Defeat: Japan in the Wake of World War II. W. W. Norton, 1999."],
+      },
+      {
+        id: "a-diverg", title: "The Great Divergence", sub: "Why Europe, not China, industrialized first", tier: 3,
+        cards: [
+          C("The question", "Around 1750, the Yangzi Delta and England had similar living standards by many measures. Why did industrialization start in Britain [1]?", F("Similar 'core' regions c. 1750 | markets, commerce", "Ecological limits | land, fuel, fiber", "Britain's advantages | coal near cities; New World land and slavery", "Industrialization | steam, cotton", "Divergence | after c. 1800"), "Late and contingent divergence."),
+          C("Historians debate", "One of the biggest debates in global history.", DB(["Kenneth Pomeranz (2000)", "Coal and colonies (with Atlantic slavery) let Britain escape ecological limits [1]."], ["Joseph Needham (1954)", "Why didn't China's early science lead to a scientific revolution? (the 'Needham question') [2]."], ["Robert Allen (2009)", "High wages and cheap energy made labor-saving machines profitable in Britain [3]."], ["Joel Mokyr (2016)", "A 'culture of growth' and the Industrial Enlightenment in Europe [4]."]), "Resources, prices, or culture?"),
+          C("Essay practice", "Plan first.", ES("Evaluate Pomeranz's explanation of the Great Divergence.", "Thesis | Strong on resources, weaker on institutions and knowledge.", "Evidence for | Coal, Atlantic land, slavery's cotton.", "Allen | Prices: high wages, cheap coal.", "Mokyr | Culture and knowledge.", "Data critiques | Wage and output comparisons (Broadberry and others).", "Conclusion | Combine material and cultural factors."), "Weigh rival models."),
+          C("Flashcards", "Spaced review cards.", FC(["The Great Divergence", "Pomeranz, 2000"], ["Needham question", "Why no scientific revolution in China?"], ["Allen's high-wage thesis", "Expensive labor plus cheap coal led to machines"], ["Mokyr", "A Culture of Growth, 2016"]), "Authors and theses."),
+        ],
+        quiz: [
+          q("Pomeranz emphasizes…", ["Confucian culture", "coal and colonies", "climate only", "religion"], 1, "Ecological relief."),
+          q("Allen's explanation is mainly about…", ["relative prices", "religion", "war", "climate"], 0, "Wages and energy."),
+          q("The 'Needham question' concerns…", ["Chinese science", "Mongol trade", "Indian textiles", "Japanese guns"], 0, "Science and Civilisation in China."),
+        ],
+        links: [["hist-ind", "The British side of the same story."], ["af-slave", "Pomeranz links British growth to Atlantic slavery."]],
+        refs: ["Pomeranz, Kenneth. The Great Divergence: China, Europe, and the Making of the Modern World Economy. Princeton University Press, 2000.", "Needham, Joseph. Science and Civilisation in China, Vol. 1. Cambridge University Press, 1954.", "Allen, Robert C. The British Industrial Revolution in Global Perspective. Cambridge University Press, 2009.", "Mokyr, Joel. A Culture of Growth: The Origins of the Modern Economy. Princeton University Press, 2016."],
+      },
+      {
+        id: "a-front", title: "Frontiers in Asian History", sub: "Orientalism, subaltern studies, Zomia", tier: 4,
+        cards: [
+          C("Theory debates", "Three theoretical interventions that reshaped the field.", DB(["Edward Said (1978)", "Orientalism: Western scholarship built an image of the 'East' that served imperial power [1]."], ["Subaltern Studies (Ranajit Guha, 1982–)", "History of colonial India from below, beyond elite nationalists [2]."], ["James C. Scott (2009)", "The Art of Not Being Governed: upland Southeast Asian peoples ('Zomia') deliberately evaded states [3]."], ["Benedict Anderson (1983)", "Nations as 'imagined communities', using Southeast Asian cases [4]."]), "Who writes history, and from where?"),
+          C("Research frontiers", "Active questions today.", TI(["Inter-Asian connections", "Indian Ocean networks before Europe"], ["Environmental history", "Monsoons, rivers, the Little Ice Age in China"], ["Digital archives", "Qing records and Japanese colonial files"], ["Postcolonial nationalism", "How states write official histories"]), "Connections and archives."),
+          C("Essay practice", "Plan first.", ES("Has postcolonial theory improved or distorted the study of Asian history?", "Thesis | Improved by exposing bias, with risks of new overgeneralization.", "Said | Exposed imperial knowledge.", "Subaltern Studies | Recovered non-elite agency.", "Critiques | Essentializing the 'West'; neglect of Asian empires.", "Scott/Anderson | Theory grounded in Southeast Asian evidence.", "Conclusion | Indispensable but debated."), "Evaluate theory with evidence."),
+          C("Flashcards", "Spaced review cards.", FC(["Orientalism", "Said, 1978"], ["Subaltern Studies", "Ranajit Guha and collaborators, from 1982"], ["Zomia", "Upland Southeast Asian zone beyond states (Scott)"], ["Imagined Communities", "Anderson, 1983"]), "Theorists."),
+        ],
+        quiz: [
+          q("Orientalism (1978) was written by…", ["Anderson", "Said", "Scott", "Guha"], 1, "Edward Said."),
+          q("'Zomia' refers to…", ["a Japanese clan", "upland Southeast Asia beyond states", "Indian caste", "a Mongol khanate"], 1, "James C. Scott."),
+          q("Imagined Communities is about…", ["nationalism", "trade", "religion", "climate"], 0, "Benedict Anderson."),
+        ],
+        links: [["af-front", "African studies faces the same question of who writes history and from where."], ["gov-front", "Anderson's theory of nationalism is central to comparative politics."]],
+        refs: ["Said, Edward W. Orientalism. Pantheon Books, 1978.", "Guha, Ranajit, ed. Subaltern Studies I. Oxford University Press, 1982.", "Scott, James C. The Art of Not Being Governed. Yale University Press, 2009.", "Anderson, Benedict. Imagined Communities. Verso, 1983."],
+      },
+      { id: "a-ol1", title: "Islamic & Mughal South Asia", sub: "Delhi Sultanate to the British Raj", tier: 2, outline: ["Delhi Sultanate", "Mughal Empire (1526–1857)", "1857 rebellion and the Raj"] },
+    ],
+  },
+  {
+    id: "russian", name: "Russian History", c: "#4F46E5", on: "#FFFFFF", g: ["#6366F1", "#312E81"], icon: IC.hist,
+    blurb: "From Kievan Rus' to the post-Soviet era.",
+    units: [
+      {
+        id: "ru-kiev", title: "Kievan Rus' & Byzantium", sub: "Origins, conversion, and Orthodoxy, 862–1240", tier: 1,
+        cards: [
+          C("Timeline", "The first East Slavic state centered on Kiev [1].", TL(["862", "Rurik invited to Novgorod (Primary Chronicle, traditional)"], ["882", "Oleg takes Kiev"], ["988", "Vladimir converts to Orthodox Christianity"], ["1019–54", "Yaroslav the Wise; Russkaya Pravda law code"], ["1054", "Christian schism; Rus' follows Constantinople"], ["1240", "Mongols sack Kiev"]), "Norse origins, Byzantine faith."),
+          C("Connections: Byzantine to Rus'", "Conversion made Rus' part of the Orthodox 'Byzantine Commonwealth' [2].", TI(["Religion", "Orthodox Christianity, Church Slavonic liturgy"], ["Writing", "Cyrillic, from Byzantine missionaries' tradition"], ["Art", "Icons, domed churches (St. Sophia, Kiev)"], ["Politics", "Later, tsar from 'Caesar'"]), "Byzantium's longest-lasting legacy."),
+          C("Historians debate: the Normanist controversy", "Who founded Rus'?", DB(["Normanists (18th c. onward)", "Scandinavian Varangians founded the state, as the Primary Chronicle says."], ["Anti-Normanists (esp. Soviet historians)", "Slavs built their own state; the Norse role was exaggerated."], ["Current view", "Scandinavian elites merged with Slavic and Finnic populations; archaeology supports a mixed origin."]), "National pride shaped scholarship."),
+          C("Flashcards", "Spaced review cards.", FC(["988", "Vladimir's conversion of Rus'"], ["Varangians", "Norse traders and warriors in Rus'"], ["Russkaya Pravda", "Early Rus' law code"], ["Normanist controversy", "Debate over Scandinavian origins of Rus'"]), "Origins."),
+        ],
+        quiz: [
+          q("Rus' adopted Christianity from…", ["Rome", "Constantinople", "Baghdad", "Sweden"], 1, "988."),
+          q("The Normanist debate concerns…", ["the Mongols", "Scandinavian origins of Rus'", "Peter the Great", "1917"], 1, "Founding of the state."),
+          fill("Kiev was sacked by the Mongols in ___", ["1240"], "Batu's campaign."),
+        ],
+        links: [["r-late", "Constantinople was the source of Rus' religion and political ideas."], ["a-mongol", "The Mongol conquest ended Kievan Rus'."]],
+        refs: ["Riasanovsky, Nicholas V. A History of Russia. Oxford University Press, 1963.", "Obolensky, Dimitri. The Byzantine Commonwealth: Eastern Europe, 500–1453. Weidenfeld & Nicolson, 1971."],
+      },
+      {
+        id: "ru-mongol", title: "Mongol Rule & the Rise of Moscow", sub: "Golden Horde, Third Rome, Ivan IV", tier: 2,
+        cards: [
+          C("Timeline", "Moscow grew from a minor town into the center of a new state [1].", TL(["1237–40", "Mongol conquest"], ["1327–40", "Ivan I 'Kalita' collects tribute for the Horde"], ["1380", "Kulikovo"], ["1453", "Constantinople falls"], ["1480", "Standoff on the Ugra River ends tribute"], ["1547", "Ivan IV crowned tsar"], ["1598–1613", "Time of Troubles; Romanovs from 1613"]), "From tributary to tsardom."),
+          C("The 'Third Rome'", "In letters attributed to the monk Philotheus of Pskov (early 1500s), Moscow is described as the third and final Rome after Rome and Constantinople [2]. Poe shows it was a monk's warning that won wide fame only when 19th-century writers recast it as imperial destiny [2].", F("Rome | fell to heresy (Orthodox view)", "Constantinople | fell in 1453", "Moscow | the 'Third Rome'", "Tsar | protector of Orthodoxy"), "A religious idea became a political one."),
+          C("Historians debate", "How much did the Mongols shape Russia?", DB(["Charles Halperin (1985)", "The Horde's influence was real but Russian sources downplayed it, the 'ideology of silence' [3]."], ["Donald Ostrowski (1998)", "Muscovy borrowed key institutions from the Mongols, such as tribute and post systems [4]."], ["Older Russian nationalist view", "The 'Tatar Yoke' only held Russia back."]), "Influence vs 'yoke'."),
+          C("Flashcards", "Spaced review cards.", FC(["Ivan Kalita", "Moscow prince who collected tribute for the Horde"], ["1480", "Ugra River: end of Horde tribute"], ["Third Rome", "Moscow as heir of Rome and Constantinople"], ["Time of Troubles", "1598–1613 crisis; Romanovs from 1613"]), "Key terms."),
+        ],
+        quiz: [
+          q("Who argued Muscovy borrowed Mongol institutions?", ["Ostrowski", "Pipes", "Gibbon", "Kotkin"], 0, "Muscovy and the Mongols, 1998."),
+          q("Ivan IV was crowned tsar in…", ["1380", "1480", "1547", "1613"], 2, "First crowned tsar."),
+          ord("Put in order", ["Mongol conquest", "Kulikovo", "Fall of Constantinople", "Ivan IV crowned"], "1240, 1380, 1453, 1547."),
+        ],
+        links: [["a-mongol", "Same Golden Horde, seen from the Mongol side."], ["r-late", "The 'Third Rome' claimed the inheritance of Constantinople."]],
+        refs: ["Riasanovsky, Nicholas V. A History of Russia. Oxford University Press, 1963.", "Poe, Marshall. \"Moscow, the Third Rome: The Origins and Transformations of a 'Pivotal Moment'.\" Jahrbücher für Geschichte Osteuropas 49, no. 3 (2001): 412–429.", "Halperin, Charles J. Russia and the Golden Horde. Indiana University Press, 1985.", "Ostrowski, Donald. Muscovy and the Mongols. Cambridge University Press, 1998."],
+      },
+      {
+        id: "ru-imperial", title: "Imperial Russia", sub: "Peter the Great to Emancipation, 1682–1881", tier: 1,
+        cards: [
+          C("Timeline", "Modernization from above, plus serfdom [1].", TL(["1682–1725", "Peter the Great"], ["1703", "St. Petersburg founded"], ["1721", "Russia proclaimed an empire"], ["1762–96", "Catherine the Great"], ["1812", "Napoleon's invasion fails"], ["1825", "Decembrist revolt"], ["1853–56", "Crimean War defeat"], ["1861", "Emancipation of the serfs"], ["1881", "Alexander II assassinated"]), "Reform from above, revolt from below."),
+          C("Cause & effect: Emancipation", "Defeat exposed backwardness [2].", DO("Crimean War defeat | outdated army, no railways", "Serfdom seen as obstacle | about 23 million privately owned serfs", "Emancipation (1861) | serfs freed, pay redemption", "Great Reforms | zemstvos, courts, army", "Disappointment | land hunger, radicalism", "Assassination (1881) | reaction"), "Reform without political freedom."),
+          C("Flashcards", "Spaced review cards.", FC(["Peter the Great", "Westernizing tsar; St. Petersburg"], ["1861", "Emancipation of the serfs"], ["Decembrists", "1825 officers' revolt for a constitution"], ["Zemstvo", "Local self-government body after 1864"]), "Reforms."),
+        ],
+        quiz: [
+          q("St. Petersburg was founded in…", ["1547", "1703", "1812", "1861"], 1, "By Peter."),
+          q("What defeat pushed Alexander II to reform?", ["1812", "Crimean War", "Russo-Japanese War", "WWI"], 1, "1853–56."),
+          fill("Serfs were emancipated in ___", ["1861"], "Same era as U.S. emancipation."),
+        ],
+        links: [["hist-civil", "Russia freed its serfs in 1861; the U.S. abolished slavery in 1865. Compare the two."], ["hist-ind", "Russia's late industrialization was a response to Western industrial power."]],
+        refs: ["Hughes, Lindsey. Russia in the Age of Peter the Great. Yale University Press, 1998.", "Kolchin, Peter. Unfree Labor: American Slavery and Russian Serfdom. Harvard University Press, 1987."],
+      },
+      {
+        id: "ru-rev", title: "Revolutions of 1917", sub: "From tsar to Bolsheviks, 1905–1921", tier: 2,
+        cards: [
+          C("Timeline", "Two revolutions in one year (Old Style dates in parentheses where relevant) [1].", TL(["1905", "Bloody Sunday; revolution; October Manifesto"], ["1914", "War with Germany"], ["Mar 1917 (Feb O.S.)", "February Revolution; Nicholas II abdicates"], ["Nov 1917 (Oct O.S.)", "Bolsheviks seize power"], ["Mar 1918", "Treaty of Brest-Litovsk"], ["1918–21", "Civil War; War Communism"], ["1922", "USSR formed"]), "War broke the old regime."),
+          C("Historians debate", "Coup or popular revolution?", DB(["Richard Pipes (1990)", "A conspiratorial seizure of power by a minority party [1]."], ["Sheila Fitzpatrick (1982)", "Revisionist social history: workers and soldiers radicalized from below [2]."], ["Orlando Figes (1996)", "A 'people's tragedy': popular revolution hijacked by violence [3]."]), "Top-down vs bottom-up."),
+          C("Essay practice", "Plan first.", ES("Why did the Bolsheviks, a small party in early 1917, take and hold power?", "Thesis | War, a weak Provisional Government, and Bolshevik organization.", "War | Defeats, desertion, food crisis.", "Dual power | Provisional Government vs Soviets.", "Bolshevik slogans | 'Peace, Land, Bread'.", "Civil War | Red Army, terror, White divisions.", "Conclusion | Opportunity plus ruthlessness."), "Causes of success."),
+          C("Flashcards", "Spaced review cards.", FC(["Bloody Sunday", "January 1905 massacre of petitioners"], ["Dual power", "Provisional Government and Petrograd Soviet, 1917"], ["Brest-Litovsk", "March 1918 peace with Germany"], ["War Communism", "1918–21 requisition economy"]), "Terms."),
+        ],
+        quiz: [
+          q("Pipes saw October 1917 mainly as…", ["a mass uprising", "a coup", "a peasant revolt", "a German plot only"], 1, "The Russian Revolution, 1990."),
+          ord("Put in order", ["Bloody Sunday", "February Revolution", "Bolshevik seizure", "USSR formed"], "1905, 1917, 1917, 1922."),
+          q("Fitzpatrick's approach is…", ["totalitarian model", "social history from below", "great-man", "economic determinism"], 1, "Revisionist."),
+        ],
+        links: [["hist-ww1", "World War I destroyed the tsarist regime."], ["ru-stalin", "The Civil War state led to Stalinism."]],
+        refs: ["Pipes, Richard. The Russian Revolution. Alfred A. Knopf, 1990.", "Fitzpatrick, Sheila. The Russian Revolution. Oxford University Press, 1982.", "Figes, Orlando. A People's Tragedy: The Russian Revolution, 1891–1924. Jonathan Cape, 1996."],
+      },
+      {
+        id: "ru-stalin", title: "Stalinism", sub: "Industrialization, terror, and the historians", tier: 3,
+        cards: [
+          C("Timeline", "Revolution from above [1].", TL(["1928", "First Five-Year Plan"], ["1929–33", "Forced collectivization"], ["1932–33", "Famine, including the Holodomor in Ukraine"], ["1936–38", "Great Terror; show trials"], ["1939", "Nazi-Soviet Pact"], ["1941–45", "War with Germany; enormous Soviet losses"], ["1953", "Stalin dies"]), "Industrial power at catastrophic cost."),
+          C("Historians debate", "One of the sharpest debates in modern history.", DB(["Robert Conquest (1968)", "The Great Terror: a top-down, Stalin-directed totalitarian terror [2]."], ["J. Arch Getty (1985)", "Revisionist: chaos, local conflicts, and center-periphery tensions drove the purges [3]."], ["Stephen Kotkin (1995)", "'Speaking Bolshevik': Stalinism as a civilization people lived inside and helped make [4]."], ["Archival era (after 1991)", "Opened archives confirmed both central orders and local initiative."]), "Totalitarian, revisionist, post-revisionist."),
+          C("Essay practice", "Plan first.", ES("To what extent was the Great Terror directed by Stalin personally?", "Thesis | Directed from the top, but amplified by local dynamics.", "Central orders | NKVD Order No. 00447 quotas (1937).", "Stalin's role | Signed execution lists.", "Local dynamics | Denunciations, settling scores (Getty).", "Archives | Support a combined model.", "Conclusion | Top-down initiation, bottom-up escalation."), "Weigh agency."),
+          C("Flashcards", "Spaced review cards.", FC(["Five-Year Plan", "From 1928; forced industrialization"], ["Collectivization", "Peasant farms forced into collectives, 1929–33"], ["Holodomor", "1932–33 famine in Ukraine"], ["Order No. 00447", "1937 NKVD order setting quotas for arrests and executions"]), "Policies."),
+        ],
+        quiz: [
+          q("The Great Terror peaked in…", ["1921–22", "1936–38", "1945–47", "1953–56"], 1, "Show trials."),
+          q("Getty's 1985 view is…", ["totalitarian", "revisionist", "Marxist-Leninist", "Normanist"], 1, "Origins of the Great Purges."),
+          q("Kotkin's Magnetic Mountain studies…", ["Moscow trials", "Magnitogorsk as Stalinist civilization", "the Red Army", "Ukraine famine"], 1, "1995."),
+        ],
+        links: [["hist-cold", "Stalin's USSR became the Cold War adversary."], ["gov-front", "Totalitarianism theory remains a political-science debate."]],
+        refs: ["Kotkin, Stephen. Stalin, Vol. 1: Paradoxes of Power, 1878–1928. Penguin Press, 2014.", "Conquest, Robert. The Great Terror. Macmillan, 1968.", "Getty, J. Arch. Origins of the Great Purges. Cambridge University Press, 1985.", "Kotkin, Stephen. Magnetic Mountain: Stalinism as a Civilization. University of California Press, 1995."],
+      },
+      {
+        id: "hist-cold", title: "The Cold War", sub: "1947–1991",
+        cards: [
+          C("Timeline", "Superpower rivalry without direct war.", TL(["1947", "Truman Doctrine; Marshall Plan"], ["1948–49", "Berlin Airlift"], ["1949", "NATO; Soviet A-bomb; China's revolution"], ["1950–53", "Korean War"], ["1957", "Sputnik"], ["1962", "Cuban Missile Crisis"], ["1964–73", "Major U.S. war in Vietnam"], ["1972", "Nixon in China; SALT I"], ["1989", "Berlin Wall falls"], ["1991", "USSR dissolves"]), "Containment from 1947 to 1991."),
+          C("Containment in action", "The U.S. strategy was to stop Soviet expansion, not roll it back.", TI(["Economic", "Marshall Plan rebuilt Western Europe"], ["Military", "NATO 1949; Korea; Vietnam"], ["Nuclear", "Deterrence, arms race, MAD"], ["Home front", "Red Scare; McCarthyism"], ["Space", "Sputnik → NASA → Moon 1969"], ["Détente", "1970s arms control"]), "Contain, deter, compete."),
+          C("Primary source", "President Harry Truman asked Congress for aid to Greece and Turkey on March 12, 1947; the speech became the Truman Doctrine.", PS("I believe that it must be the policy of the United States to support free peoples who are resisting attempted subjugation by armed minorities or by outside pressures.", "Harry S. Truman, address to Congress, 1947"), "A global commitment to containment."),
+          C("Historians debate", "Who started the Cold War?", DB(["Orthodox (1940s–50s)", "Soviet expansion forced a U.S. response."], ["Revisionist (William Appleman Williams, 1959)", "U.S. economic expansion and its push for open markets provoked Moscow."], ["Post-revisionist (John Lewis Gaddis)", "Shared misperception; after Soviet archives opened, Gaddis (1997) put more weight on Stalin."]), "Blame has shifted with the evidence."),
+          C("Essay practice", "Plan before you reveal.", ES("Why did the Cold War end peacefully in 1989–1991?", "Thesis | Soviet economic decline plus Gorbachev's reforms, with Western pressure.", "Economy | Stagnation, oil prices, Afghanistan costs.", "Gorbachev | Glasnost, perestroika; refused to use force in Eastern Europe.", "Western pressure | Reagan buildup, then INF Treaty 1987.", "People power | Solidarity in Poland; crowds in Berlin, 1989.", "Conclusion | Internal causes decisive; diplomacy kept it peaceful."), "Internal vs external causes."),
+          C("Flashcards", "Spaced review cards.", FC(["Containment", "George Kennan's strategy to stop Soviet expansion"], ["Marshall Plan", "1948–52 U.S. aid to rebuild Europe"], ["Cuban Missile Crisis", "Oct 1962; 13 days; Soviet missiles removed"], ["Gulf of Tonkin Resolution", "1964; expanded U.S. war in Vietnam"], ["Glasnost & perestroika", "Gorbachev's openness and restructuring"]), "Policies and crises."),
+        ],
+        quiz: [
+          q("The Marshall Plan was…", ["a military alliance", "economic aid to Europe", "a nuclear treaty", "a Soviet plan"], 1, "About $13 billion."),
+          ord("Put in order", ["Berlin Airlift", "Cuban Missile Crisis", "Nixon visits China", "Berlin Wall falls"], "1948, 1962, 1972, 1989."),
+          q("Revisionist historians emphasized…", ["Soviet aggression", "U.S. economic expansion", "nuclear accidents", "British policy"], 1, "Williams, 1959."),
+          fill("The USSR dissolved in ___", ["1991"], "December 1991."),
+        ],
+      },
+      {
+        id: "ru-front", title: "Frontiers: Soviet Collapse & After", sub: "1985–present debates", tier: 4,
+        cards: [
+          C("Timeline", "The end of the USSR and its afterlife [1].", TL(["1985", "Gorbachev; glasnost and perestroika"], ["1989", "Eastern European revolutions"], ["Aug 1991", "Failed hard-line coup"], ["Dec 1991", "USSR dissolves into 15 states"], ["1990s", "Shock therapy; economic collapse"], ["2000", "Putin becomes president"], ["2014", "Crimea annexed"], ["2022", "Full-scale invasion of Ukraine"]), "Collapse, then authoritarian revival."),
+          C("Historians debate", "Why did the USSR collapse?", DB(["Stephen Kotkin (2001)", "Armageddon Averted: the system was bankrupt; the elite let it go [2]."], ["Serhii Plokhy (2014)", "The Last Empire: nationalism in the republics, especially Ukraine, ended the Union [1]."], ["Economic explanations", "Oil-price collapse and failed reforms (e.g., Yegor Gaidar, Collapse of an Empire, 2007) [3]."]), "Economy, elites, or nations?"),
+          C("Essay practice", "Plan first.", ES("Was the Soviet collapse caused more by economic failure or by nationalism?", "Thesis | Economic failure opened the door; nationalism pushed the Union through it.", "Economy | Stagnation, oil, perestroika's failures.", "Nationalism | Baltic and Ukrainian independence votes (Dec 1991).", "Elites | Coup failure; Yeltsin.", "Legacy | Debates over Russian revisionism today.", "Conclusion | Interaction, not one cause."), "Weigh causes."),
+          C("Flashcards", "Spaced review cards.", FC(["Glasnost", "Openness"], ["Perestroika", "Restructuring"], ["Belovezha Accords", "Dec 1991: Russia, Ukraine, Belarus end the USSR"], ["Shock therapy", "Rapid 1990s market reforms"]), "Terms."),
+        ],
+        quiz: [
+          q("Plokhy emphasizes…", ["oil", "nationalism in the republics", "Reagan", "religion"], 1, "The Last Empire."),
+          fill("The USSR dissolved in December ___", ["1991"], "15 states."),
+          q("Kotkin's 2001 book is…", ["Magnetic Mountain", "Armageddon Averted", "The Great Terror", "Black Athena"], 1, "Collapse study."),
+        ],
+        links: [["hist-cold", "The Western side of the Cold War's end."], ["hist-mod", "The post-1991 world order."]],
+        refs: ["Plokhy, Serhii. The Last Empire: The Final Days of the Soviet Union. Basic Books, 2014.", "Kotkin, Stephen. Armageddon Averted: The Soviet Collapse, 1970–2000. Oxford University Press, 2001.", "Gaidar, Yegor. Collapse of an Empire: Lessons for Modern Russia. Brookings Institution Press, 2007."],
+      },
+      { id: "ru-ol1", title: "Russian Empire & Its Peoples", sub: "Expansion into Siberia, Central Asia, the Caucasus", tier: 2, outline: ["Siberian conquest", "Central Asia and the Caucasus", "Empire vs nation debates"] },
+    ],
+  },
+  {
+    id: "african", name: "African History", c: "#15803D", on: "#FFFFFF", g: ["#16A34A", "#A16207"], icon: IC.hist,
+    blurb: "Early states to independence, plus the debates over Africa's past.",
+    units: [
+      {
+        id: "af-early", title: "Early Africa", sub: "Nile, Aksum, and the Bantu expansion", tier: 1,
+        cards: [
+          C("Timeline", "Africa is humanity's birthplace and home to some of its oldest states [1].", TL(["c. 300,000 years ago", "Early Homo sapiens (Jebel Irhoud, Morocco)"], ["c. 3100 BCE", "Egypt unified"], ["c. 1000 BCE onward", "Bantu-speaking migrations spread farming and iron"], ["c. 750 BCE", "Kush (Nubia) rules Egypt (25th Dynasty)"], ["c. 100–940 CE", "Aksum; Christian from the 4th century"], ["c. 1100–1450", "Great Zimbabwe"]), "Many centers, not one."),
+          C("Key ideas", "Environment shaped African societies [1].", TI(["Ecology", "Sparse population, tropical disease, poor soils in many regions"], ["Bantu expansion", "Language spread across central and southern Africa"], ["Iron", "Independent early ironworking in West Africa"], ["Aksum", "Red Sea trade, coins, Ge'ez script"]), "People were scarce; land was plentiful."),
+          C("Flashcards", "Spaced review cards.", FC(["Aksum", "Ethiopian-Eritrean kingdom; Christian from the 4th century"], ["Bantu expansion", "Spread of Bantu languages and farming over centuries"], ["Kush", "Nubian kingdom that ruled Egypt as the 25th Dynasty"], ["Great Zimbabwe", "Stone city, c. 1100–1450"]), "Places."),
+        ],
+        quiz: [
+          q("Aksum adopted…", ["Islam in 300", "Christianity in the 4th century", "Buddhism", "Judaism only"], 1, "King Ezana."),
+          q("Bantu expansion spread…", ["Arabic", "farming, iron, and languages", "Christianity", "camels"], 1, "Over centuries."),
+          fill("The 25th Dynasty of Egypt was from ___", ["Kush", "Nubia"], "Nubian kings."),
+        ],
+        links: [["g-front", "The 'Black Athena' debate asks how Egypt shaped Greece."], ["bio-evo", "Human evolution and genetic diversity are rooted in Africa."]],
+        refs: ["Iliffe, John. Africans: The History of a Continent. Cambridge University Press, 1995."],
+      },
+      {
+        id: "af-sahel", title: "Ghana, Mali & Songhai", sub: "Gold, salt, and Islam across the Sahara", tier: 1,
+        cards: [
+          C("Timeline", "Trans-Saharan trade built West African empires [1].", TL(["c. 300–1100", "Ghana (Wagadu)"], ["c. 1235", "Sundiata founds Mali"], ["1324", "Mansa Musa's pilgrimage to Mecca via Cairo"], ["14th–16th c.", "Timbuktu as a center of Islamic learning"], ["c. 1464–92", "Sunni Ali expands Songhai"], ["1591", "Moroccan invasion; Tondibi"]), "Gold for salt."),
+          C("Cause & effect", "How trade made empires.", DO("Camels (early first millennium CE) | regular Saharan crossings", "Gold from the south, salt from the north | rulers tax trade", "Islam via merchants | literacy, scholars, links to Mecca", "Empires | Ghana, Mali, Songhai", "Atlantic trade (after 1500) | routes shift to the coast"), "Trade, faith, and states together."),
+          C("Flashcards", "Spaced review cards.", FC(["Mansa Musa", "Mali ruler; 1324 hajj famous for gold"], ["Timbuktu", "Mali/Songhai center of trade and scholarship"], ["Sundiata", "Founder of Mali, c. 1235"], ["Tondibi (1591)", "Moroccan defeat of Songhai"]), "Rulers and places."),
+        ],
+        quiz: [
+          q("Mansa Musa's famous pilgrimage was in…", ["1076", "1324", "1492", "1591"], 1, "Via Cairo."),
+          q("The trans-Saharan trade exchanged mainly…", ["silk for tea", "gold for salt", "slaves for guns only", "cotton for iron"], 1, "Plus other goods."),
+          fill("Songhai fell to ___ in 1591", ["Morocco"], "Battle of Tondibi."),
+        ],
+        links: [["a-mongol", "Compare: Mali and the Mongols both linked their worlds through trade routes in the 1300s."]],
+        refs: ["Levtzion, Nehemia. Ancient Ghana and Mali. Methuen, 1973."],
+      },
+      {
+        id: "af-slave", title: "The Atlantic Slave Trade", sub: "Africa, the Americas, and Europe, 1500–1867", tier: 2,
+        cards: [
+          C("Scale", "About 12.5 million Africans were embarked for the Americas between about 1500 and 1867, and roughly 10.7 million survived the Middle Passage [1]. Most went to Brazil and the Caribbean; about 4% went to mainland North America.", TI(["Embarked", "≈12.5 million"], ["Arrived", "≈10.7 million"], ["Largest destination", "Brazil (≈40%)"], ["Mainland North America", "≈400,000 arrivals"]), "Use the Trans-Atlantic Slave Trade Database (slavevoyages.org)."),
+          C("Primary source: Equiano", "Olaudah Equiano's autobiography (1789) was a bestseller of British abolitionism. Scholars debate whether he was born in Africa or in South Carolina, a disagreement known as the Carretta debate [2][3]. Quoted from memory.", PS("The first object which saluted my eyes when I arrived on the coast was the sea, and a slave ship, which was then riding at anchor, and waiting for its cargo.", "Olaudah Equiano, The Interesting Narrative, 1789"), "A Black voice at the center of abolition."),
+          C("Connections: African to American", "The trade linked three continents [1].", F("African states and merchants | war captives sold at the coast", "European ships | Middle Passage", "American plantations | sugar, tobacco, cotton", "Colonial Virginia | slave codes (1660s–1705)", "U.S. Civil War | slavery's end, 1865"), "American slavery began in Africa's Atlantic trade."),
+          C("Historians debate", "Effects on Africa.", DB(["Walter Rodney (1972)", "The trade and colonialism caused Africa's underdevelopment [4]."], ["John Thornton (1992)", "African rulers were active participants, not passive victims [5]."], ["Paul Lovejoy (1983)", "The trade transformed slavery within Africa itself [6]."]), "Victims, agents, or both?"),
+          C("Flashcards", "Spaced review cards.", FC(["≈12.5 million", "Africans embarked in the transatlantic trade"], ["Middle Passage", "Atlantic crossing of enslaved Africans"], ["Equiano", "Author of The Interesting Narrative (1789)"], ["1807–08", "Britain and the U.S. ban the trade"]), "Numbers and names."),
+        ],
+        quiz: [
+          q("The largest destination of enslaved Africans was…", ["British North America", "Brazil", "Spain", "Canada"], 1, "About 40%."),
+          q("Thornton emphasizes…", ["African agency", "European guilt only", "climate", "Islam"], 0, "Africa and Africans, 1992."),
+          fill("About ___ million Africans were embarked (12.5)", ["12.5", "12"], "Eltis & Richardson."),
+        ],
+        links: [["hist-colonial", "Colonial slave codes built racial slavery in Virginia."], ["hist-civil", "The U.S. Civil War destroyed slavery that began with this trade."], ["a-diverg", "Pomeranz ties British growth to Atlantic slavery."]],
+        refs: ["Eltis, David & David Richardson. Atlas of the Transatlantic Slave Trade. Yale University Press, 2010.", "Equiano, Olaudah. The Interesting Narrative of the Life of Olaudah Equiano. London, 1789.", "Carretta, Vincent. Equiano, the African: Biography of a Self-Made Man. University of Georgia Press, 2005.", "Rodney, Walter. How Europe Underdeveloped Africa. Bogle-L'Ouverture Publications, 1972.", "Thornton, John. Africa and Africans in the Making of the Atlantic World, 1400–1680. Cambridge University Press, 1992.", "Lovejoy, Paul E. Transformations in Slavery: A History of Slavery in Africa. Cambridge University Press, 1983."],
+      },
+      {
+        id: "hist-ww1", title: "Imperialism & World War I", sub: "Empires collide",
+        cards: [
+          C("The new imperialism", "From about 1870 to 1914, Europe claimed most of Africa; the Berlin Conference (1884–85) set rules for the scramble.", TI(["Economic", "raw materials, new markets"], ["Political", "prestige, strategic bases"], ["Ideological", "Social Darwinism, 'civilizing mission'"], ["Technological", "steamships, telegraph, quinine, machine guns"]), "Industry drove empire."),
+          C("Causes: MAIN", "Long-term tensions met a sudden spark.", DO("Militarism | arms race, Anglo-German naval race", "Alliances | Triple Entente vs Triple Alliance", "Imperialism | colonial rivalries", "Nationalism | Balkan Slavic nationalism", "Spark | Franz Ferdinand assassinated, June 28, 1914"), "MAIN loaded the gun; Sarajevo pulled the trigger."),
+          C("Key moments", "1917 reshaped the war: the U.S. came in and Russia fell into revolution.", TL(["Aug. 1914", "Alliances pull Europe into war"], ["1914–18", "Trench stalemate on the Western Front"], ["May 1915", "Lusitania sunk"], ["1917", "Zimmermann Telegram; U.S. enters in April; Russian Revolution"], ["Nov. 11, 1918", "Armistice"], ["1919", "Treaty of Versailles"]), "U.S. in, Russia out."),
+          C("The treaty's legacy", "A harsh peace planted seeds of the next war.", F("Versailles | Germany accepts war guilt (Article 231)", "Reparations | heavy payments strain Germany", "Territory | colonies lost; new nations formed", "League of Nations | U.S. Senate never ratifies", "Resentment | helps fuel Hitler's rise"), "Versailles → resentment → WWII."),
+          // deep:hist-ww1
+          C("Key people", "Leaders of the war and the peace.", TI(["Franz Ferdinand", "Assassinated in Sarajevo, June 28, 1914"], ["Kaiser Wilhelm II", "German emperor"], ["Woodrow Wilson", "Fourteen Points; League of Nations"], ["Georges Clemenceau", "France: harsh peace"], ["David Lloyd George", "Britain at Versailles"], ["Vladimir Lenin", "Bolshevik Revolution 1917; Russia exits the war"]), "War leaders and peacemakers."),
+          C("Primary sources", "Wilson asked Congress to declare war on Germany on April 2, 1917, after unrestricted submarine warfare and the Zimmermann Telegram. Article 231 of the Treaty of Versailles (1919) assigned responsibility.", PS("The world must be made safe for democracy. — and — The Allied and Associated Governments affirm and Germany accepts the responsibility of Germany and her allies for causing all the loss and damage…", "Woodrow Wilson, war message, 1917; Treaty of Versailles, Art. 231, 1919"), "Idealism and blame, side by side."),
+          C("Historians debate", "Who caused the war?", DB(["Versailles (1919)", "Germany and its allies were responsible."], ["Fritz Fischer (1961)", "Germany sought war to become a world power."], ["Christopher Clark (2012)", "The Sleepwalkers: leaders across Europe shared the blame through miscalculation."]), "German aims or shared blindness?"),
+          C("Essay practice", "Plan before you reveal.", ES("To what extent did the Treaty of Versailles cause World War II?", "Thesis | A major cause, but the Depression and appeasement made it fatal.", "Grievances | War guilt, reparations, lost territory, army limits.", "Weak enforcement | League without the U.S.; no force.", "Depression | Unemployment helped Hitler rise.", "Choices | Appeasement at Munich 1938; Nazi aggression.", "Conclusion | Necessary condition, not sufficient."), "Weigh several causes."),
+          C("Flashcards", "Spaced review cards.", FC(["MAIN causes", "Militarism, Alliances, Imperialism, Nationalism"], ["June 28, 1914", "Franz Ferdinand assassinated"], ["Zimmermann Telegram", "1917 German offer to Mexico; pushed U.S. toward war"], ["Fourteen Points", "Wilson's peace plan; League of Nations"], ["Nov 11, 1918", "Armistice ends the fighting"]), "Causes and turning points."),
+        ],
+        quiz: [
+          q("The immediate trigger of WWI was…", ["the Lusitania", "Franz Ferdinand's assassination", "the Berlin Conference", "the Russian Revolution"], 1, "Sarajevo, June 28, 1914."),
+          fill("In MAIN, the 'A' stands for ___.", ["alliances", "alliance"], "Entente vs Alliance."),
+          ord("Put these in order", ["Berlin Conference", "Franz Ferdinand assassinated", "U.S. enters the war", "Treaty of Versailles"], "1884–85, 1914, 1917, 1919."),
+          q("Article 231 of Versailles…", ["created the League", "made Germany accept war guilt", "gave Germany land", "ended reparations"], 1, "The 'war guilt' clause."),
+          q("Why didn't the U.S. join the League?", ["Not invited", "Senate wouldn't ratify", "Wilson opposed it", "Britain vetoed"], 1, "Wilson championed it; the Senate refused."),
+        ],
+      },
+      {
+        id: "af-colon", title: "Colonial Rule & Independence", sub: "Scramble, indirect rule, decolonization", tier: 3,
+        cards: [
+          C("Timeline", "From conquest to independence in under a century [1].", TL(["1884–85", "Berlin Conference"], ["1885–1908", "Congo Free State under Leopold II"], ["1896", "Adwa: Ethiopia defeats Italy"], ["1957", "Ghana independent (Nkrumah)"], ["1960", "'Year of Africa'"], ["1952–60", "Mau Mau uprising, Kenya"], ["1994", "End of apartheid"]), "Colonial rule lasted about one lifetime."),
+          C("Historians debate", "What did colonial rule do to African states?", DB(["Mahmood Mamdani (1996)", "Citizen and Subject: indirect rule created 'decentralized despotism' through chiefs [2]."], ["Frederick Cooper (2002)", "Africa since 1940: colonial states were 'gatekeeper states' controlling the links between the colony and the world [1]."], ["Jeffrey Herbst (2000)", "Low population density made projecting state power hard, before and after colonialism [3]."]), "Legacies of indirect rule."),
+          C("Essay practice", "Plan first.", ES("How far did colonial rule shape postcolonial African politics?", "Thesis | Strongly, through borders, institutions, and economies; local agency also mattered.", "Borders | Berlin Conference lines.", "Institutions | Indirect rule and chiefs (Mamdani).", "Economy | Export enclaves, gatekeeper states (Cooper).", "Agency | Nationalist movements, Pan-Africanism.", "Conclusion | Constraints, not destiny."), "Legacy vs agency."),
+          C("Flashcards", "Spaced review cards.", FC(["Adwa (1896)", "Ethiopia defeats Italy"], ["Indirect rule", "Governing through local chiefs (Lugard)"], ["Gatekeeper state", "Cooper's term for states controlling the colony-world interface"], ["1957", "Ghana's independence"]), "Terms."),
+        ],
+        quiz: [
+          q("Which African state defeated Italy in 1896?", ["Ghana", "Ethiopia", "Kenya", "Mali"], 1, "Battle of Adwa."),
+          q("Mamdani's term for indirect rule is…", ["gatekeeper state", "decentralized despotism", "Zomia", "dual power"], 1, "Citizen and Subject."),
+          fill("Ghana became independent in ___", ["1957"], "Kwame Nkrumah."),
+        ],
+        links: [["hist-ww1", "The Scramble for Africa was part of the imperialism behind WWI."], ["hist-mod", "Decolonization reshaped the postwar world."]],
+        refs: ["Cooper, Frederick. Africa since 1940: The Past of the Present. Cambridge University Press, 2002.", "Mamdani, Mahmood. Citizen and Subject. Princeton University Press, 1996.", "Herbst, Jeffrey. States and Power in Africa. Princeton University Press, 2000."],
+      },
+      {
+        id: "af-front", title: "Frontiers: History & Development", sub: "Persistence studies and their critics", tier: 4,
+        cards: [
+          C("The persistence literature", "Economists use historical data to test long-run effects [1][2].", TI(["Nunn (2008)", "Areas that lost more people to the slave trades are poorer today"], ["Acemoglu, Johnson & Robinson (2001)", "Settler mortality → institutions → income"], ["Nunn & Wantchekon (2011)", "The slave trade lowered trust within communities"], ["Michalopoulos & Papaioannou (2013)", "Precolonial centralization predicts development"]), "History as a natural experiment."),
+          C("Historians debate", "Can regressions capture history?", DB(["Economists (Nunn; AJR)", "Long-run causal effects of the slave trade and colonial institutions [1][2]."], ["Critics (e.g., Gareth Austin, 2008)", "'Compression of history': regressions flatten complex, changing processes [3]."], ["Data critiques (Albouy, 2012)", "Questioned AJR's settler-mortality data [4]."]), "Persistence vs process."),
+          C("Essay practice", "Plan first.", ES("Can quantitative 'persistence' studies explain African underdevelopment?", "Thesis | They reveal patterns, but need historians' context.", "Evidence | Nunn 2008; AJR 2001.", "Mechanisms | Trust, institutions, ethnicity.", "Critiques | Austin; Albouy's data.", "Synthesis | Mixed-methods history.", "Conclusion | Useful, not sufficient."), "Method debate."),
+          C("Flashcards", "Spaced review cards.", FC(["Nunn (2008)", "QJE: slave trades and today's development"], ["AJR (2001)", "AER: colonial origins of comparative development"], ["Compression of history", "Austin's critique of persistence studies"], ["Albouy (2012)", "AER comment on settler-mortality data"]), "Papers."),
+        ],
+        quiz: [
+          q("Nunn (2008) appeared in…", ["Nature", "Quarterly Journal of Economics", "Journal of African History", "Science"], 1, "QJE 123(1)."),
+          q("AJR's instrument was…", ["rainfall", "settler mortality", "slave exports", "distance to coast"], 1, "Colonial Origins, 2001."),
+          q("Austin's critique is called…", ["Great Divergence", "compression of history", "Black Athena", "Normanism"], 1, "2008."),
+        ],
+        links: [["biz-front", "These are econometric methods, the same family as finance research."], ["a-front", "Postcolonial critiques of how African and Asian history are written."]],
+        refs: ["Nunn, Nathan. \"The Long-Term Effects of Africa's Slave Trades.\" Quarterly Journal of Economics 123, no. 1 (2008): 139–176.", "Acemoglu, Daron, Simon Johnson & James A. Robinson. \"The Colonial Origins of Comparative Development.\" American Economic Review 91, no. 5 (2001): 1369–1401.", "Austin, Gareth. \"The 'Reversal of Fortune' Thesis and the Compression of History.\" Journal of International Development 20, no. 8 (2008): 996–1027.", "Albouy, David Y. \"The Colonial Origins of Comparative Development: An Empirical Investigation: Comment.\" American Economic Review 102, no. 6 (2012): 3059–3076."],
+      },
+      { id: "af-ol1", title: "East Africa & the Indian Ocean", sub: "Swahili coast, Great Lakes kingdoms", tier: 2, outline: ["Swahili city-states", "Great Lakes kingdoms", "Indian Ocean trade networks"] },
+    ],
+  },
+  {
+    id: "hist", name: "American History", c: "#E08A00", on: "#2B1600", g: ["#F7B500", "#F08C00"], icon: IC.hist,
+    blurb: "Colonial America to the present, with primary sources and historiography.",
+    units: [
       {
         id: "hist-colonial", title: "Colonial America", sub: "Encounter, settlement, and slavery, 1492–1763", tag: "New",
         cards: [
@@ -889,28 +1915,6 @@ const SUBJECTS: Subject[] = [
         ],
       },
       {
-        id: "hist-ww1", title: "Imperialism & World War I", sub: "Empires collide",
-        cards: [
-          C("The new imperialism", "From about 1870 to 1914, Europe claimed most of Africa; the Berlin Conference (1884–85) set rules for the scramble.", TI(["Economic", "raw materials, new markets"], ["Political", "prestige, strategic bases"], ["Ideological", "Social Darwinism, 'civilizing mission'"], ["Technological", "steamships, telegraph, quinine, machine guns"]), "Industry drove empire."),
-          C("Causes: MAIN", "Long-term tensions met a sudden spark.", DO("Militarism | arms race, Anglo-German naval race", "Alliances | Triple Entente vs Triple Alliance", "Imperialism | colonial rivalries", "Nationalism | Balkan Slavic nationalism", "Spark | Franz Ferdinand assassinated, June 28, 1914"), "MAIN loaded the gun; Sarajevo pulled the trigger."),
-          C("Key moments", "1917 reshaped the war: the U.S. came in and Russia fell into revolution.", TL(["Aug. 1914", "Alliances pull Europe into war"], ["1914–18", "Trench stalemate on the Western Front"], ["May 1915", "Lusitania sunk"], ["1917", "Zimmermann Telegram; U.S. enters in April; Russian Revolution"], ["Nov. 11, 1918", "Armistice"], ["1919", "Treaty of Versailles"]), "U.S. in, Russia out."),
-          C("The treaty's legacy", "A harsh peace planted seeds of the next war.", F("Versailles | Germany accepts war guilt (Article 231)", "Reparations | heavy payments strain Germany", "Territory | colonies lost; new nations formed", "League of Nations | U.S. Senate never ratifies", "Resentment | helps fuel Hitler's rise"), "Versailles → resentment → WWII."),
-          // deep:hist-ww1
-          C("Key people", "Leaders of the war and the peace.", TI(["Franz Ferdinand", "Assassinated in Sarajevo, June 28, 1914"], ["Kaiser Wilhelm II", "German emperor"], ["Woodrow Wilson", "Fourteen Points; League of Nations"], ["Georges Clemenceau", "France: harsh peace"], ["David Lloyd George", "Britain at Versailles"], ["Vladimir Lenin", "Bolshevik Revolution 1917; Russia exits the war"]), "War leaders and peacemakers."),
-          C("Primary sources", "Wilson asked Congress to declare war on Germany on April 2, 1917, after unrestricted submarine warfare and the Zimmermann Telegram. Article 231 of the Treaty of Versailles (1919) assigned responsibility.", PS("The world must be made safe for democracy. — and — The Allied and Associated Governments affirm and Germany accepts the responsibility of Germany and her allies for causing all the loss and damage…", "Woodrow Wilson, war message, 1917; Treaty of Versailles, Art. 231, 1919"), "Idealism and blame, side by side."),
-          C("Historians debate", "Who caused the war?", DB(["Versailles (1919)", "Germany and its allies were responsible."], ["Fritz Fischer (1961)", "Germany sought war to become a world power."], ["Christopher Clark (2012)", "The Sleepwalkers: leaders across Europe shared the blame through miscalculation."]), "German aims or shared blindness?"),
-          C("Essay practice", "Plan before you reveal.", ES("To what extent did the Treaty of Versailles cause World War II?", "Thesis | A major cause, but the Depression and appeasement made it fatal.", "Grievances | War guilt, reparations, lost territory, army limits.", "Weak enforcement | League without the U.S.; no force.", "Depression | Unemployment helped Hitler rise.", "Choices | Appeasement at Munich 1938; Nazi aggression.", "Conclusion | Necessary condition, not sufficient."), "Weigh several causes."),
-          C("Flashcards", "Spaced review cards.", FC(["MAIN causes", "Militarism, Alliances, Imperialism, Nationalism"], ["June 28, 1914", "Franz Ferdinand assassinated"], ["Zimmermann Telegram", "1917 German offer to Mexico; pushed U.S. toward war"], ["Fourteen Points", "Wilson's peace plan; League of Nations"], ["Nov 11, 1918", "Armistice ends the fighting"]), "Causes and turning points."),
-        ],
-        quiz: [
-          q("The immediate trigger of WWI was…", ["the Lusitania", "Franz Ferdinand's assassination", "the Berlin Conference", "the Russian Revolution"], 1, "Sarajevo, June 28, 1914."),
-          fill("In MAIN, the 'A' stands for ___.", ["alliances", "alliance"], "Entente vs Alliance."),
-          ord("Put these in order", ["Berlin Conference", "Franz Ferdinand assassinated", "U.S. enters the war", "Treaty of Versailles"], "1884–85, 1914, 1917, 1919."),
-          q("Article 231 of Versailles…", ["created the League", "made Germany accept war guilt", "gave Germany land", "ended reparations"], 1, "The 'war guilt' clause."),
-          q("Why didn't the U.S. join the League?", ["Not invited", "Senate wouldn't ratify", "Wilson opposed it", "Britain vetoed"], 1, "Wilson championed it; the Senate refused."),
-        ],
-      },
-      {
         id: "hist-dep", title: "Depression & New Deal", sub: "Collapse and response, 1929–1941",
         cards: [
           C("Timeline", "From boom to bust to a new role for government.", TL(["Oct 1929", "Stock market crash"], ["1930", "Smoot-Hawley Tariff"], ["1930–33", "About 9,000 banks fail"], ["1932", "Bonus Army; FDR elected"], ["1933", "Bank holiday; First Hundred Days"], ["1933", "Hitler takes power in Germany"], ["1935", "Social Security Act; Wagner Act"], ["1937–38", "Recession within the Depression"]), "Crash → collapse → New Deal."),
@@ -944,23 +1948,6 @@ const SUBJECTS: Subject[] = [
           q("Turning point in the Pacific", ["Midway", "Stalingrad", "El Alamein", "Dunkirk"], 0, "June 1942."),
           ord("Put in order", ["Munich Agreement", "Pearl Harbor", "D-Day", "Japan surrenders"], "1938, 1941, 1944, 1945."),
           q("Revisionists on the atomic bomb argue…", ["it saved a million lives", "it was partly aimed at the USSR", "Japan attacked first", "Germany built it"], 1, "Alperovitz, Atomic Diplomacy."),
-        ],
-      },
-      {
-        id: "hist-cold", title: "The Cold War", sub: "1947–1991",
-        cards: [
-          C("Timeline", "Superpower rivalry without direct war.", TL(["1947", "Truman Doctrine; Marshall Plan"], ["1948–49", "Berlin Airlift"], ["1949", "NATO; Soviet A-bomb; China's revolution"], ["1950–53", "Korean War"], ["1957", "Sputnik"], ["1962", "Cuban Missile Crisis"], ["1964–73", "Major U.S. war in Vietnam"], ["1972", "Nixon in China; SALT I"], ["1989", "Berlin Wall falls"], ["1991", "USSR dissolves"]), "Containment from 1947 to 1991."),
-          C("Containment in action", "The U.S. strategy was to stop Soviet expansion, not roll it back.", TI(["Economic", "Marshall Plan rebuilt Western Europe"], ["Military", "NATO 1949; Korea; Vietnam"], ["Nuclear", "Deterrence, arms race, MAD"], ["Home front", "Red Scare; McCarthyism"], ["Space", "Sputnik → NASA → Moon 1969"], ["Détente", "1970s arms control"]), "Contain, deter, compete."),
-          C("Primary source", "President Harry Truman asked Congress for aid to Greece and Turkey on March 12, 1947; the speech became the Truman Doctrine.", PS("I believe that it must be the policy of the United States to support free peoples who are resisting attempted subjugation by armed minorities or by outside pressures.", "Harry S. Truman, address to Congress, 1947"), "A global commitment to containment."),
-          C("Historians debate", "Who started the Cold War?", DB(["Orthodox (1940s–50s)", "Soviet expansion forced a U.S. response."], ["Revisionist (William Appleman Williams, 1959)", "U.S. economic expansion and its push for open markets provoked Moscow."], ["Post-revisionist (John Lewis Gaddis)", "Shared misperception; after Soviet archives opened, Gaddis (1997) put more weight on Stalin."]), "Blame has shifted with the evidence."),
-          C("Essay practice", "Plan before you reveal.", ES("Why did the Cold War end peacefully in 1989–1991?", "Thesis | Soviet economic decline plus Gorbachev's reforms, with Western pressure.", "Economy | Stagnation, oil prices, Afghanistan costs.", "Gorbachev | Glasnost, perestroika; refused to use force in Eastern Europe.", "Western pressure | Reagan buildup, then INF Treaty 1987.", "People power | Solidarity in Poland; crowds in Berlin, 1989.", "Conclusion | Internal causes decisive; diplomacy kept it peaceful."), "Internal vs external causes."),
-          C("Flashcards", "Spaced review cards.", FC(["Containment", "George Kennan's strategy to stop Soviet expansion"], ["Marshall Plan", "1948–52 U.S. aid to rebuild Europe"], ["Cuban Missile Crisis", "Oct 1962; 13 days; Soviet missiles removed"], ["Gulf of Tonkin Resolution", "1964; expanded U.S. war in Vietnam"], ["Glasnost & perestroika", "Gorbachev's openness and restructuring"]), "Policies and crises."),
-        ],
-        quiz: [
-          q("The Marshall Plan was…", ["a military alliance", "economic aid to Europe", "a nuclear treaty", "a Soviet plan"], 1, "About $13 billion."),
-          ord("Put in order", ["Berlin Airlift", "Cuban Missile Crisis", "Nixon visits China", "Berlin Wall falls"], "1948, 1962, 1972, 1989."),
-          q("Revisionist historians emphasized…", ["Soviet aggression", "U.S. economic expansion", "nuclear accidents", "British policy"], 1, "Williams, 1959."),
-          fill("The USSR dissolved in ___", ["1991"], "December 1991."),
         ],
       },
       {
@@ -998,6 +1985,40 @@ const SUBJECTS: Subject[] = [
           fill("Apartheid ended in South Africa in ___", ["1994"], "Mandela elected."),
         ],
       },
+      {
+        id: "am-histog", title: "Writing American History", sub: "Frontier, consensus, and social history", tier: 3,
+        cards: [
+          C("Schools of interpretation", "Each generation rewrote the American story.", TL(["1893", "Frederick Jackson Turner: the frontier thesis [1]"], ["1913", "Charles Beard: economic interpretation of the Constitution"], ["1955", "Louis Hartz: liberal consensus [2]"], ["1960s–70s", "New social history: workers, women, the enslaved"], ["1987", "Patricia Limerick: the West as conquest [3]"], ["2000s", "Transnational and Atlantic history"]), "Frontier → conflict → consensus → social → global."),
+          C("Historians debate", "What defines America?", DB(["Turner (1893)", "The frontier made Americans individualist and democratic [1]."], ["Hartz (1955)", "No feudal past, so Lockean liberal consensus dominates [2]."], ["Limerick (1987)", "The West was conquest of Native and Mexican peoples, not an empty frontier [3]."], ["Rogers Smith (1997)", "'Multiple traditions': liberalism coexisted with ascriptive, racial hierarchy [4]."]), "Consensus vs multiple traditions."),
+          C("Essay practice", "Plan first.", ES("Is American history best understood as consensus or conflict?", "Thesis | Conflict over who belongs, within shared liberal language.", "Consensus | Hartz; shared constitutionalism.", "Conflict | Beard; slavery; labor.", "Synthesis | Smith's multiple traditions.", "Evidence | Civil War, Reconstruction, Civil Rights.", "Conclusion | Shared words, contested meanings."), "Historiographical essay."),
+          C("Flashcards", "Spaced review cards.", FC(["Frontier thesis", "Turner, 1893"], ["Liberal consensus", "Hartz, The Liberal Tradition in America, 1955"], ["New Western History", "Limerick, The Legacy of Conquest, 1987"], ["Multiple traditions", "Rogers Smith, Civic Ideals, 1997"]), "Schools."),
+        ],
+        quiz: [
+          q("Turner's thesis concerns…", ["slavery", "the frontier", "the Constitution", "immigration"], 1, "1893."),
+          q("Hartz argued America lacked…", ["slavery", "a feudal past", "a frontier", "parties"], 1, "So liberalism dominated."),
+          q("Rogers Smith's view is…", ["frontier", "multiple traditions", "economic", "consensus"], 1, "Civic Ideals."),
+        ],
+        links: [["gov-theory", "Liberalism and civic republicanism are also central topics in political theory."], ["hist-early", "Beard's interpretation of the Constitution."]],
+        refs: ["Turner, Frederick Jackson. \"The Significance of the Frontier in American History.\" Annual Report of the American Historical Association for 1893 (1894).", "Hartz, Louis. The Liberal Tradition in America. Harcourt, Brace, 1955.", "Limerick, Patricia Nelson. The Legacy of Conquest. W. W. Norton, 1987.", "Smith, Rogers M. Civic Ideals. Yale University Press, 1997."],
+      },
+      {
+        id: "am-front", title: "Frontiers: Slavery & Capitalism", sub: "The 'New History of Capitalism' debate", tier: 4,
+        cards: [
+          C("The debate", "Was slavery central to American capitalism? This is one of the most contested questions in the field today.", DB(["Edward Baptist (2014)", "Rising cotton output came from violent 'pushing' of enslaved workers [1]."], ["Sven Beckert (2014)", "'War capitalism': cotton empire built on slavery and expropriation [2]."], ["Olmstead & Rhode (2018)", "Economic historians: productivity came mostly from better cotton seed varieties; criticized Baptist's data [3]."], ["Fogel & Engerman (1974)", "Time on the Cross: slavery was profitable and efficient. Hotly contested, especially on its treatment of the enslaved [4]."]), "History vs economics on slavery's role."),
+          C("Method lesson", "Why the two disciplines disagree.", SP(["Historians (NHC)", ["Narrative, archives, violence", "Capitalism as a system", "Qualitative evidence"]], ["Economic historians", ["Quantitative data", "Counterfactuals (cliometrics)", "Productivity accounting"]]), "Same evidence, different tools."),
+          C("Essay practice", "Plan first.", ES("Evaluate the claim that slavery was the foundation of American economic growth.", "Thesis | Central to cotton and finance, but not the only source of growth.", "Cotton | Largest export before 1860.", "Productivity | Baptist vs Olmstead-Rhode.", "Finance | Mortgages on enslaved people.", "Counterpoint | Northern industry, immigration, land.", "Conclusion | Central, not sole."), "Interdisciplinary debate."),
+          C("Flashcards", "Spaced review cards.", FC(["The Half Has Never Been Told", "Baptist, 2014"], ["Empire of Cotton", "Beckert, 2014"], ["Time on the Cross", "Fogel & Engerman, 1974"], ["Olmstead & Rhode", "Biological innovation (cotton seed) critique, 2018"]), "Books."),
+        ],
+        quiz: [
+          q("Olmstead & Rhode attribute cotton productivity mainly to…", ["violence", "seed varieties", "railroads", "tariffs"], 1, "Biological innovation."),
+          q("Beckert's term is…", ["war capitalism", "gatekeeper state", "liberal consensus", "dual power"], 0, "Empire of Cotton."),
+          fill("Time on the Cross was published in ___", ["1974"], "Fogel & Engerman."),
+        ],
+        links: [["af-slave", "The African side of the same economy."], ["biz-front", "Productivity accounting uses tools from finance and economics."]],
+        refs: ["Baptist, Edward E. The Half Has Never Been Told. Basic Books, 2014.", "Beckert, Sven. Empire of Cotton: A Global History. Alfred A. Knopf, 2014.", "Olmstead, Alan L. & Paul W. Rhode. \"Cotton, Slavery, and the New History of Capitalism.\" Explorations in Economic History 67 (2018): 1–17.", "Fogel, Robert W. & Stanley L. Engerman. Time on the Cross. Little, Brown, 1974."],
+      },
+      { id: "am-ol1", title: "The Early Republic's Expansion", sub: "Jacksonian democracy, Manifest Destiny", tier: 2, outline: ["Jacksonian democracy and the Second Party System", "Indian Removal (1830) and its historiography", "Manifest Destiny and the Mexican-American War"] },
+      { id: "am-ol2", title: "America since 2008", sub: "Recent history and its debates", tier: 2, outline: ["The Great Recession and its politics", "Polarization research", "Writing recent history: sources and limits"] },
     ],
   },
   {
@@ -1282,12 +2303,440 @@ const SUBJECTS: Subject[] = [
       { id: "mba-el-pe", track: "Track C · Electives", course: "Electives", title: "Elective: Private Equity & Search Funds", sub: "Professional business buyers", outline: ["How search funds and self-funded searchers buy companies", "LBO math: leverage, returns, exit multiples", "Roll-ups: buying several laundromats", "Investor terms and governance"] },
       { id: "mba-el-dm", track: "Track C · Electives", course: "Electives", title: "Elective: Digital Marketing", sub: "Getting found online", outline: ["Google Business Profile and local SEO", "Review generation and reputation management", "Paid search and social for local services", "Tracking acquisition cost and lifetime value"] },
       { id: "mba-el-ma", track: "Track C · Electives", course: "Electives", title: "Elective: Mergers & Acquisitions", sub: "Buying and selling companies", outline: ["Deal process: teaser, CIM, LOI, diligence, close", "Quality of earnings and working capital pegs", "Earn-outs, escrows, and holdbacks", "Integration after closing"] },
+      {
+        id: "biz-front", track: "Track C · Electives", title: "Doctoral Seminar: Seminal Finance & Strategy Papers", sub: "The theory under MBA tools", tier: 4,
+        cards: [
+          C("Seminal papers", "The PhD reading list behind the MBA formulas [1][2][3][4][5].", TL(["1937", "Coase: why firms exist (transaction costs) [1]"], ["1958", "Modigliani–Miller: capital-structure irrelevance [2]"], ["1970", "Fama: efficient markets [3]"], ["1973", "Black–Scholes option pricing [4]"], ["1976", "Jensen–Meckling: agency costs [5]"], ["1979", "Kahneman–Tversky: prospect theory [6]"]), "Each MBA tool rests on one of these."),
+          C("Worked: Modigliani–Miller", "In perfect markets (no taxes, no bankruptcy costs), firm value doesn't depend on leverage [2].", ST("Firm earns EBIT forever; V_U = EBIT/r | unlevered", "Investors can 'homemade' leverage by borrowing themselves | arbitrage", "⇒ V_L = V_U | Proposition I", "With corporate tax t: V_L = V_U + tD | tax shield", "Real world adds distress costs ⇒ trade-off theory | why DSCR matters"), "Irrelevance first, then frictions."),
+          C("Debates", "Research disagreements.", DB(["Efficient markets (Fama)", "Prices reflect available information; hard to beat the market."], ["Behavioral finance (Shiller, Thaler)", "Bubbles and anomalies show systematic mispricing."], ["Strategy (Porter, 1980 vs resource-based view)", "Industry structure vs firm capabilities as the source of profit [7]."]), "Rational vs behavioral."),
+          C("Flashcards", "Spaced review cards.", FC(["Coase (1937)", "Firms exist because market transactions are costly"], ["MM Proposition I", "Value independent of leverage in perfect markets"], ["Agency costs", "Jensen–Meckling, 1976"], ["Prospect theory", "Losses loom larger than gains (Kahneman–Tversky, 1979)"]), "Papers."),
+        ],
+        quiz: [
+          q("MM (1958) says, in perfect markets, leverage…", ["raises value", "doesn't change value", "lowers value", "doubles risk-free rate"], 1, "Proposition I."),
+          q("Who explained why firms exist?", ["Fama", "Coase", "Porter", "Black"], 1, "1937."),
+          q("Prospect theory is about…", ["option prices", "decisions under risk with loss aversion", "taxes", "inventory"], 1, "Kahneman–Tversky."),
+        ],
+        links: [["calc-measure", "Black–Scholes rests on stochastic calculus and measure-theoretic probability."], ["af-front", "The same econometric methods are used in economic-history research."], ["al-linear", "Portfolio math is linear algebra (covariance matrices)."]],
+        refs: ["Coase, R. H. \"The Nature of the Firm.\" Economica 4, no. 16 (1937): 386–405.", "Modigliani, Franco & Merton H. Miller. \"The Cost of Capital, Corporation Finance and the Theory of Investment.\" American Economic Review 48, no. 3 (1958): 261–297.", "Fama, Eugene F. \"Efficient Capital Markets: A Review of Theory and Empirical Work.\" Journal of Finance 25, no. 2 (1970): 383–417.", "Black, Fischer & Myron Scholes. \"The Pricing of Options and Corporate Liabilities.\" Journal of Political Economy 81, no. 3 (1973): 637–654.", "Jensen, Michael C. & William H. Meckling. \"Theory of the Firm: Managerial Behavior, Agency Costs and Ownership Structure.\" Journal of Financial Economics 3, no. 4 (1976): 305–360.", "Kahneman, Daniel & Amos Tversky. \"Prospect Theory: An Analysis of Decision under Risk.\" Econometrica 47, no. 2 (1979): 263–291.", "Porter, Michael E. Competitive Strategy. Free Press, 1980."],
+      },
     ],
   },
 ];
 
+const META: Record<string, { tier?: number; links?: [string, string][]; refs?: string[] }> = {
+"hist-ancient": {
+"tier": 1,
+"links": [
+[
+"g-archaic",
+"The Greek city-states grew up alongside these river-valley civilizations."
+],
+[
+"r-late",
+"The Eastern Roman Empire lasted until 1453."
+],
+[
+"r-front",
+"New research on why the West fell."
+]
+],
+"refs": [
+"Code of Hammurabi. Trans. L. W. King, 1910.",
+"Gibbon, Edward. The History of the Decline and Fall of the Roman Empire. London: Strahan & Cadell, 1776–1789.",
+"Brown, Peter. The World of Late Antiquity. Thames & Hudson, 1971.",
+"Ward-Perkins, Bryan. The Fall of Rome and the End of Civilization. Oxford University Press, 2005."
+]
+},
+"hist-crm": {
+"tier": 2,
+"links": [
+[
+"gov-rights",
+"Civil-rights law in government."
+],
+[
+"am-front",
+"Slavery's long legacy in American history."
+]
+],
+"refs": [
+"Brown v. Board of Education, 347 U.S. 483 (1954).",
+"Hall, Jacquelyn Dowd. \"The Long Civil Rights Movement and the Political Uses of the Past.\" Journal of American History 91, no. 4 (2005): 1233–1263."
+]
+},
+"calc-limits": {
+"tier": 1,
+"links": [
+[
+"calc-real",
+"The rigorous ε–δ version."
+],
+[
+"al-poly",
+"Factoring skills used in the 0/0 playbook."
+]
+]
+},
+"calc-series": {
+"tier": 2,
+"links": [
+[
+"t-fourier",
+"Series of sines and cosines."
+],
+[
+"t-complex",
+"Euler's formula comes from Taylor series."
+]
+]
+},
+"bio-dna": {
+"links": [
+[
+"bio-front",
+"CRISPR and AlphaFold."
+]
+]
+},
+"gov-rights": {
+"links": [
+[
+"hist-crm",
+"The movement behind the laws."
+]
+]
+},
+"hist-rev": {
+"tier": 1,
+"links": [
+[
+"g-democ",
+"The revolutionaries cited Athens and Rome."
+],
+[
+"gov-found",
+"The Declaration's ideas became constitutional principles."
+]
+],
+"refs": [
+"Bailyn, Bernard. The Ideological Origins of the American Revolution. Harvard University Press, 1967.",
+"Wood, Gordon S. The Radicalism of the American Revolution. Alfred A. Knopf, 1992.",
+"Becker, Carl. The History of Political Parties in the Province of New York, 1760–1776. University of Wisconsin, 1909."
+]
+},
+"biz-val": {
+"links": [
+[
+"calc-apps",
+"Optimization and marginal analysis."
+],
+[
+"al-linear",
+"Matrix methods for portfolios."
+]
+]
+},
+"hist-colonial": {
+"tier": 1,
+"links": [
+[
+"af-slave",
+"Enslaved Africans reached Virginia through the Atlantic slave trade."
+]
+],
+"refs": [
+"Morgan, Edmund S. American Slavery, American Freedom. W. W. Norton, 1975.",
+"Miller, Perry. The New England Mind: The Seventeenth Century. Macmillan, 1939."
+]
+},
+"calc-chain": {
+"tier": 1,
+"links": [
+[
+"t-right",
+"Trig derivatives depend on radian measure."
+]
+]
+},
+"bio-resp": {
+"links": [
+[
+"chem-soln",
+"Redox reactions power respiration."
+]
+]
+},
+"calc-parts": {
+"tier": 2
+},
+"hist-ww2": {
+"tier": 1,
+"links": [
+[
+"a-modern",
+"Japan's war in Asia."
+],
+[
+"ru-stalin",
+"The Eastern Front and Stalin's USSR."
+]
+],
+"refs": [
+"Alperovitz, Gar. Atomic Diplomacy: Hiroshima and Potsdam. Simon & Schuster, 1965.",
+"Stimson, Henry L. \"The Decision to Use the Atomic Bomb.\" Harper's Magazine, February 1947."
+]
+},
+"hist-civil": {
+"tier": 2,
+"links": [
+[
+"af-slave",
+"Where American slavery began."
+],
+[
+"ru-imperial",
+"Russia freed its serfs in 1861; compare emancipations."
+]
+],
+"refs": [
+"McPherson, James M. Battle Cry of Freedom. Oxford University Press, 1988.",
+"Foner, Eric. Reconstruction: America's Unfinished Revolution, 1863–1877. Harper & Row, 1988.",
+"Du Bois, W. E. B. Black Reconstruction in America. Harcourt, Brace, 1935."
+]
+},
+"calc-apps": {
+"tier": 1
+},
+"calc-usub": {
+"tier": 1
+},
+"hist-early": {
+"tier": 1,
+"links": [
+[
+"gov-found",
+"The government built by the Constitution."
+],
+[
+"r-republic",
+"The Senate, checks and balances, and the fear of a 'Caesar' all came from Rome."
+]
+],
+"refs": [
+"Beard, Charles A. An Economic Interpretation of the Constitution of the United States. Macmillan, 1913.",
+"McDonald, Forrest. We the People: The Economic Origins of the Constitution. University of Chicago Press, 1958.",
+"Wood, Gordon S. The Creation of the American Republic, 1776–1787. University of North Carolina Press, 1969."
+]
+},
+"biz-fin": {
+"links": [
+[
+"al-poly",
+"Logs and compound growth."
+]
+]
+},
+"hist-gilded": {
+"tier": 2,
+"links": [
+[
+"gov-rights",
+"Plessy, the 14th Amendment, and civil-rights law."
+]
+],
+"refs": [
+"Josephson, Matthew. The Robber Barons. Harcourt, Brace, 1934.",
+"Hofstadter, Richard. The Age of Reform. Alfred A. Knopf, 1955.",
+"Wiebe, Robert H. The Search for Order, 1877–1920. Hill & Wang, 1967."
+]
+},
+"chem-atoms": {
+"links": [
+[
+"chem-qm",
+"The quantum mechanics behind orbitals."
+],
+[
+"bio-mol",
+"Atoms build biomolecules."
+]
+]
+},
+"hist-dep": {
+"tier": 2,
+"links": [
+[
+"biz-front",
+"Monetary theory and finance behind the Depression debates."
+]
+],
+"refs": [
+"Friedman, Milton & Anna J. Schwartz. A Monetary History of the United States, 1867–1960. Princeton University Press, 1963.",
+"Eichengreen, Barry. Golden Fetters: The Gold Standard and the Great Depression. Oxford University Press, 1992."
+]
+},
+"bio-mol": {
+"links": [
+[
+"chem-bonding",
+"The chemistry of bonds."
+]
+]
+},
+"hist-ww1": {
+"tier": 2,
+"links": [
+[
+"af-colon",
+"Colonial rule after the Scramble for Africa."
+],
+[
+"ru-rev",
+"The war brought revolution in Russia."
+]
+],
+"refs": [
+"Fischer, Fritz. Griff nach der Weltmacht. Droste, 1961.",
+"Clark, Christopher. The Sleepwalkers: How Europe Went to War in 1914. Allen Lane, 2012.",
+"Pakenham, Thomas. The Scramble for Africa. Weidenfeld & Nicolson, 1991."
+]
+},
+"hist-ind": {
+"tier": 2,
+"links": [
+[
+"a-diverg",
+"Why Britain and not China? The Great Divergence."
+]
+],
+"refs": [
+"Thompson, E. P. The Making of the English Working Class. Victor Gollancz, 1963.",
+"Pomeranz, Kenneth. The Great Divergence. Princeton University Press, 2000.",
+"Smith, Adam. The Wealth of Nations. London: Strahan & Cadell, 1776."
+]
+},
+"calc-de": {
+"tier": 2
+},
+"gov-powers": {
+"links": [
+[
+"r-republic",
+"Polybius' mixed constitution, the ancestor of checks and balances."
+]
+]
+},
+"chem-bonding": {
+"links": [
+[
+"bio-mol",
+"Bonds hold biomolecules together."
+],
+[
+"al-groups",
+"Symmetry groups classify molecules."
+]
+]
+},
+"calc-tech": {
+"tier": 2,
+"links": [
+[
+"t-ident",
+"The identities behind trig integrals and trig substitution."
+]
+]
+},
+"calc-appint": {
+"tier": 2,
+"links": [
+[
+"ge-diff",
+"Curvature generalizes arc length."
+]
+]
+},
+"calc-polar": {
+"tier": 2,
+"links": [
+[
+"ge-coord",
+"Conics in coordinates."
+]
+]
+},
+"hist-cold": {
+"tier": 2,
+"links": [
+[
+"ru-stalin",
+"The Soviet side: Stalinism."
+],
+[
+"ru-front",
+"How the USSR ended."
+],
+[
+"g-pelop",
+"Thucydides read as a Cold War text."
+]
+],
+"refs": [
+"Williams, William Appleman. The Tragedy of American Diplomacy. World Publishing, 1959.",
+"Gaddis, John Lewis. We Now Know: Rethinking Cold War History. Oxford University Press, 1997."
+]
+},
+"hist-mod": {
+"tier": 2,
+"links": [
+[
+"af-colon",
+"Decolonization in Africa."
+],
+[
+"ru-front",
+"The post-1991 world."
+]
+],
+"refs": [
+"Fukuyama, Francis. The End of History and the Last Man. Free Press, 1992.",
+"Huntington, Samuel P. The Clash of Civilizations and the Remaking of World Order. Simon & Schuster, 1996."
+]
+},
+"gov-found": {
+"links": [
+[
+"g-democ",
+"Athenian democracy, and why the Framers preferred representation."
+],
+[
+"hist-early",
+"How the Constitution was made."
+]
+],
+"refs": [
+"Hamilton, Alexander, James Madison & John Jay. The Federalist. New York, 1788."
+]
+},
+"chem-stoich": {
+"links": [
+[
+"al-matrix",
+"Balancing equations as linear systems."
+]
+]
+},
+"calc-ftc": {
+"tier": 1
+},
+"calc-implicit": {
+"tier": 1
+}
+};
 const UM: Record<string, { s: Subject; u: Unit; idx: number }> = {};
 SUBJECTS.forEach((s) => s.units.forEach((u, idx) => { UM[u.id] = { s, u, idx }; }));
+Object.keys(META).forEach((id) => { const m = UM[id]; if (m) { const e = META[id]; if (e.tier && !m.u.tier) m.u.tier = e.tier; if (e.links) m.u.links = [...(m.u.links ?? []), ...e.links]; if (e.refs && !m.u.refs) m.u.refs = e.refs; } });
+const tierOf = (u: Unit) => u.tier ?? (u.id.startsWith("biz") ? 3 : u.cards ? 1 : 2);
 const FLASH: Record<string, [string, string, string]> = {};
 SUBJECTS.forEach((s) => s.units.forEach((u) => (u.cards ?? []).forEach((c) => { if (c.v.t === "flash") c.v.cards.forEach(([f, b], i) => { FLASH[`${u.id}#${i}`] = [u.id, f, b]; }); })));
 const FOCUS: [string, string][] = [["calc-limits", "Limits (0/0)"], ["calc-chain", "Chain rule"], ["calc-parts", "Integration by parts"]];
@@ -4379,6 +5828,7 @@ export default function App() {
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                         <span style={{ fontWeight: 750, fontSize: 16.5 }}>{u.title}</span>
                         {sc ? chip(`${sc[0]}/${sc[1]}`, s.c) : u.tag ? chip(u.tag, s.c) : !full ? chip("Outline") : null}
+                        {chip(TIER_SHORT[tierOf(u)], TIER_COL[tierOf(u)])}
                       </div>
                       <div style={{ fontSize: 14, color: ink2, marginTop: 3 }}>{full ? `${u.sub} · ${u.cards?.length} cards · ${u.quiz?.length} questions` : u.sub}</div>
                     </button>
@@ -4408,7 +5858,29 @@ export default function App() {
             <div style={{ fontSize: 28, lineHeight: "34px", fontWeight: 800, letterSpacing: "-0.02em", margin: "6px 0 6px" }}>{u.title}</div>
             <p style={{ fontSize: 16.5, color: ink2, margin: 0 }}>{u.sub}</p>
             <div style={{ marginTop: 22 }}>{Flow(u.outline ?? [], x)}</div>
-            <div style={{ fontSize: 14.5, color: ink2, marginTop: 18 }}>Ask Tutor to turn this outline into full lesson cards when you get here.</div>
+            <div style={{ fontSize: 14.5, color: ink2, marginTop: 18 }}>{TIER_NAMES[tierOf(u)]} topic. Ask Tutor to turn this outline into full lesson cards when you get here.</div>
+                  {(u.links ?? []).filter(([id]) => UM[id]).length ? (
+                    <div style={{ marginTop: 22 }} data-connections="1">
+                      <div style={{ ...eyebrow, marginBottom: 8 }}>Connections</div>
+                      <div style={{ display: "grid", gap: 8 }}>
+                        {(u.links ?? []).filter(([id]) => UM[id]).map(([id, why]) => { const m = UM[id]; return (
+                          <button key={id} className="sp-tap" data-link={id} onClick={() => go({ k: "unit", u: id, i: 0, d: 1 })} style={{ ...press, padding: "12px 14px", display: "flex", gap: 12, alignItems: "center", borderColor: `${m.s.c}55` }}>
+                            {badge(m.s, 34)}
+                            <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: 750, fontSize: 15.5 }}>{m.s.name}: {m.u.title}</span><span style={{ display: "block", fontSize: 14, color: ink2, marginTop: 2, overflowWrap: "break-word" }}>{why}</span></span>
+                            <Icon d={IC.right} color={ink3} size={16} />
+                          </button>
+                        ); })}
+                      </div>
+                    </div>
+                  ) : null}
+                  {(u.refs ?? []).length ? (
+                    <div style={{ marginTop: 22 }} data-refs="1">
+                      <div style={{ ...eyebrow, marginBottom: 8 }}>References</div>
+                      <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
+                        {(u.refs ?? []).map((r, j) => <li key={j} style={{ display: "flex", gap: 8, fontSize: 14, lineHeight: "21px", color: ink2, overflowWrap: "anywhere" }}><b style={{ color: ink1, flex: "0 0 auto" }}>[{j + 1}]</b><span>{r}</span></li>)}
+                      </ol>
+                    </div>
+                  ) : null}
             <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
               <button className="sp-tap" onClick={() => go({ k: "subject", s: s.id })} style={big(null)}>Lesson plan</button>
               {nxt ? <button className="sp-tap" onClick={() => go({ k: "unit", u: nxt.id, i: 0, d: 1 })} style={big(s.g, false, s.on)}>Next unit</button> : null}
@@ -4454,6 +5926,7 @@ export default function App() {
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px 4px 6px", borderRadius: 999, background: grad(s.g), color: s.on, fontSize: 12, fontWeight: 800 }}><Icon d={isSum ? IC.spark : s.icon} color={s.on} size={14} w={2.2} />{s.name}</span>
                 <span style={eyebrow}>{isSum ? "Key takeaways" : u.title}</span>
+                <span style={{ ...eyebrow, color: TIER_COL[tierOf(u)] }}>{TIER_NAMES[tierOf(u)]}</span>
               </div>
               {cd ? (
                 <>
@@ -4481,6 +5954,28 @@ export default function App() {
                       </div>
                     ))}
                   </div>
+                  {(u.links ?? []).filter(([id]) => UM[id]).length ? (
+                    <div style={{ marginTop: 22 }} data-connections="1">
+                      <div style={{ ...eyebrow, marginBottom: 8 }}>Connections</div>
+                      <div style={{ display: "grid", gap: 8 }}>
+                        {(u.links ?? []).filter(([id]) => UM[id]).map(([id, why]) => { const m = UM[id]; return (
+                          <button key={id} className="sp-tap" data-link={id} onClick={() => go({ k: "unit", u: id, i: 0, d: 1 })} style={{ ...press, padding: "12px 14px", display: "flex", gap: 12, alignItems: "center", borderColor: `${m.s.c}55` }}>
+                            {badge(m.s, 34)}
+                            <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: 750, fontSize: 15.5 }}>{m.s.name}: {m.u.title}</span><span style={{ display: "block", fontSize: 14, color: ink2, marginTop: 2, overflowWrap: "break-word" }}>{why}</span></span>
+                            <Icon d={IC.right} color={ink3} size={16} />
+                          </button>
+                        ); })}
+                      </div>
+                    </div>
+                  ) : null}
+                  {(u.refs ?? []).length ? (
+                    <div style={{ marginTop: 22 }} data-refs="1">
+                      <div style={{ ...eyebrow, marginBottom: 8 }}>References</div>
+                      <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
+                        {(u.refs ?? []).map((r, j) => <li key={j} style={{ display: "flex", gap: 8, fontSize: 14, lineHeight: "21px", color: ink2, overflowWrap: "anywhere" }}><b style={{ color: ink1, flex: "0 0 auto" }}>[{j + 1}]</b><span>{r}</span></li>)}
+                      </ol>
+                    </div>
+                  ) : null}
                 </>
               )}
             </div>
