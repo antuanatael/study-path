@@ -182,7 +182,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-limits", title: "Limits", sub: "Approaching a value, and the 0/0 playbook", tag: "Needed a hint",
         cards: [
-          C("What a limit asks", "A limit asks what f(x) approaches as x gets close to a number, not what happens exactly there. For @f{x² − 4}{x − 2}, the graph is the line y = x + 2 with a hole at x = 2. From both sides, the y-values close in on 4.", AN("limit"), "@lim{x→a} f(x) = L means f(x) gets as close to L as you like when x is close enough to a."),
+          C("What a limit asks", "A limit asks what f(x) approaches as x gets close to a number, not what happens exactly there. For @f{x² − 4}{x − 2}, the graph is the line y = x + 2 with a hole at x = 2. From both sides, the y-values close in on 4. [1][2][3]", AN("limit"), "@lim{x→a} f(x) = L means f(x) gets as close to L as you like when x is close enough to a."),
           C("The 0/0 playbook", "0/0 is an indeterminate form. It doesn't mean the limit fails to exist; it means the expression is hiding the answer.", F("Substitute | plug in x = a first", "Got a number? | that's the limit (when f is continuous there)", "Got 0/0? | indeterminate: simplify, don't stop", "Simplify | factor and cancel, or multiply by a conjugate", "Substitute again | plug a into the simplified form"), "0/0 → simplify. A nonzero number over 0 → infinite or no limit."),
           C("Factor and cancel", "Your diagnostic question. Use the difference of squares, a² − b² = (a − b)(a + b). Canceling (x − 2) is fine because a limit never uses x = 2 itself. Tap through it one step at a time.", ST("@lim{x→2} @f{x² − 4}{x − 2} | substituting gives 0/0", "= @lim{x→2} @f{@n{(x − 2)(x + 2)}}{x − 2} | difference of squares", "= @lim{x→2} @n{(x + 2)} | cancel the common factor (x − 2)", "= 2 + 2 = @n{4} | substitute again"), "Look for a factor of (x − a) hiding in both top and bottom."),
           C("The conjugate trick", "When a square root produces 0/0, multiply top and bottom by the conjugate. The top becomes (x + 4) − 4 = x, which cancels.", ST("@lim{x→0} @f{@sqrt{x + 4} − 2}{x} | 0/0 with a root", "= @lim{x→0} @f{@sqrt{x + 4} − 2}{x} · @n{@f{@sqrt{x + 4} + 2}{@sqrt{x + 4} + 2}} | multiply by the conjugate", "= @lim{x→0} @f{@n{x}}{x(@sqrt{x + 4} + 2)} | top: (x + 4) − 4 = x", "= @lim{x→0} @f{1}{@sqrt{x + 4} + 2} | cancel x", "= @f{1}{@sqrt{4} + 2} = @n{@f{1}{4}} | substitute"), "Square root + 0/0 → try the conjugate."),
@@ -210,7 +210,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-chain", title: "Derivatives & the Chain Rule", sub: "Slopes, rules, and functions inside functions", tag: "Needed a hint",
         cards: [
-          C("A derivative is a slope", "f′(x) is the instantaneous rate of change: the slope of the tangent line. Watch the secant through P and Q turn into the tangent as Q slides in: f′(x) = @lim{h→0} @f{f(x + h) − f(x)}{h}.", AN("secant"), "Derivative = slope of the curve at one point."),
+          C("A derivative is a slope", "f′(x) is the instantaneous rate of change: the slope of the tangent line. Watch the secant through P and Q turn into the tangent as Q slides in: f′(x) = @lim{h→0} @f{f(x + h) − f(x)}{h}. [1][2]", AN("secant"), "Derivative = slope of the curve at one point."),
           C("Your rule toolkit", "The power rule is already solid from your diagnostic. These are the other building blocks; the chain rule combines them.", TI(["Power ✓", "@ddx xⁿ = n·xⁿ⁻¹"], ["Product", "(fg)′ = f′g + fg′"], ["Quotient", "(f/g)′ = @f{f′g − fg′}{g²}"], ["Trig", "(sin x)′ = cos x · (cos x)′ = −sin x"], ["Exponential", "(eˣ)′ = eˣ"], ["Log", "(ln x)′ = @f{1}{x}"]), "Quotient rule: low d-high minus high d-low, over low squared."),
           C("Chain rule: outside, then inside", "For f(g(x)): differentiate the @1{outer} function, leave the @2{inside} alone, then multiply by the derivative of the inside: @ddx f(g(x)) = @1{f′(g(x))} · @2{g′(x)}.", AN("chain"), "@ddx @1{sin(@2{x²})} = @1{cos(@2{x²})} · @2{2x}"),
           C("Chain rule, worked", "Same three moves every time: @1{outer derivative}, inside unchanged, times the @2{inner derivative}. Tap for each example.", ST("@ddx @1{(@2{3x + 1})⁵} = @1{5(@2{3x + 1})⁴} · @2{3} = @n{15(3x + 1)⁴} | power outside, linear inside", "@ddx @1{e^{@2{x³}}} = @1{e^{@2{x³}}} · @2{3x²} = @n{3x²e^{x³}} | eᵘ stays eᵘ", "@ddx @1{ln(@2{x² + 1})} = @1{@f{1}{@2{x² + 1}}} · @2{2x} = @n{@f{2x}{x² + 1}} | 1 over the inside, times its derivative", "@ddx @1{@sqrt{@2{x² + 9}}} = @1{@f{1}{2@sqrt{@2{x² + 9}}}} · @2{2x} = @n{@f{x}{@sqrt{x² + 9}}} | a root is the ½ power"), "The last operation applied to x is the outer function."),
@@ -237,7 +237,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-implicit", title: "Implicit Differentiation", sub: "When y won't solve out neatly", tag: "New",
         cards: [
-          C("The idea", "Some curves, like x² + y² = 25, aren't one function y = f(x). Differentiate both sides with respect to x anyway, treating y as a function of x. Every time you differentiate a y-term, the chain rule attaches a factor dy/dx, written y′.", F("Differentiate both sides in x | y-terms get a y′", "Collect the y′ terms | move them to one side", "Factor out y′ | ", "Divide | y′ = …"), "@ddx y² = 2y·y′, not 2y."),
+          C("The idea", "Some curves, like x² + y² = 25, aren't one function y = f(x). Differentiate both sides with respect to x anyway, treating y as a function of x. Every time you differentiate a y-term, the chain rule attaches a factor dy/dx, written y′. [1][2]", F("Differentiate both sides in x | y-terms get a y′", "Collect the y′ terms | move them to one side", "Factor out y′ | ", "Divide | y′ = …"), "@ddx y² = 2y·y′, not 2y."),
           C("Worked: a circle", "Find the slope of x² + y² = 25 at (3, 4).", ST("x² + y² = 25 | differentiate both sides", "2x + 2y·@n{y′} = 0 | chain rule on y²", "y′ = −@f{x}{y} | solve", "At (3, 4): y′ = @n{−@f{3}{4}} | plug in last"), "Check: the radius to (3, 4) has slope 4/3; the tangent is perpendicular, −3/4 ✓"),
           C("Worked: product with y", "Folium of Descartes: x³ + y³ = 6xy. The right side needs the product rule.", ST("3x² + 3y²y′ = 6y + 6x·y′ | product rule on 6xy", "3y²y′ − 6xy′ = 6y − 3x² | y′ terms left", "y′(3y² − 6x) = 6y − 3x² | factor", "y′ = @n{@f{2y − x²}{y² − 2x}} | divide by 3 and simplify"), "Product rule whenever x and y are multiplied."),
           C("Inverse functions & log differentiation", "Implicit differentiation proves the inverse-trig rules, and taking ln of both sides handles variable powers like xˣ.", TI(["arcsin x", "@f{1}{@sqrt{1 − x²}}"], ["arctan x", "@f{1}{1 + x²}"], ["arccos x", "−@f{1}{@sqrt{1 − x²}}"], ["ln|x|", "@f{1}{x}"], ["xˣ", "ln y = x ln x ⇒ y′ = xˣ(ln x + 1)"]), "Variable base and exponent → take ln first."),
@@ -260,7 +260,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-parts", title: "Integration by Parts", sub: "The product rule run in reverse", tag: "New",
         cards: [
-          C("Product rule in reverse", "Use parts when the integrand is a product of two different kinds of functions, like x·eˣ, and u-substitution doesn't apply. The colors stay the same all lesson: @3{u}, @4{dv}, @5{du}, @6{v}.", ST("(@3{u}@6{v})′ = @3{u}′@6{v} + @3{u}@6{v}′ | product rule", "@3{u}@6{v} = @i @6{v} @5{du} + @i @3{u} @4{dv} | integrate both sides", "@i @3{u} @4{dv} = @n{@3{u}@6{v} − @i @6{v} @5{du}} | rearrange"), "@i @3{u} @4{dv} = @3{u}@6{v} − @i @6{v} @5{du}"),
+          C("Product rule in reverse", "Use parts when the integrand is a product of two different kinds of functions, like x·eˣ, and u-substitution doesn't apply. The colors stay the same all lesson: @3{u}, @4{dv}, @5{du}, @6{v}. [1][2]", ST("(@3{u}@6{v})′ = @3{u}′@6{v} + @3{u}@6{v}′ | product rule", "@3{u}@6{v} = @i @6{v} @5{du} + @i @3{u} @4{dv} | integrate both sides", "@i @3{u} @4{dv} = @n{@3{u}@6{v} − @i @6{v} @5{du}} | rearrange"), "@i @3{u} @4{dv} = @3{u}@6{v} − @i @6{v} @5{du}"),
           C("Which tool?", "Where your diagnostic paused: x·eˣ looks like a chain-rule case, but x isn't the derivative of anything inside eˣ. Two separate functions means parts.", F("Look at the integrand | what's multiplied together?", "One piece is the inside's derivative? | → u-substitution", "Two unrelated functions? | → integration by parts", "Neither? | algebra, trig identities, partial fractions"), "@i 2x·cos(x²) dx → u-sub. @i x·cos x dx → parts."),
           C("Choosing u: LIATE", "Pick u from whichever type comes first; everything else is dv. You want u to get simpler when differentiated.", F("L | Logarithmic: ln x", "I | Inverse trig: arctan x", "A | Algebraic: x, x²", "T | Trig: sin x, cos x", "E | Exponential: eˣ"), "For x·eˣ, A beats E: @3{u = x}, @4{dv = eˣ dx}."),
           C("Worked: ∫x·eˣ dx", "This finishes question 5 from your diagnostic. Differentiate @3{u} to get @5{du}; integrate @4{dv} to get @6{v}; then plug into the formula.", AN("parts"), "Always check: @ddx [eˣ(x − 1)] = eˣ(x − 1) + eˣ = x·eˣ ✓"),
@@ -287,7 +287,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-apps", title: "Applications of Derivatives", sub: "Shape, optimization, rates",
         cards: [
-          C("Reading f′ and f″", "The first derivative tells you direction; the second tells you how the curve bends. f′ > 0: rising. f′ < 0: falling. f′ = 0: a possible peak or valley. f″ > 0: concave up ∪. f″ < 0: concave down ∩. Where f″ changes sign: an inflection point.", AN("shape"), "f′ = direction, f″ = bend."),
+          C("Reading f′ and f″", "The first derivative tells you direction; the second tells you how the curve bends. f′ > 0: rising. f′ < 0: falling. f′ = 0: a possible peak or valley. f″ > 0: concave up ∪. f″ < 0: concave down ∩. Where f″ changes sign: an inflection point. [1][2]", AN("shape"), "f′ = direction, f″ = bend."),
           C("Optimization", "Example: 400 m of fence around a rectangle. x + y = 200, so A = x(200 − x). A′ = 200 − 2x = 0 gives x = 100: a 100 × 100 square, 10,000 m². The recipe: name the variables, write the objective, use the constraint to get one variable, set the derivative to 0, check endpoints.", AN("optim"), "The best value is where f′ = 0 or at an endpoint."),
           C("Related rates", "A circle's radius grows 2 cm/s. A = πr², so differentiate with respect to time (chain rule), then plug in r = 5.", AN("ripple"), "Differentiate first, plug in numbers last."),
           C("L'Hôpital's rule", "For 0/0 or ∞/∞: lim @f{f(x)}{g(x)} = lim @f{f′(x)}{g′(x)}. Differentiate top and bottom separately; this is not the quotient rule. Your diagnostic limit works this way too.", ST("@lim{x→2} @f{x² − 4}{x − 2} | 0/0, so L'Hôpital applies", "= @lim{x→2} @f{@n{2x}}{@n{1}} | differentiate top and bottom separately", "= @f{2(2)}{1} = @n{4} | same answer as factoring"), "Only for 0/0 or ∞/∞; top and bottom separately."),
@@ -317,7 +317,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-ftc", title: "Definite Integrals & the FTC", sub: "Area and accumulation", tag: "Solid ✓",
         cards: [
-          C("Area as a limit of sums", "Slice the region into n rectangles of width Δx = @f{b − a}{n}, add their areas, and let n → ∞. Watch the sum climb toward the exact area as n grows. That limit is @int{a}{b} f(x) dx.", AN("riemann"), "Integral = limit of Riemann sums."),
+          C("Area as a limit of sums", "Slice the region into n rectangles of width Δx = @f{b − a}{n}, add their areas, and let n → ∞. Watch the sum climb toward the exact area as n grows. That limit is @int{a}{b} f(x) dx. [1][2][3]", AN("riemann"), "Integral = limit of Riemann sums."),
           C("FTC part 2: evaluate", "The part you already have down: antiderivative, then top minus bottom.", ST("@int{a}{b} f(x) dx = F(b) − F(a) | where F′ = f", "@int{0}{1} (2x + 1) dx = @n{[x² + x]}@ev{0}{1} | antiderivative", "= @n{(1 + 1)} − @n{(0 + 0)} | top minus bottom", "= @n{2} | done"), "Antiderivative, then top minus bottom."),
           C("FTC part 1: accumulate", "If g(x) = @int{0}{x} f(t) dt is the area so far, then g′(x) = f(x): the area grows at the rate of the curve's height. With a function as the upper limit, add the chain rule: @ddx @int{0}{x³} sin t dt = sin(x³) · 3x².", AN("accum"), "Derivative of an accumulation = the integrand at the top."),
           C("Properties to know", "These save time on every exam.", TI(["Flip bounds", "@int{a}{b} f dx = −@int{b}{a} f dx"], ["Same bounds", "@int{a}{a} f dx = 0"], ["Split", "@int{a}{b} f + @int{b}{c} f = @int{a}{c} f"], ["Below the axis", "area counts as negative"], ["Average value", "@f{1}{b − a} @int{a}{b} f dx"]), "A definite integral is net signed area."),
@@ -342,7 +342,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-usub", title: "u-Substitution", sub: "The chain rule in reverse",
         cards: [
-          C("The idea", "If the integrand has an inside function g(x) and its derivative g′(x) as a factor, let u = g(x). Then du = g′(x) dx and the integral becomes simpler in u.", EQ("@i f(g(x))·g′(x) dx = @i f(u) du", "u = inside, du = (inside)′ dx", "Finish by substituting back u = g(x)"), "Look for an inside function whose derivative is also there."),
+          C("The idea", "If the integrand has an inside function g(x) and its derivative g′(x) as a factor, let u = g(x). Then du = g′(x) dx and the integral becomes simpler in u. [1][2]", EQ("@i f(g(x))·g′(x) dx = @i f(u) du", "u = inside, du = (inside)′ dx", "Finish by substituting back u = g(x)"), "Look for an inside function whose derivative is also there."),
           C("Worked: indefinite", "Two classics.", ST("@i 2x cos(x²) dx | inside is x², derivative 2x is present", "u = x², du = 2x dx ⇒ @i cos u du | substitute", "= sin u + C = @n{sin(x²) + C} | back to x", "@i @f{x}{x² + 1} dx | u = x² + 1, du = 2x dx", "= @f{1}{2}@i @f{du}{u} = @n{@f{1}{2}ln(x² + 1) + C} | fix the constant 2"), "Missing constant? Multiply and divide by it."),
           C("Worked: definite (change the bounds)", "Convert the bounds to u so you never go back to x.", ST("@int{0}{1} x(x² + 1)³ dx | u = x² + 1", "du = 2x dx; x = 0 → u = 1, x = 1 → u = 2 | new bounds", "= @f{1}{2}@int{1}{2} u³ du | rewrite", "= @f{1}{2}[@f{u⁴}{4}]@ev{1}{2} = @f{1}{2}·@f{16 − 1}{4} | evaluate", "= @n{@f{15}{8}} | done"), "New variable, new bounds."),
           C("Common mistakes", "Where u-sub goes wrong.", SP(["Wrong", ["Leaving some x's in the u-integral", "Old x-bounds on a u-integral", "Ignoring a missing constant factor", "Forcing u-sub on x·eˣ"]], ["Right", ["Everything in terms of u and du", "Convert bounds or substitute back", "Adjust: @i e^{3x} dx = @f{1}{3}e^{3x} + C", "Use parts when no derivative is present"]]), "Every x must go."),
@@ -364,7 +364,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-tech", title: "More Integration Techniques", sub: "Trig integrals, trig sub, partial fractions, improper",
         cards: [
-          C("Which technique?", "Match the integrand's shape to a tool.", TI(["sinⁿ, cosⁿ", "identities: sin²x = @f{1 − cos 2x}{2}"], ["@sqrt{a² − x²}", "x = a sin θ"], ["@sqrt{a² + x²} or a² + x²", "x = a tan θ"], ["@sqrt{x² − a²}", "x = a sec θ"], ["@f{P(x)}{Q(x)}, Q factors", "partial fractions"], ["∞ bound or blow-up", "improper: use a limit"]), "Shape → tool."),
+          C("Which technique?", "Match the integrand's shape to a tool. [1][2]", TI(["sinⁿ, cosⁿ", "identities: sin²x = @f{1 − cos 2x}{2}"], ["@sqrt{a² − x²}", "x = a sin θ"], ["@sqrt{a² + x²} or a² + x²", "x = a tan θ"], ["@sqrt{x² − a²}", "x = a sec θ"], ["@f{P(x)}{Q(x)}, Q factors", "partial fractions"], ["∞ bound or blow-up", "improper: use a limit"]), "Shape → tool."),
           C("Worked: partial fractions", "@i @f{5x − 1}{(x + 1)(x − 2)} dx", ST("@f{5x − 1}{(x + 1)(x − 2)} = @f{A}{x + 1} + @f{B}{x − 2} | set up", "5x − 1 = A(x − 2) + B(x + 1) | clear denominators", "x = 2: 9 = 3B ⇒ B = 3; x = −1: −6 = −3A ⇒ A = 2 | smart x-values", "@i (@f{2}{x + 1} + @f{3}{x − 2}) dx | split", "= @n{2ln|x + 1| + 3ln|x − 2| + C} | each is ln"), "Degree of top < bottom first (long divide if not)."),
           C("Worked: trig substitution", "@i @f{x²}{@sqrt{1 − x²}} dx", ST("x = sin θ, dx = cos θ dθ, @sqrt{1 − x²} = cos θ | √(a² − x²) pattern", "@i @f{sin²θ cos θ}{cos θ} dθ = @i sin²θ dθ | simplify", "= @f{θ}{2} − @f{sin 2θ}{4} | half-angle identity", "= @f{θ}{2} − @f{sin θ cos θ}{2} | sin 2θ = 2 sin θ cos θ", "= @n{@f{1}{2}(arcsin x − x@sqrt{1 − x²}) + C} | back to x with a triangle"), "Draw the reference triangle to convert back."),
           C("Worked: improper integrals", "Replace the bad bound with a letter and take a limit.", ST("@int{1}{∞} @f{1}{x²} dx = @lim{b→∞} [−@f{1}{x}]@ev{1}{b} | limit form", "= @lim{b→∞} (1 − @f{1}{b}) = @n{1} | converges", "@int{1}{∞} @f{1}{x} dx = @lim{b→∞} ln b = ∞ | diverges", "p-test: @int{1}{∞} @f{1}{xᵖ} dx converges iff p > 1 | memorize"), "A limit decides convergence."),
@@ -387,7 +387,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-appint", title: "Applications of Integration", sub: "Areas, volumes, lengths",
         cards: [
-          C("Formulas", "Each one is 'add up thin slices'.", EQ("Area: @int{a}{b} (top − bottom) dx", "Disks: V = π@int{a}{b} R(x)² dx", "Washers: V = π@int{a}{b} (R² − r²) dx", "Shells: V = 2π@int{a}{b} x·h(x) dx", "Arc length: L = @int{a}{b} @sqrt{1 + (f′(x))²} dx"), "Slice, find one slice, integrate."),
+          C("Formulas", "Each one is 'add up thin slices'. [1][2]", EQ("Area: @int{a}{b} (top − bottom) dx", "Disks: V = π@int{a}{b} R(x)² dx", "Washers: V = π@int{a}{b} (R² − r²) dx", "Shells: V = 2π@int{a}{b} x·h(x) dx", "Arc length: L = @int{a}{b} @sqrt{1 + (f′(x))²} dx"), "Slice, find one slice, integrate."),
           C("Worked: area & washers", "Region between y = x and y = x² on [0, 1].", ST("Intersections: x = x² ⇒ x = 0, 1 | bounds", "Area = @int{0}{1} (x − x²) dx = @f{1}{2} − @f{1}{3} = @n{@f{1}{6}} | top is y = x", "Rotate about the x-axis: R = x, r = x² | washers", "V = π@int{0}{1} (x² − x⁴) dx = π(@f{1}{3} − @f{1}{5}) | outer² − inner²", "= @n{@f{2π}{15}} | done"), "Square each radius separately."),
           C("Worked: shells & arc length", "Shells avoid solving for x.", ST("y = x², 0 ≤ x ≤ 2, about the y-axis | shells", "V = 2π@int{0}{2} x·x² dx = 2π[@f{x⁴}{4}]@ev{0}{2} = @n{8π} | radius x, height x²", "Arc length of y = @f{2}{3}x^{3/2}, 0 to 3 | f′ = @sqrt{x}", "L = @int{0}{3} @sqrt{1 + x} dx = @f{2}{3}(1 + x)^{3/2}@ev{0}{3} | u = 1 + x", "= @f{2}{3}(8 − 1) = @n{@f{14}{3}} | done"), "Shells: 2π·radius·height·thickness."),
           C("Common mistakes", "Volume errors.", SP(["Wrong", ["π∫(R − r)² dx", "Wrong top/bottom order (negative area)", "Using the shell formula with the wrong radius", "Forgetting the 1 in √(1 + f′²)"]], ["Right", ["π∫(R² − r²) dx", "Sketch and find which curve is on top", "Radius = distance to the axis", "@sqrt{1 + (f′)²}"]]), "Sketch first, always."),
@@ -409,10 +409,10 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-series", title: "Sequences & Series", sub: "Infinite sums that converge",
         cards: [
-          C("Sequences vs series", "A sequence is a list aₙ; a series adds the list: S = @sum{n=1}{∞} aₙ. The series converges if its partial sums Sₙ approach a finite number. First check: if aₙ doesn't → 0, the series diverges (nth-term test). If aₙ → 0, you still need a test.", EQ("Geometric: @sum{n=0}{∞} arⁿ = @f{a}{1 − r} when |r| < 1", "p-series: @sum{n=1}{∞} @f{1}{nᵖ} converges iff p > 1", "Harmonic @sum{n=1}{∞} @f{1}{n} diverges"), "aₙ → 0 is necessary, not sufficient."),
+          C("Sequences vs series", "A sequence is a list aₙ; a series adds the list: S = @sum{n=1}{∞} aₙ. The series converges if its partial sums Sₙ approach a finite number. First check: if aₙ doesn't → 0, the series diverges (nth-term test). If aₙ → 0, you still need a test. [1][2]", EQ("Geometric: @sum{n=0}{∞} arⁿ = @f{a}{1 − r} when |r| < 1", "p-series: @sum{n=1}{∞} @f{1}{nᵖ} converges iff p > 1", "Harmonic @sum{n=1}{∞} @f{1}{n} diverges"), "aₙ → 0 is necessary, not sufficient."),
           C("Which test?", "A decision path that works on most exam series.", F("aₙ ↛ 0? | diverges (nth-term test)", "Geometric or p-series? | use the formula", "Factorials or ⁿ powers? | ratio test: L < 1 converges", "Looks like a known series? | comparison / limit comparison", "Alternating, |aₙ| ↓ 0? | alternating series test converges", "f(n) easy to integrate? | integral test"), "Ratio test loves factorials."),
           C("Worked: two tests", "Show every step.", ST("@sum{n=0}{∞} 3(@f{2}{3})ⁿ | geometric, a = 3, r = 2/3", "= @f{3}{1 − 2/3} = @n{9} | converges", "@sum{n=1}{∞} @f{n}{2ⁿ}: @f{aₙ₊₁}{aₙ} = @f{n + 1}{2n} | ratio test", "→ @f{1}{2} < 1 ⇒ @n{converges} | L < 1"), "Ratio limit < 1 converges, > 1 diverges, = 1 no info."),
-          C("Power & Taylor series", "A power series @sum cₙ(x − a)ⁿ converges on an interval of radius R (find it with the ratio test, then check the endpoints). Taylor: f(x) = @sum{n=0}{∞} @f{f⁽ⁿ⁾(a)}{n!}(x − a)ⁿ.", TI(["eˣ", "1 + x + @f{x²}{2!} + @f{x³}{3!} + …"], ["sin x", "x − @f{x³}{3!} + @f{x⁵}{5!} − …"], ["cos x", "1 − @f{x²}{2!} + @f{x⁴}{4!} − …"], ["@f{1}{1 − x}", "1 + x + x² + … (|x| < 1)"], ["ln(1 + x)", "x − @f{x²}{2} + @f{x³}{3} − …"]), "Know these five by heart."),
+          C("Power & Taylor [3] series", "A power series @sum cₙ(x − a)ⁿ converges on an interval of radius R (find it with the ratio test, then check the endpoints). Taylor: f(x) = @sum{n=0}{∞} @f{f⁽ⁿ⁾(a)}{n!}(x − a)ⁿ.", TI(["eˣ", "1 + x + @f{x²}{2!} + @f{x³}{3!} + …"], ["sin x", "x − @f{x³}{3!} + @f{x⁵}{5!} − …"], ["cos x", "1 − @f{x²}{2!} + @f{x⁴}{4!} − …"], ["@f{1}{1 − x}", "1 + x + x² + … (|x| < 1)"], ["ln(1 + x)", "x − @f{x²}{2} + @f{x³}{3} − …"]), "Know these five by heart."),
           C("Common mistakes", "Series traps.", SP(["Wrong", ["aₙ → 0, so it converges", "Ratio test L = 1 means converges", "Forgetting to test endpoints", "Geometric sum starting at n = 1 with a = first term at n = 0"]], ["Right", ["Harmonic: aₙ → 0 but diverges", "L = 1: inconclusive, try another test", "Plug each endpoint into the series", "a is the first term actually added"]]), "Endpoints need their own test."),
           C("Practice: easy → hard", "Reveal one step at a time.", PR(
             ["Easy", "@sum{n=0}{∞} (@f{1}{2})ⁿ", ["Geometric: a = 1, r = @f{1}{2}", "@f{1}{1 − 1/2}"], "2"],
@@ -432,7 +432,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-polar", title: "Parametric & Polar", sub: "Curves traced by t and θ", tag: "New",
         cards: [
-          C("Parametric curves", "x = x(t), y = y(t) traces a path as t runs. Slopes and lengths come from the t-derivatives.", EQ("@f{dy}{dx} = @f{dy/dt}{dx/dt}", "@f{d²y}{dx²} = @f{@f{d}{dt}(dy/dx)}{dx/dt}", "Length: L = @int{a}{b} @sqrt{(x′)² + (y′)²} dt"), "Divide the t-rates."),
+          C("Parametric curves", "x = x(t), y = y(t) traces a path as t runs. Slopes and lengths come from the t-derivatives. [1][2]", EQ("@f{dy}{dx} = @f{dy/dt}{dx/dt}", "@f{d²y}{dx²} = @f{@f{d}{dt}(dy/dx)}{dx/dt}", "Length: L = @int{a}{b} @sqrt{(x′)² + (y′)²} dt"), "Divide the t-rates."),
           C("Worked: parametric", "x = t², y = t³.", ST("@f{dy}{dx} = @f{3t²}{2t} = @f{3t}{2} | divide the rates", "At t = 2: slope = 3; point (4, 8) | tangent: y − 8 = 3(x − 4)", "@f{d²y}{dx²} = @f{3/2}{2t} = @n{@f{3}{4t}} | derivative of slope ÷ dx/dt", "Circle x = 3cos t, y = 3sin t: x′² + y′² = 9 | length integrand 3", "L = @int{0}{2π} 3 dt = @n{6π} | circumference ✓"), "Second derivative: divide by dx/dt again."),
           C("Polar coordinates", "A point is (r, θ): distance r, angle θ. Convert with x = r cos θ, y = r sin θ, r² = x² + y². Area of a polar region is a sum of thin wedges.", TI(["x", "r cos θ"], ["y", "r sin θ"], ["r²", "x² + y²"], ["Area", "@f{1}{2}@int{α}{β} r² dθ"], ["r = a", "circle radius a"], ["r = 1 + cos θ", "cardioid"]), "Wedge area = ½r²dθ."),
           C("Worked: polar area", "Cardioid r = 1 + cos θ.", ST("A = @f{1}{2}@int{0}{2π} (1 + cos θ)² dθ | one full loop", "= @f{1}{2}@int{0}{2π} (1 + 2cos θ + cos²θ) dθ | expand", "@int{0}{2π} 1 = 2π, @int{0}{2π} 2cos θ = 0, @int{0}{2π} cos²θ = π | term by term", "A = @f{1}{2}(2π + 0 + π) = @n{@f{3π}{2}} | done"), "Square r, then use cos² = (1 + cos 2θ)/2."),
@@ -455,7 +455,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "calc-de", title: "Intro to Differential Equations", sub: "Equations about rates of change",
         cards: [
-          C("What a DE is", "A differential equation relates a function to its derivatives. A solution is a function, not a number. A slope field draws the slope y′ at many points so you can see solution curves before solving.", TI(["Separable", "@f{dy}{dx} = g(x)h(y)"], ["Growth/decay", "y′ = ky ⇒ y = Ce^{kt}"], ["Logistic", "P′ = kP(1 − @f{P}{K})"], ["Euler's method", "yₙ₊₁ = yₙ + h·f(xₙ, yₙ)"]), "Solutions are functions."),
+          C("What a DE is", "A differential equation relates a function to its derivatives. A solution is a function, not a number. A slope field draws the slope y′ at many points so you can see solution curves before solving. [1][2]", TI(["Separable", "@f{dy}{dx} = g(x)h(y)"], ["Growth/decay", "y′ = ky ⇒ y = Ce^{kt}"], ["Logistic", "P′ = kP(1 − @f{P}{K})"], ["Euler's method", "yₙ₊₁ = yₙ + h·f(xₙ, yₙ)"]), "Solutions are functions."),
           C("Worked: separable", "@f{dy}{dx} = xy, y(0) = 3.", ST("@f{dy}{y} = x dx | separate", "ln|y| = @f{x²}{2} + C | integrate both sides", "y = Ae^{x²/2} | exponentiate", "y(0) = 3 ⇒ A = 3 | initial condition", "@n{y = 3e^{x²/2}} | done"), "Separate, integrate, solve, apply the condition."),
           C("Worked: half-life", "100 g of an isotope with a half-life of 5 years.", ST("y = 100e^{kt}, 50 = 100e^{5k} | half after 5 yrs", "k = −@f{ln 2}{5} | solve", "y(15) = 100e^{−3 ln 2} = 100·@f{1}{8} | 3 half-lives", "= @n{12.5 g} | done"), "k = −ln 2 / half-life."),
           C("Logistic growth & Euler", "Logistic growth starts exponential, then levels off at the carrying capacity K; it grows fastest at P = K/2. Euler's method steps along slopes: y′ = x + y, y(0) = 1, h = 0.1 gives y(0.1) ≈ 1.1 and y(0.2) ≈ 1.1 + 0.1(1.2) = 1.22.", DO("Small P | nearly exponential", "P = K/2 | fastest growth", "P → K | growth slows", "P = K | equilibrium"), "Logistic: S-curve to K."),
@@ -886,7 +886,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "chem-atoms", title: "Atoms & Electrons", sub: "What everything is built from",
         cards: [
-          C("Inside an atom", "A dense nucleus of protons (+) and neutrons sits inside a cloud of electrons (−). The proton count Z defines the element; carbon has 6. Mass number A = protons + neutrons. Ions have gained or lost electrons.", AN("atom"), "Protons decide the element. Electrons decide the chemistry."),
+          C("Inside an atom", "A dense nucleus of protons (+) and neutrons sits inside a cloud of electrons (−). The proton count Z defines the element; carbon has 6. Mass number A = protons + neutrons. Ions have gained or lost electrons. [1][2][3][4]", AN("atom"), "Protons decide the element. Electrons decide the chemistry."),
           C("Isotopes & atomic mass", "Isotopes share Z but differ in neutrons: carbon-12 has 6, carbon-14 has 8. The table's atomic mass is a weighted average by natural abundance.", ST("average mass = Σ (abundance × isotope mass) | a weighted average", "Cl: (0.758)(34.97) + (0.242)(36.97) | ³⁵Cl and ³⁷Cl", "= 26.507 + 8.947 | multiply", "= @n{35.45 amu} | add: matches the periodic table"), "Weighted average, not a simple average."),
           C("Filling orbitals", "Electrons fill the lowest energy first (Aufbau). Each orbital holds 2 of opposite spin (Pauli), and electrons spread out before pairing (Hund). Watch iron's 26 electrons drop in.", AN("orbitals"), "s holds 2, p holds 6, d holds 10, f holds 14."),
           C("Valence electrons", "Outermost electrons do the bonding. For main-group elements, the group tells you the count. Atoms gain, lose, or share to reach an octet.", TI(["Group 1", "1 valence e⁻ · forms +1"], ["Group 2", "2 · forms +2"], ["Group 15", "5 · forms −3"], ["Group 16", "6 · forms −2"], ["Group 17", "7 · forms −1"], ["Group 18", "full shell · unreactive"]), "Count valence electrons first."),
@@ -902,9 +902,9 @@ const SUBJECTS: Subject[] = [
       {
         id: "chem-trends", title: "Periodic Trends", sub: "Reading the table like a map",
         cards: [
-          C("Why trends exist", "Across a period, protons are added but electrons enter the same shell, so effective nuclear charge (Z_{eff}) rises. Down a group, each row adds a shell and more shielding.", SP(["Across a period →", ["more protons, same shell", "Z_{eff} rises", "electrons held tighter"]], ["Down a group ↓", ["a new shell each row", "more shielding", "electrons held looser"]]), "Across: stronger pull. Down: farther away."),
+          C("Why trends exist", "Across a period, protons are added but electrons enter the same shell, so effective nuclear charge (Z_{eff}) rises. Down a group, each row adds a shell and more shielding. [1][2]", SP(["Across a period →", ["more protons, same shell", "Z_{eff} rises", "electrons held tighter"]], ["Down a group ↓", ["a new shell each row", "more shielding", "electrons held looser"]]), "Across: stronger pull. Down: farther away."),
           C("Atomic radius", "Radius shrinks across a period and grows down a group. Biggest at the bottom left (cesium), smallest at the top right (helium, fluorine). Cations shrink; anions grow.", { t: "trend", across: "Radius decreases →", down: "Radius increases ↓", max: "bl" }, "Big bottom left, small top right."),
-          C("Ionization energy & electronegativity", "Both run opposite to radius: they increase across a period and decrease down a group. Fluorine is the most electronegative element, 3.98 on the Pauling scale.", { t: "trend", across: "IE and EN increase →", down: "IE and EN decrease ↓", max: "tr" }, "Small atoms hold electrons tightly."),
+          C("Ionization energy & electronegativity", "Both run opposite to radius: they increase across a period and decrease down a group. Fluorine is the most electronegative element, 3.98 on the Pauling [3] scale.", { t: "trend", across: "IE and EN increase →", down: "IE and EN decrease ↓", max: "tr" }, "Small atoms hold electrons tightly."),
           C("Putting it together", "Left-side metals lose electrons easily; right-side nonmetals pull them in. Watch sodium hand its one valence electron to chlorine.", AN("ionic"), "Trends predict who gives and who takes."),
         ],
         quiz: [
@@ -918,8 +918,8 @@ const SUBJECTS: Subject[] = [
       {
         id: "chem-bonding", title: "Chemical Bonding", sub: "How atoms hold together",
         cards: [
-          C("Bond type by ΔEN", "The electronegativity difference sets the bond type: below about 0.4 nonpolar covalent, about 0.4 to 1.7 polar covalent, above about 1.7 ionic. The cutoffs are rules of thumb, not sharp lines. Watch where the shared electrons sit.", AN("polarity"), "A spectrum from equal sharing to full transfer."),
-          C("Drawing Lewis structures", "Valence electrons as dots, bonds as lines. Count, build a skeleton (least electronegative atom in the center, never H), place single bonds, fill octets on outer atoms, then fix a short center with double or triple bonds.", AN("lewis"), "CO₂: 16 e⁻ → O=C=O, 2 lone pairs on each O."),
+          C("Bond type by ΔEN", "The electronegativity difference sets the bond type: below about 0.4 nonpolar covalent, about 0.4 to 1.7 polar covalent, above about 1.7 ionic. The cutoffs are rules of thumb, not sharp lines. Watch where the shared electrons sit. [1][2]", AN("polarity"), "A spectrum from equal sharing to full transfer."),
+          C("Drawing Lewis [3] structures", "Valence electrons as dots, bonds as lines. Count, build a skeleton (least electronegative atom in the center, never H), place single bonds, fill octets on outer atoms, then fix a short center with double or triple bonds.", AN("lewis"), "CO₂: 16 e⁻ → O=C=O, 2 lone pairs on each O."),
           C("VSEPR shapes", "Electron domains spread as far apart as possible. Lone pairs take more room and squeeze bond angles. Tap each shape.", AN("vsepr"), "Count domains → geometry → adjust for lone pairs."),
           C("Intermolecular forces", "Forces between molecules set boiling points. Water boils at 100 °C while methane boils near −162 °C, thanks to hydrogen bonding.", AN("imf"), "Stronger forces → higher boiling point."),
         ],
@@ -934,7 +934,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "chem-stoich", title: "Stoichiometry & the Mole", sub: "Counting atoms by weighing them",
         cards: [
-          C("The mole", "A mole is a counting unit, like a dozen, sized so one mole of an element weighs its atomic mass in grams.", EQ("1 mol = 6.022 × 10²³ particles", "molar mass = sum of atomic masses (g/mol)", "H₂O: 2(1.008) + 16.00 = @n{18.02 g/mol}"), "Grams ↔ moles via molar mass."),
+          C("The mole", "A mole is a counting unit, like a dozen, sized so one mole of an element weighs its atomic mass in grams. [1][2]", EQ("1 mol = 6.022 × 10²³ particles", "molar mass = sum of atomic masses (g/mol)", "H₂O: 2(1.008) + 16.00 = @n{18.02 g/mol}"), "Grams ↔ moles via molar mass."),
           C("The conversion map", "Nearly every stoichiometry problem walks this path. The balanced equation's coefficients are the bridge. Example: 2 H₂O → 2 H₂ + O₂.", AN("molemap"), "Always pass through moles."),
           C("Balancing equations", "Atoms are conserved, so each element must match on both sides. Change coefficients, never subscripts.", ST("CH₄ + O₂ → CO₂ + H₂O | C: 1 = 1 · H: 4 vs 2 · O: 2 vs 3", "CH₄ + O₂ → CO₂ + @n{2} H₂O | balance H: 4 = 4", "CH₄ + @n{2} O₂ → CO₂ + 2 H₂O | balance O last: 4 = 4"), "Coefficients, not subscripts."),
           C("Limiting reactant & yield", "2 H₂ + O₂ → 2 H₂O with 4 mol H₂ and 3 mol O₂: H₂ gives 4 ÷ 2 = 2, O₂ gives 3 ÷ 1 = 3. H₂ runs out first, making 4 mol H₂O with 1 mol O₂ left over. Percent yield = actual ÷ theoretical × 100.", AN("limiting"), "What runs out first sets the yield."),
@@ -950,7 +950,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "chem-soln", title: "Reactions in Solution", sub: "Precipitation, acid–base, redox",
         cards: [
-          C("Molarity", "Molarity counts moles of solute per liter of solution: M = @f{mol solute}{L solution}. 0.50 mol NaCl in 0.250 L is 2.0 M. Dilution adds water but keeps the moles the same.", AN("beaker"), "Moles per liter of solution."),
+          C("Molarity", "Molarity counts moles of solute per liter of solution: M = @f{mol solute}{L solution}. 0.50 mol NaCl in 0.250 L is 2.0 M. Dilution adds water but keeps the moles the same. [1][2]", AN("beaker"), "Moles per liter of solution."),
           C("Reaction types", "Ask what moved: a solid formed, H⁺ moved, or electrons moved. Weak acids only partly ionize, so they get an equilibrium arrow.", TI(["Precipitation", "insoluble solid forms · AgNO₃ + NaCl → AgCl@s{(s)} + NaNO₃"], ["Acid–base", "H⁺ transfer · HCl + NaOH → NaCl + H₂O"], ["Weak acid", "partly ionizes · CH₃COOH ⇌ H⁺ + CH₃COO⁻"], ["Redox", "electrons transfer · Zn + Cu²⁺ → Zn²⁺ + Cu"]), "Solid, proton, or electrons."),
           C("Net ionic equations", "Spectator ions appear unchanged on both sides, so drop them.", ST("AgNO₃@s{(aq)} + NaCl@s{(aq)} → AgCl@s{(s)} + NaNO₃@s{(aq)} | molecular", "Ag⁺ + NO₃⁻ + Na⁺ + Cl⁻ → AgCl@s{(s)} + Na⁺ + NO₃⁻ | split strong electrolytes into ions", "Ag⁺ + @x{NO₃⁻} + @x{Na⁺} + Cl⁻ → AgCl@s{(s)} + @x{Na⁺} + @x{NO₃⁻} | cancel spectators", "@n{Ag⁺@s{(aq)} + Cl⁻@s{(aq)} → AgCl@s{(s)}} | net ionic"), "Only what actually reacts."),
           C("Oxidation & reduction", "OIL RIG: oxidation is loss, reduction is gain. They always happen together. The species oxidized is the reducing agent; the species reduced is the oxidizing agent.", AN("redox"), "OIL RIG."),
@@ -963,11 +963,11 @@ const SUBJECTS: Subject[] = [
           q("Dilute 100 mL of 6.0 M HCl to 300 mL. New molarity?", ["2.0 M", "18 M", "3.0 M", "1.0 M"], 0, "M₁V₁ = M₂V₂: 6.0 × 100 = M₂ × 300 → 2.0 M."),
         ],
       },
-      { id: "chem-gases", title: "Gases", sub: "Pressure, volume, temperature", outline: ["PV = nRT, R = 0.08206 L·atm/(mol·K)", "Boyle's, Charles's, and Avogadro's laws", "Dalton's law of partial pressures", "Kinetic molecular theory"] },
-      { id: "chem-thermo", title: "Thermochemistry", sub: "Heat in reactions", outline: ["Endothermic vs exothermic; ΔH", "q = mcΔT and calorimetry", "Hess's law", "ΔH°_{rxn} = ΣΔH°_{f}(products) − ΣΔH°_{f}(reactants)"] },
-      { id: "chem-eq", title: "Chemical Equilibrium", sub: "When forward equals reverse", outline: ["aA + bB ⇌ cC + dD: K = @f{[C]^{c}[D]^{d}}{[A]^{a}[B]^{b}}", "Q vs K predicts direction", "Le Chatelier's principle", "ICE tables"] },
-      { id: "chem-acid", title: "Acids & Bases", sub: "Protons on the move", outline: ["Brønsted–Lowry acids and bases", "pH = −log[H⁺]; pH + pOH = 14 at 25 °C", "K_{a}, K_{b}; strong vs weak", "Buffers: pH = pK_{a} + log @f{[A⁻]}{[HA]}"] },
-      { id: "chem-kin", title: "Kinetics & Thermodynamics", sub: "How fast, and whether at all", outline: ["Rate laws and reaction order", "Activation energy and catalysts", "Entropy and the second law", "ΔG = ΔH − TΔS; ΔG < 0 is spontaneous"] },
+      { id: "chem-gases", title: "Gases", sub: "Pressure, volume, temperature", outline: ["PV = nRT, R = 0.08206 L·atm/(mol·K) [1][2]", "Boyle's, Charles's, and Avogadro's laws", "Dalton [3]'s law of partial pressures", "Kinetic molecular theory"] },
+      { id: "chem-thermo", title: "Thermochemistry", sub: "Heat in reactions", outline: ["Endothermic vs exothermic; ΔH [1][2]", "q = mcΔT and calorimetry", "Hess's law", "ΔH°_{rxn} = ΣΔH°_{f}(products) − ΣΔH°_{f}(reactants)"] },
+      { id: "chem-eq", title: "Chemical Equilibrium", sub: "When forward equals reverse", outline: ["aA + bB ⇌ cC + dD: K = @f{[C]^{c}[D]^{d}}{[A]^{a}[B]^{b}} [1][2]", "Q vs K predicts direction", "Le Chatelier's principle", "ICE tables"] },
+      { id: "chem-acid", title: "Acids & Bases", sub: "Protons on the move", outline: ["Brønsted–Lowry acids and bases [1][2]", "pH = −log[H⁺]; pH + pOH = 14 at 25 °C", "K_{a}, K_{b}; strong vs weak", "Buffers: pH = pK_{a} + log @f{[A⁻]}{[HA]}"] },
+      { id: "chem-kin", title: "Kinetics & Thermodynamics", sub: "How fast, and whether at all", outline: ["Rate laws and reaction order [1][2]", "Activation energy and catalysts", "Entropy and the second law", "ΔG = ΔH − TΔS; ΔG < 0 is spontaneous"] },
       {
         id: "chem-qm", title: "Quantum Chemistry", sub: "Schrödinger equation, orbitals, spectroscopy", tier: 3,
         cards: [
@@ -1013,7 +1013,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "bio-cells", title: "Cells & Membranes", sub: "The basic unit of life",
         cards: [
-          C("Two kinds of cells", "Every cell has a membrane, cytoplasm, ribosomes, and DNA. The big divide is whether DNA sits in a nucleus.", SP(["Prokaryotes", ["no nucleus; DNA in a nucleoid", "no membrane-bound organelles", "smaller 70S ribosomes", "bacteria and archaea"]], ["Eukaryotes", ["DNA in a nucleus", "membrane-bound organelles", "larger 80S ribosomes", "animals, plants, fungi, protists"]]), "Both have ribosomes; only eukaryotes have a nucleus."),
+          C("Two kinds of cells", "Every cell has a membrane, cytoplasm, ribosomes, and DNA. The big divide is whether DNA sits in a nucleus. [1][2][3]", SP(["Prokaryotes", ["no nucleus; DNA in a nucleoid", "no membrane-bound organelles", "smaller 70S ribosomes", "bacteria and archaea"]], ["Eukaryotes", ["DNA in a nucleus", "membrane-bound organelles", "larger 80S ribosomes", "animals, plants, fungi, protists"]]), "Both have ribosomes; only eukaryotes have a nucleus."),
           C("Organelle tour", "Each organelle has a job. Step through the cell one organelle at a time.", AN("cell"), "Mitochondria and chloroplasts have their own DNA: evidence for endosymbiosis."),
           C("The secretory pathway", "Proteins made for export travel through the endomembrane system: made on the rough ER, shipped in a vesicle to the Golgi, modified and sorted, then carried to the membrane and released by exocytosis.", AN("secretory"), "ER → Golgi → membrane."),
           C("Crossing the membrane", "The membrane is a phospholipid bilayer with proteins (fluid mosaic). Small molecules like O₂ diffuse down their gradient for free. Moving against a gradient costs ATP: the Na⁺/K⁺ pump sends 3 Na⁺ out and brings 2 K⁺ in.", AN("membrane"), "Downhill is free; uphill costs ATP."),
@@ -1029,8 +1029,8 @@ const SUBJECTS: Subject[] = [
       {
         id: "bio-resp", title: "Cellular Respiration", sub: "Turning glucose into ATP",
         cards: [
-          C("The big picture", "Respiration harvests glucose's energy in small steps. Electrons ride NADH and FADH₂ to the electron transport chain, where oxygen accepts them.", EQ("C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energy", "glucose is @1{oxidized} · oxygen is @2{reduced}", "≈ @n{30–32 ATP} per glucose"), "Glucose gives up electrons; O₂ takes them."),
-          C("Four stages", "Each stage hands its products to the next. Only glycolysis works without oxygen.", F("Glycolysis | cytoplasm · glucose → 2 pyruvate · net 2 ATP, 2 NADH", "Pyruvate oxidation | matrix · → 2 acetyl-CoA, 2 CO₂, 2 NADH", "Krebs cycle | matrix · 2 turns per glucose", "Oxidative phosphorylation | inner membrane · about 26–28 ATP"), "Glycolysis → pyruvate oxidation → Krebs → ETC."),
+          C("The big picture", "Respiration harvests glucose's energy in small steps. Electrons ride NADH and FADH₂ to the electron transport chain, where oxygen accepts them. [1][2][4]", EQ("C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energy", "glucose is @1{oxidized} · oxygen is @2{reduced}", "≈ @n{30–32 ATP} per glucose"), "Glucose gives up electrons; O₂ takes them."),
+          C("Four stages", "Each stage hands its products to the next. Only glycolysis works without oxygen.", F("Glycolysis | cytoplasm · glucose → 2 pyruvate · net 2 ATP, 2 NADH", "Pyruvate oxidation | matrix · → 2 acetyl-CoA, 2 CO₂, 2 NADH", "Krebs [3] cycle | matrix · 2 turns per glucose", "Oxidative phosphorylation | inner membrane · about 26–28 ATP"), "Glycolysis → pyruvate oxidation → Krebs → ETC."),
           C("The Krebs cycle", "Acetyl-CoA (2C) joins oxaloacetate (4C) to make citrate (6C). Eight steps later oxaloacetate returns. Each turn: 3 NADH, 1 FADH₂, 1 ATP (or GTP), 2 CO₂.", CY("Acetyl-CoA (2C)\njoins here", "Citrate", "Isocitrate", "α-Ketoglutarate", "Succinyl-CoA", "Succinate", "Fumarate", "Malate", "Oxaloacetate"), "Per glucose: 6 NADH, 2 FADH₂, 2 ATP, 4 CO₂."),
           C("Electron transport", "Electrons hop along the chain while the complexes pump H⁺ into the intermembrane space. H⁺ flows back through ATP synthase, spinning it like a water wheel, and O₂ takes the spent electrons to make water.", AN("etc"), "No O₂ → the chain backs up."),
           C("Fermentation", "Without oxygen, glycolysis still makes 2 ATP but needs NAD⁺ recycled. Fermentation does that.", SP(["Lactic acid", ["pyruvate → lactate", "muscle cells, some bacteria", "regenerates NAD⁺"]], ["Alcoholic", ["pyruvate → ethanol + CO₂", "yeast", "regenerates NAD⁺"]]), "Fermentation's job is regenerating NAD⁺."),
@@ -1046,7 +1046,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "bio-div", title: "Cell Division", sub: "Mitosis, meiosis, and the cell cycle",
         cards: [
-          C("The cell cycle", "Most of a cell's life is interphase: it grows and copies its DNA. Checkpoints at G₁, G₂, and M make sure it's ready. Non-dividing cells rest in G₀.", CY("Checkpoints\nG₁ · G₂ · M", "G₁\ngrowth", "S\nDNA replication", "G₂\nprep to divide", "M\nmitosis +\ncytokinesis"), "Cancer is a cell cycle ignoring its checkpoints."),
+          C("The cell cycle", "Most of a cell's life is interphase: it grows and copies its DNA. Checkpoints at G₁, G₂, and M make sure it's ready. Non-dividing cells rest in G₀. [1][2]", CY("Checkpoints\nG₁ · G₂ · M", "G₁\ngrowth", "S\nDNA replication", "G₂\nprep to divide", "M\nmitosis +\ncytokinesis"), "Cancer is a cell cycle ignoring its checkpoints."),
           C("Mitosis, step by step", "Copied chromosomes split evenly so each daughter gets an identical set. Step through the phases and watch the chromosomes move. (Prometaphase, when the envelope breaks down and fibers attach, sits between prophase and metaphase.)", AN("mitosis"), "PMAT, then cytokinesis."),
           C("Meiosis makes gametes", "Meiosis halves the chromosome number. Crossing over and independent assortment make every gamete unique.", F("Diploid cell (2n) | DNA already replicated", "Prophase I | homologs pair; crossing over", "Meiosis I | homologs separate → 2 haploid cells", "Meiosis II | sister chromatids separate", "Result | 4 unique haploid (n) cells"), "Meiosis I splits homologs; II splits sisters."),
           C("Mitosis vs meiosis", "Same machinery, different goals.", SP(["Mitosis", ["1 division", "2 diploid cells", "identical", "growth and repair"]], ["Meiosis", ["2 divisions", "4 haploid cells", "unique", "gametes"]]), "Humans: 46 chromosomes in body cells, 23 in gametes."),
@@ -1061,7 +1061,7 @@ const SUBJECTS: Subject[] = [
       {
         id: "bio-mol", title: "Biomolecules & Enzymes", sub: "The chemistry of life",
         cards: [
-          C("Four molecules of life", "Three are polymers built from repeating monomers; lipids aren't true polymers.", TI(["Carbohydrates", "monosaccharides (glucose) · energy, structure"], ["Lipids", "fatty acids + glycerol · energy storage, membranes, hormones"], ["Proteins", "20 amino acids · enzymes, structure, signals"], ["Nucleic acids", "nucleotides · DNA and RNA store information"]), "Know each one's building block and job."),
+          C("Four molecules of life", "Three are polymers built from repeating monomers; lipids aren't true polymers. [1][2]", TI(["Carbohydrates", "monosaccharides (glucose) · energy, structure"], ["Lipids", "fatty acids + glycerol · energy storage, membranes, hormones"], ["Proteins", "20 amino acids · enzymes, structure, signals"], ["Nucleic acids", "nucleotides · DNA and RNA store information"]), "Know each one's building block and job."),
           C("Build up, break down", "Cells join monomers by removing water (dehydration synthesis) and split polymers by adding it back (hydrolysis, as in digestion).", AN("polymer"), "Dehydrate to build; hydrolyze to break."),
           C("Protein structure", "Sequence determines shape, and shape determines function. Heat or pH changes can denature a protein.", { t: "nest", layers: ["Quaternary | several chains together, e.g. hemoglobin", "Tertiary | the whole chain's 3D fold", "Secondary | α-helices and β-sheets", "Primary | the amino acid sequence"] }, "Sequence → shape → function."),
           C("How enzymes work", "Enzymes speed reactions by lowering activation energy, without being used up and without changing ΔG. Competitive inhibitors block the active site; noncompetitive ones bind elsewhere and change its shape.", AN("enzyme"), "Enzymes lower activation energy."),
@@ -1077,8 +1077,8 @@ const SUBJECTS: Subject[] = [
       {
         id: "bio-dna", title: "DNA & Gene Expression", sub: "From genes to proteins",
         cards: [
-          C("DNA's structure", "Two antiparallel strands of sugar and phosphate twist into a double helix, held together by base pairs: A–T (2 hydrogen bonds) and G–C (3). RNA differs: ribose, uracil instead of thymine, usually single-stranded.", AN("dna"), "A pairs with T; G with C."),
-          C("Replication", "Helicase unzips the helix; primase lays an RNA primer; DNA polymerase adds nucleotides 5′ → 3′ (the lagging strand in Okazaki fragments); ligase seals the gaps. It's semiconservative: each new helix keeps one old strand (Meselson–Stahl, 1958).", AN("unzip"), "One old strand + one new strand."),
+          C("DNA's structure", "Two antiparallel strands of sugar and phosphate twist into a double helix, held together by base pairs: A–T (2 hydrogen bonds) and G–C (3). RNA differs: ribose, uracil instead of thymine, usually single-stranded. [1][2]", AN("dna"), "A pairs with T; G with C."),
+          C("Replication", "Helicase unzips the helix; primase lays an RNA primer; DNA polymerase adds nucleotides 5′ → 3′ (the lagging strand in Okazaki fragments); ligase seals the gaps. It's semiconservative: each new helix keeps one old strand (Meselson [3]–Stahl, 1958).", AN("unzip"), "One old strand + one new strand."),
           C("The central dogma", "Genetic information flows one way in most cells.", F("DNA | gene in the nucleus", "Transcription | RNA polymerase makes mRNA", "Processing | introns removed; cap and poly-A tail", "Translation | ribosome reads codons; tRNA brings amino acids", "Protein | folds into shape"), "DNA → RNA → protein."),
           C("Reading the code", "Three bases make a codon. AUG starts (methionine); UAA, UAG, and UGA stop. 64 codons code for 20 amino acids. Watch the ribosome read 5′–AUG CCU GAA UAA–3′.", AN("translate"), "Codon = three bases = one amino acid."),
         ],
@@ -1090,11 +1090,11 @@ const SUBJECTS: Subject[] = [
           q("Semiconservative replication means each new molecule has…", ["two new strands", "two old strands", "one old and one new strand", "random pieces"], 2, "Shown by Meselson and Stahl."),
         ],
       },
-      { id: "bio-gen", title: "Mendelian Genetics", sub: "How traits are inherited", outline: ["Alleles; genotype vs phenotype", "Aa × Aa → 1:2:1 genotypes, 3:1 phenotypes", "Segregation and independent assortment", "Sex-linked traits, incomplete dominance, codominance"] },
-      { id: "bio-evo", title: "Evolution", sub: "Change in populations", outline: ["Natural selection: variation, heritability, differential reproduction", "Evidence: fossils, homology, DNA, biogeography", "Hardy–Weinberg: p² + 2pq + q² = 1", "Drift, gene flow, speciation"] },
-      { id: "bio-photo", title: "Photosynthesis", sub: "Capturing light", outline: ["6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂", "Light reactions in thylakoids", "Calvin cycle in the stroma (rubisco)", "C₄ and CAM plants"] },
-      { id: "bio-eco", title: "Ecology", sub: "Organisms and environments", outline: ["Organism → population → community → ecosystem → biosphere", "About 10% of energy passes up each level", "Carbon and nitrogen cycles", "Exponential vs logistic growth"] },
-      { id: "bio-phys", title: "Human Physiology", sub: "Systems in balance", outline: ["Homeostasis and negative feedback", "Action potentials and synapses", "Hormones and target cells", "Innate vs adaptive immunity"] },
+      { id: "bio-gen", title: "Mendelian Genetics", sub: "How traits are inherited", outline: ["Alleles; genotype vs phenotype [1][2]", "Aa × Aa → 1:2:1 genotypes, 3:1 phenotypes", "Segregation and independent assortment", "Sex-linked traits, incomplete dominance, codominance"] },
+      { id: "bio-evo", title: "Evolution", sub: "Change in populations", outline: ["Natural selection: variation, heritability, differential reproduction [1][2]", "Evidence: fossils, homology, DNA, biogeography", "Hardy–Weinberg: p² + 2pq + q² = 1", "Drift, gene flow, speciation"] },
+      { id: "bio-photo", title: "Photosynthesis", sub: "Capturing light", outline: ["6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂ [1][2]", "Light reactions in thylakoids", "Calvin cycle in the stroma (rubisco)", "C₄ and CAM plants"] },
+      { id: "bio-eco", title: "Ecology", sub: "Organisms and environments", outline: ["Organism → population → community → ecosystem → biosphere [1][2]", "About 10% of energy passes up each level", "Carbon and nitrogen cycles", "Exponential vs logistic growth"] },
+      { id: "bio-phys", title: "Human Physiology", sub: "Systems in balance", outline: ["Homeostasis and negative feedback [1][2]", "Action potentials and synapses", "Hormones and target cells", "Innate vs adaptive immunity"] },
       {
         id: "bio-popgen", title: "Population Genetics", sub: "Hardy–Weinberg, drift, selection", tier: 3,
         cards: [
@@ -1135,10 +1135,10 @@ const SUBJECTS: Subject[] = [
       {
         id: "gov-found", title: "Constitutional Foundations", sub: "Where American government came from",
         cards: [
-          C("Ideas behind the founding", "The Declaration (1776) borrowed Locke: rights to 'life, liberty, and the pursuit of happiness,' with power 'deriving … from the consent of the governed.'", TI(["John Locke", "natural rights; government by consent"], ["Montesquieu", "separate powers to prevent tyranny"], ["Social contract", "trade some freedom for protection"], ["Republicanism", "citizens elect representatives"]), "Natural rights + consent + limited government."),
+          C("Ideas behind the founding", "The Declaration (1776) borrowed Locke [1]: rights to 'life, liberty, and the pursuit of happiness,' with power 'deriving … from the consent of the governed.'", TI(["John Locke", "natural rights; government by consent"], ["Montesquieu [2]", "separate powers to prevent tyranny"], ["Social contract", "trade some freedom for protection"], ["Republicanism", "citizens elect representatives"]), "Natural rights + consent + limited government."),
           C("From the Articles to the Constitution", "Under the Articles, Congress couldn't tax, regulate interstate trade, or enforce laws, and amendments needed all 13 states.", TL(["1781", "Articles of Confederation take effect"], ["1786–87", "Shays' Rebellion exposes their weakness"], ["1787", "Constitutional Convention, Philadelphia"], ["1788", "New Hampshire is the 9th state to ratify"], ["1789", "New government begins; Washington inaugurated"], ["1791", "Bill of Rights ratified"]), "Articles: too weak. Constitution: stronger, but limited."),
           C("The big compromises", "Big states wanted seats by population (Virginia Plan); small states wanted equal votes (New Jersey Plan). The Great Compromise gave both: House by population, Senate 2 per state. Separately, the Three-Fifths Compromise counted enslaved people as 3/5 for House seats and direct taxes, a rule later made obsolete by the 13th and 14th Amendments.", AN("seats"), "A two-chamber Congress let both sides win."),
-          C("Federalists vs Anti-Federalists", "Federalists promised a Bill of Rights to win ratification.", SP(["Federalists", ["Hamilton, Madison, Jay", "strong national government", "Federalist No. 10: factions", "No. 51: checks and balances"]], ["Anti-Federalists", ["Patrick Henry, George Mason", "feared central power", "demanded a bill of rights", "Brutus No. 1"]]), "Fed 10 = factions. Fed 51 = 'Ambition must be made to counteract ambition.'"),
+          C("Federalists vs Anti-Federalists", "Federalists promised a Bill of Rights to win ratification.", SP(["Federalists", ["Hamilton [3], Madison, Jay", "strong national government", "Federalist No. 10: factions", "No. 51: checks and balances"]], ["Anti-Federalists", ["Patrick Henry, George Mason", "feared central power", "demanded a bill of rights", "Brutus No. 1"]]), "Fed 10 = factions. Fed 51 = 'Ambition must be made to counteract ambition.'"),
         ],
         quiz: [
           q("A major weakness of the Articles?", ["Too strong a president", "Congress couldn't levy taxes", "The Court overruled states", "Senators for life"], 1, "Congress could only request money."),
@@ -1151,8 +1151,8 @@ const SUBJECTS: Subject[] = [
       {
         id: "gov-powers", title: "Separation of Powers & Federalism", sub: "Who does what, and who checks whom",
         cards: [
-          C("Three branches", "Each branch has its own job, and each can check the others.", { t: "tri", nodes: ["Legislative | Congress · Article I · makes laws", "Executive | President · Article II · enforces laws", "Judicial | Courts · Article III · interprets laws"], edges: ["veto ↔\noverride, impeach", "nominates judges ↔\nrules acts unconstitutional", "judicial review ↔\nconfirms, impeaches judges"], center: "Checks &\nbalances" }, "Separate jobs, overlapping checks."),
-          C("Checks in action", "Judicial review isn't in the text; the Court claimed it in Marbury v. Madison (1803).", TI(["President → Congress", "vetoes bills"], ["Congress → President", "override (2/3 both houses); impeach and remove"], ["Senate → President", "confirms appointments; ratifies treaties (2/3)"], ["President → Courts", "nominates judges"], ["Courts → both", "judicial review"]), "Treaties need 2/3 of the Senate."),
+          C("Three branches", "Each branch has its own job, and each can check the others. [1]", { t: "tri", nodes: ["Legislative | Congress · Article I · makes laws", "Executive | President · Article II · enforces laws", "Judicial | Courts · Article III · interprets laws"], edges: ["veto ↔\noverride, impeach", "nominates judges ↔\nrules acts unconstitutional", "judicial review ↔\nconfirms, impeaches judges"], center: "Checks &\nbalances" }, "Separate jobs, overlapping checks."),
+          C("Checks in action", "Judicial review isn't in the text; the Court claimed it in Marbury v. Madison [2] (1803).", TI(["President → Congress", "vetoes bills"], ["Congress → President", "override (2/3 both houses); impeach and remove"], ["Senate → President", "confirms appointments; ratifies treaties (2/3)"], ["President → Courts", "nominates judges"], ["Courts → both", "judicial review"]), "Treaties need 2/3 of the Senate."),
           C("Federalism", "Power is divided between the nation and the states. In a conflict, the Supremacy Clause (Article VI) makes federal law win.", AN("venn"), "Enumerated, reserved, concurrent."),
           C("How national power grew", "Mostly through the Necessary and Proper and Commerce Clauses.", TL(["1819", "McCulloch v. Maryland: implied powers"], ["1824", "Gibbons v. Ogden: broad commerce power"], ["1930s", "New Deal expands the federal role"], ["1964", "Heart of Atlanta Motel: commerce power backs civil rights"], ["1995", "U.S. v. Lopez: first limit on commerce power in decades"]), "Elastic clause + Commerce Clause = room to grow."),
         ],
@@ -1169,7 +1169,7 @@ const SUBJECTS: Subject[] = [
         cards: [
           C("The path", "Thousands of bills are introduced each Congress; only a small share become law. Revenue bills must start in the House. Both chambers must pass identical text, sometimes via a conference committee. Follow one bill.", AN("bill"), "Committee is where most bills die."),
           C("House vs Senate floor", "The Senate's extended debate gives the minority more leverage.", SP(["House (435)", ["Rules Committee sets debate rules", "strict time limits", "simple majority"]], ["Senate (100)", ["unlimited debate: filibuster", "cloture takes 60 votes", "holds and unanimous consent"]]), "House: Rules Committee. Senate: filibuster."),
-          C("The president's options", "The Constitution gives 10 days, Sundays excepted.", F("Sign | becomes law", "Veto | 2/3 of both houses can override", "Wait, Congress in session | law after 10 days", "Wait, Congress adjourned | pocket veto: bill dies"), "Pocket veto only when Congress has adjourned."),
+          C("The president's options", "The Constitution [1] gives 10 days, Sundays excepted.", F("Sign | becomes law", "Veto | 2/3 of both houses can override", "Wait, Congress in session | law after 10 days", "Wait, Congress adjourned | pocket veto: bill dies"), "Pocket veto only when Congress has adjourned."),
         ],
         quiz: [
           ord("Order a bill's path", ["Introduced", "Committee", "Floor vote", "Other chamber", "President"], "Then law, or a veto fight."),
@@ -1183,9 +1183,9 @@ const SUBJECTS: Subject[] = [
         id: "gov-lib", title: "Civil Liberties", sub: "Protections from government",
         cards: [
           C("Liberties vs rights", "Two related ideas that are easy to mix up.", SP(["Civil liberties", ["freedoms from government", "mainly the Bill of Rights", "speech, religion, fair trial"]], ["Civil rights", ["protection from discrimination", "mainly the 14th Amendment", "voting, equal treatment"]]), "Liberties limit government; rights demand equal treatment."),
-          C("Incorporation", "Case by case, the Court applied most of the Bill of Rights to the states through the 14th Amendment's Due Process Clause.", TL(["1791", "Bill of Rights limits only the federal government"], ["1833", "Barron v. Baltimore confirms that"], ["1868", "14th Amendment: states can't deny due process"], ["1925", "Gitlow v. New York: free speech"], ["1961", "Mapp v. Ohio: exclusionary rule"], ["1963", "Gideon v. Wainwright: right to counsel"], ["2010", "McDonald v. Chicago: 2nd Amendment"]), "The 14th Amendment is the bridge."),
-          C("The First Amendment", "Five freedoms, each with landmark cases.", TI(["Establishment", "no official religion · Engel v. Vitale (1962)"], ["Free exercise", "Wisconsin v. Yoder (1972)"], ["Speech", "Tinker (1969); Schenck (1919)"], ["Press", "NYT v. U.S. (1971): no prior restraint"], ["Assembly & petition", "peaceful protest and appeals"]), "Religion, speech, press, assembly, petition."),
-          C("Rights of the accused", "Miranda v. Arizona (1966): police must warn suspects of their rights before custodial questioning.", F("4th | no unreasonable searches", "5th | no self-incrimination or double jeopardy", "6th | speedy trial, jury, lawyer (Gideon)", "8th | no cruel and unusual punishment"), "4 search, 5 silence, 6 lawyer, 8 punishment."),
+          C("Incorporation", "Case by case, the Court applied most of the Bill of Rights to the states through the 14th Amendment's Due Process Clause.", TL(["1791", "Bill of Rights limits only the federal government"], ["1833", "Barron v. Baltimore confirms that"], ["1868", "14th Amendment: states can't deny due process"], ["1925", "Gitlow v. New York [2]: free speech"], ["1961", "Mapp v. Ohio [3]: exclusionary rule"], ["1963", "Gideon v. Wainwright [4]: right to counsel"], ["2010", "McDonald v. Chicago: 2nd Amendment"]), "The 14th Amendment is the bridge."),
+          C("The First Amendment", "Five freedoms, each with landmark cases.", TI(["Establishment", "no official religion · Engel v. Vitale (1962)"], ["Free exercise", "Wisconsin v. Yoder (1972)"], ["Speech", "Tinker (1969) [6]; Schenck (1919) [1]"], ["Press", "NYT v. U.S. (1971): no prior restraint"], ["Assembly & petition", "peaceful protest and appeals"]), "Religion, speech, press, assembly, petition."),
+          C("Rights of the accused", "Miranda v. Arizona [5] (1966): police must warn suspects of their rights before custodial questioning.", F("4th | no unreasonable searches", "5th | no self-incrimination or double jeopardy", "6th | speedy trial, jury, lawyer (Gideon)", "8th | no cruel and unusual punishment"), "4 search, 5 silence, 6 lawyer, 8 punishment."),
         ],
         quiz: [
           q("Incorporation works through the…", ["Supremacy Clause", "10th Amendment", "14th Amendment's Due Process Clause", "Commerce Clause"], 2, "Selective incorporation."),
@@ -1199,7 +1199,7 @@ const SUBJECTS: Subject[] = [
         id: "gov-rights", title: "Civil Rights", sub: "Equal treatment under law",
         cards: [
           C("Equal protection", "The 14th Amendment bars states from denying 'the equal protection of the laws.' Courts use three levels of scrutiny.", F("Strict scrutiny | race, national origin · compelling interest, narrowly tailored", "Intermediate | sex · important interest, substantially related", "Rational basis | most laws · any legitimate interest"), "The more suspect the category, the tougher the test."),
-          C("From Plessy to Brown", "The Court reversed itself on segregation.", TL(["1896", "Plessy v. Ferguson upholds 'separate but equal'"], ["1954", "Brown v. Board: segregated schools inherently unequal"], ["1955", "Brown II: desegregate 'with all deliberate speed'"], ["1957", "Little Rock Nine; federal troops sent"]), "Brown overturned Plessy in public education."),
+          C("From Plessy [1] to Brown [2]", "The Court reversed itself on segregation.", TL(["1896", "Plessy v. Ferguson upholds 'separate but equal'"], ["1954", "Brown v. Board: segregated schools inherently unequal"], ["1955", "Brown II: desegregate 'with all deliberate speed'"], ["1957", "Little Rock Nine; federal troops sent"]), "Brown overturned Plessy in public education."),
           C("Landmark laws", "Laws turned court victories into enforceable rules.", TI(["19th Amendment (1920)", "women's suffrage"], ["Civil Rights Act (1964)", "bans discrimination in public places and jobs"], ["24th Amendment (1964)", "no poll taxes in federal elections"], ["Voting Rights Act (1965)", "bans literacy tests; federal oversight"], ["Title IX (1972)", "no sex discrimination in funded education"]), "Rights need enforcement."),
           C("How change happened", "All three branches, pushed by ordinary people.", F("Grassroots action | boycotts, sit-ins, marches", "Litigation | NAACP cases like Brown", "Public opinion | TV coverage of Birmingham and Selma", "Legislation | Civil Rights Act, Voting Rights Act", "Enforcement | agencies and courts"), "People → courts → Congress → enforcement."),
         ],
@@ -1211,11 +1211,11 @@ const SUBJECTS: Subject[] = [
           q("Title IX bans sex discrimination in…", ["all businesses", "federally funded education", "the military", "voting"], 1, "1972."),
         ],
       },
-      { id: "gov-cong", title: "Congress", sub: "The first branch", outline: ["House: 435, 2-year terms; Senate: 100, 6-year terms", "Speaker, leaders, whips", "Article I, Section 8 powers", "Committees, reapportionment, gerrymandering"] },
-      { id: "gov-pres", title: "The Presidency", sub: "Executing the laws", outline: ["Commander in chief, veto, treaties, appointments", "Executive orders and agreements", "22nd Amendment (1951): two terms", "Bureaucracy and oversight"] },
-      { id: "gov-courts", title: "The Courts", sub: "Interpreting the law", outline: ["Article III; 9 justices set by Congress", "Judicial review and stare decisis", "Restraint vs activism", "Rule of four"] },
-      { id: "gov-elec", title: "Elections & Participation", sub: "How citizens shape government", outline: ["538 electors, 270 to win", "Primaries and caucuses", "Parties, interest groups, PACs; Citizens United (2010)", "Voter turnout"] },
-      { id: "gov-policy", title: "Ideology & Policy", sub: "What government should do", outline: ["Liberal, conservative, libertarian", "Political socialization", "Fiscal vs monetary policy", "Agenda → enactment → implementation"] },
+      { id: "gov-cong", title: "Congress", sub: "The first branch", outline: ["House: 435, 2-year terms; Senate: 100, 6-year terms [1][2]", "Speaker, leaders, whips", "Article I, Section 8 powers", "Committees, reapportionment, gerrymandering"] },
+      { id: "gov-pres", title: "The Presidency", sub: "Executing the laws", outline: ["Commander in chief, veto, treaties, appointments [1][2]", "Executive orders and agreements", "22nd Amendment (1951): two terms", "Bureaucracy and oversight"] },
+      { id: "gov-courts", title: "The Courts", sub: "Interpreting the law", outline: ["Article III; 9 justices set by Congress [1][2]", "Judicial review and stare decisis", "Restraint vs activism", "Rule of four"] },
+      { id: "gov-elec", title: "Elections & Participation", sub: "How citizens shape government", outline: ["538 electors, 270 to win [1]", "Primaries and caucuses", "Parties, interest groups, PACs; Citizens United (2010)", "Voter turnout"] },
+      { id: "gov-policy", title: "Ideology & Policy", sub: "What government should do", outline: ["Liberal, conservative, libertarian [1]", "Political socialization", "Fiscal vs monetary policy", "Agenda → enactment → implementation"] },
       {
         id: "gov-theory", title: "Political Theory & Social Choice", sub: "Rawls, Arrow, Downs", tier: 3,
         cards: [
@@ -1361,14 +1361,14 @@ const SUBJECTS: Subject[] = [
       {
         id: "hist-ancient", title: "Ancient Foundations", sub: "First civilizations, Greece, Rome",
         cards: [
-          C("River valley civilizations", "Rivers meant water, soil, and surplus food. Surplus let people specialize, producing cities, writing, and government.", TL(["c. 3500 BCE", "Sumer: first cities in Mesopotamia"], ["c. 3200 BCE", "Cuneiform writing"], ["c. 3100 BCE", "Egypt unified along the Nile"], ["c. 2600 BCE", "Indus Valley cities flourish"], ["c. 1754 BCE", "Code of Hammurabi"], ["c. 1600 BCE", "Shang dynasty in China"]), "River → surplus → cities → writing and states."),
+          C("River valley civilizations", "Rivers meant water, soil, and surplus food. Surplus let people specialize, producing cities, writing, and government.", TL(["c. 3500 BCE", "Sumer: first cities in Mesopotamia"], ["c. 3200 BCE", "Cuneiform writing"], ["c. 3100 BCE", "Egypt unified along the Nile"], ["c. 2600 BCE", "Indus Valley cities flourish"], ["c. 1754 BCE", "Code of Hammurabi [1]"], ["c. 1600 BCE", "Shang dynasty in China"]), "River → surplus → cities → writing and states."),
           C("How surplus built states", "This chain repeated independently in several places.", F("Fertile river valley | water and soil", "Agricultural surplus | more food than farmers need", "Specialization | priests, artisans, soldiers, scribes", "Cities and trade | wealth to manage", "Writing and law | records, taxes, codes", "States and empires | organized power"), "Surplus is the engine."),
           C("Greece & Rome", "Greece gave democracy, philosophy, and citizenship; Rome gave republican government, law, and engineering.", TL(["753 BCE", "Traditional founding of Rome"], ["509 BCE", "Roman Republic"], ["508/507 BCE", "Cleisthenes: Athenian democracy"], ["431–404 BCE", "Peloponnesian War"], ["336–323 BCE", "Alexander the Great"], ["27 BCE", "Augustus: Republic → Empire"], ["476 CE", "Last Western emperor deposed"]), "Athens: direct democracy. Rome: republic."),
           C("Why the West fell", "A long process, not one event. Watch each cause topple the next. The Byzantine East lasted until 1453.", DO("Instability | dozens of emperors in the crisis of 235–284", "Economic strain | taxes, debased coins, inflation", "Overextension | long frontiers, costly armies", "Division | split East and West in 395", "Invasions | Visigoths sack Rome 410; Vandals 455", "476 CE | Odoacer deposes Romulus Augustulus"), "Many causes, one slow decline."),
           // deep:hist-ancient
           C("Key people", "Names that show up on every survey exam.", TI(["Hammurabi", "Babylonian king; law code c. 1754 BCE"], ["Pericles", "Led democratic Athens' golden age, 5th c. BCE"], ["Alexander", "Spread Greek culture to Egypt and India"], ["Julius Caesar", "Crossed the Rubicon 49 BCE; killed 44 BCE"], ["Augustus", "First emperor, 27 BCE; Pax Romana"], ["Constantine", "Legalized Christianity 313; founded Constantinople 330"]), "Connect each name to one change."),
           C("Primary source: Code of Hammurabi", "Context: about 282 laws carved on a basalt stele in Babylon, c. 1754 BCE (translation: L. W. King, 1910). Punishments depended on social rank: the same laws set fines, not maiming, when the victim was a commoner or slave.", PS("If a man put out the eye of another man, his eye shall be put out. If he break another man's bone, his bone shall be broken.", "Code of Hammurabi, laws 196–197"), "Written law made rules public, but not equal."),
-          C("Historians debate: why did Rome fall?", "Interpretations have changed a lot.", DB(["Edward Gibbon (1776–89)", "Decline and fall: lost civic virtue, the rise of Christianity, and 'barbarism' weakened Rome."], ["Peter Brown (1971)", "'Late antiquity': less a fall than a transformation into Christian, Byzantine, and Germanic worlds."], ["Bryan Ward-Perkins (2005)", "The archaeology shows a real collapse: fewer coins, worse pottery, smaller cattle, falling living standards."]), "Decline, transformation, or collapse?"),
+          C("Historians debate: why did Rome fall?", "Interpretations have changed a lot.", DB(["Edward Gibbon (1776–89) [2]", "Decline and fall: lost civic virtue, the rise of Christianity, and 'barbarism' weakened Rome."], ["Peter Brown (1971) [3]", "'Late antiquity': less a fall than a transformation into Christian, Byzantine, and Germanic worlds."], ["Bryan Ward-Perkins (2005) [4]", "The archaeology shows a real collapse: fewer coins, worse pottery, smaller cattle, falling living standards."]), "Decline, transformation, or collapse?"),
           C("Essay practice", "Write a thesis and three body points before revealing the model.", ES("To what extent was the fall of the Western Roman Empire caused by internal weakness rather than outside invasion?", "Thesis | Mostly internal: crises weakened Rome so invasions could succeed.", "Political instability | 26 emperors in 235–284; civil wars drained armies.", "Economy | Debased coinage, inflation, heavy taxes.", "Invasions as the trigger | Adrianople 378; sacks of 410 and 455; Odoacer 476.", "Counterpoint | The East survived to 1453, so outside pressure on the West mattered.", "Conclusion | Internal decline made external shocks fatal."), "Thesis + evidence + counterpoint."),
           C("Flashcards", "Flip through these now; they join your spaced review after the unit.", FC(["Sumer", "First cities, in Mesopotamia, c. 3500 BCE; cuneiform writing"], ["Code of Hammurabi", "Babylon c. 1754 BCE; public written law, punishments by social rank"], ["509 BCE", "Roman Republic founded"], ["27 BCE", "Augustus becomes the first Roman emperor"], ["476 CE", "Odoacer deposes the last Western emperor"], ["1453", "Constantinople falls to the Ottomans; end of Byzantium"]), "Dates anchor the story."),
         ],
@@ -1652,7 +1652,7 @@ const SUBJECTS: Subject[] = [
           C("Timeline", "Superpower rivalry without direct war.", TL(["1947", "Truman Doctrine; Marshall Plan"], ["1948–49", "Berlin Airlift"], ["1949", "NATO; Soviet A-bomb; China's revolution"], ["1950–53", "Korean War"], ["1957", "Sputnik"], ["1962", "Cuban Missile Crisis"], ["1964–73", "Major U.S. war in Vietnam"], ["1972", "Nixon in China; SALT I"], ["1989", "Berlin Wall falls"], ["1991", "USSR dissolves"]), "Containment from 1947 to 1991."),
           C("Containment in action", "The U.S. strategy was to stop Soviet expansion, not roll it back.", TI(["Economic", "Marshall Plan rebuilt Western Europe"], ["Military", "NATO 1949; Korea; Vietnam"], ["Nuclear", "Deterrence, arms race, MAD"], ["Home front", "Red Scare; McCarthyism"], ["Space", "Sputnik → NASA → Moon 1969"], ["Détente", "1970s arms control"]), "Contain, deter, compete."),
           C("Primary source", "President Harry Truman asked Congress for aid to Greece and Turkey on March 12, 1947; the speech became the Truman Doctrine.", PS("I believe that it must be the policy of the United States to support free peoples who are resisting attempted subjugation by armed minorities or by outside pressures.", "Harry S. Truman, address to Congress, 1947"), "A global commitment to containment."),
-          C("Historians debate", "Who started the Cold War?", DB(["Orthodox (1940s–50s)", "Soviet expansion forced a U.S. response."], ["Revisionist (William Appleman Williams, 1959)", "U.S. economic expansion and its push for open markets provoked Moscow."], ["Post-revisionist (John Lewis Gaddis)", "Shared misperception; after Soviet archives opened, Gaddis (1997) put more weight on Stalin."]), "Blame has shifted with the evidence."),
+          C("Historians debate", "Who started the Cold War?", DB(["Orthodox (1940s–50s)", "Soviet expansion forced a U.S. response."], ["Revisionist (William Appleman Williams [1], 1959)", "U.S. economic expansion and its push for open markets provoked Moscow."], ["Post-revisionist (John Lewis Gaddis [2])", "Shared misperception; after Soviet archives opened, Gaddis (1997) put more weight on Stalin."]), "Blame has shifted with the evidence."),
           C("Essay practice", "Plan before you reveal.", ES("Why did the Cold War end peacefully in 1989–1991?", "Thesis | Soviet economic decline plus Gorbachev's reforms, with Western pressure.", "Economy | Stagnation, oil prices, Afghanistan costs.", "Gorbachev | Glasnost, perestroika; refused to use force in Eastern Europe.", "Western pressure | Reagan buildup, then INF Treaty 1987.", "People power | Solidarity in Poland; crowds in Berlin, 1989.", "Conclusion | Internal causes decisive; diplomacy kept it peaceful."), "Internal vs external causes."),
           C("Flashcards", "Spaced review cards.", FC(["Containment", "George Kennan's strategy to stop Soviet expansion"], ["Marshall Plan", "1948–52 U.S. aid to rebuild Europe"], ["Cuban Missile Crisis", "Oct 1962; 13 days; Soviet missiles removed"], ["Gulf of Tonkin Resolution", "1964; expanded U.S. war in Vietnam"], ["Glasnost & perestroika", "Gorbachev's openness and restructuring"]), "Policies and crises."),
         ],
@@ -1736,14 +1736,14 @@ const SUBJECTS: Subject[] = [
       {
         id: "hist-ww1", title: "Imperialism & World War I", sub: "Empires collide",
         cards: [
-          C("The new imperialism", "From about 1870 to 1914, Europe claimed most of Africa; the Berlin Conference (1884–85) set rules for the scramble.", TI(["Economic", "raw materials, new markets"], ["Political", "prestige, strategic bases"], ["Ideological", "Social Darwinism, 'civilizing mission'"], ["Technological", "steamships, telegraph, quinine, machine guns"]), "Industry drove empire."),
+          C("The new imperialism", "From about 1870 to 1914, Europe claimed most of Africa; the Berlin Conference (1884–85) set rules for the scramble. [3]", TI(["Economic", "raw materials, new markets"], ["Political", "prestige, strategic bases"], ["Ideological", "Social Darwinism, 'civilizing mission'"], ["Technological", "steamships, telegraph, quinine, machine guns"]), "Industry drove empire."),
           C("Causes: MAIN", "Long-term tensions met a sudden spark.", DO("Militarism | arms race, Anglo-German naval race", "Alliances | Triple Entente vs Triple Alliance", "Imperialism | colonial rivalries", "Nationalism | Balkan Slavic nationalism", "Spark | Franz Ferdinand assassinated, June 28, 1914"), "MAIN loaded the gun; Sarajevo pulled the trigger."),
           C("Key moments", "1917 reshaped the war: the U.S. came in and Russia fell into revolution.", TL(["Aug. 1914", "Alliances pull Europe into war"], ["1914–18", "Trench stalemate on the Western Front"], ["May 1915", "Lusitania sunk"], ["1917", "Zimmermann Telegram; U.S. enters in April; Russian Revolution"], ["Nov. 11, 1918", "Armistice"], ["1919", "Treaty of Versailles"]), "U.S. in, Russia out."),
           C("The treaty's legacy", "A harsh peace planted seeds of the next war.", F("Versailles | Germany accepts war guilt (Article 231)", "Reparations | heavy payments strain Germany", "Territory | colonies lost; new nations formed", "League of Nations | U.S. Senate never ratifies", "Resentment | helps fuel Hitler's rise"), "Versailles → resentment → WWII."),
           // deep:hist-ww1
           C("Key people", "Leaders of the war and the peace.", TI(["Franz Ferdinand", "Assassinated in Sarajevo, June 28, 1914"], ["Kaiser Wilhelm II", "German emperor"], ["Woodrow Wilson", "Fourteen Points; League of Nations"], ["Georges Clemenceau", "France: harsh peace"], ["David Lloyd George", "Britain at Versailles"], ["Vladimir Lenin", "Bolshevik Revolution 1917; Russia exits the war"]), "War leaders and peacemakers."),
           C("Primary sources", "Wilson asked Congress to declare war on Germany on April 2, 1917, after unrestricted submarine warfare and the Zimmermann Telegram. Article 231 of the Treaty of Versailles (1919) assigned responsibility.", PS("The world must be made safe for democracy. — and — The Allied and Associated Governments affirm and Germany accepts the responsibility of Germany and her allies for causing all the loss and damage…", "Woodrow Wilson, war message, 1917; Treaty of Versailles, Art. 231, 1919"), "Idealism and blame, side by side."),
-          C("Historians debate", "Who caused the war?", DB(["Versailles (1919)", "Germany and its allies were responsible."], ["Fritz Fischer (1961)", "Germany sought war to become a world power."], ["Christopher Clark (2012)", "The Sleepwalkers: leaders across Europe shared the blame through miscalculation."]), "German aims or shared blindness?"),
+          C("Historians debate", "Who caused the war?", DB(["Versailles (1919)", "Germany and its allies were responsible."], ["Fritz Fischer (1961) [1]", "Germany sought war to become a world power."], ["Christopher Clark (2012) [2]", "The Sleepwalkers: leaders across Europe shared the blame through miscalculation."]), "German aims or shared blindness?"),
           C("Essay practice", "Plan before you reveal.", ES("To what extent did the Treaty of Versailles cause World War II?", "Thesis | A major cause, but the Depression and appeasement made it fatal.", "Grievances | War guilt, reparations, lost territory, army limits.", "Weak enforcement | League without the U.S.; no force.", "Depression | Unemployment helped Hitler rise.", "Choices | Appeasement at Munich 1938; Nazi aggression.", "Conclusion | Necessary condition, not sufficient."), "Weigh several causes."),
           C("Flashcards", "Spaced review cards.", FC(["MAIN causes", "Militarism, Alliances, Imperialism, Nationalism"], ["June 28, 1914", "Franz Ferdinand assassinated"], ["Zimmermann Telegram", "1917 German offer to Mexico; pushed U.S. toward war"], ["Fourteen Points", "Wilson's peace plan; League of Nations"], ["Nov 11, 1918", "Armistice ends the fighting"]), "Causes and turning points."),
         ],
@@ -1801,7 +1801,7 @@ const SUBJECTS: Subject[] = [
           C("Three regions", "Geography and purpose shaped each region's society.", TI(["New England", "Puritan towns, family farms, fishing, town meetings"], ["Middle colonies", "Grain, trade, religious diversity (Pennsylvania Quakers)"], ["Chesapeake", "Tobacco, indentured servants, then slavery"], ["Lower South", "Rice and indigo plantations; Black majority in South Carolina"]), "Economy shaped society."),
           C("Cause & effect: the turn to slavery", "Virginia shifted from indentured servants to enslaved Africans in the late 1600s.", DO("Tobacco boom | huge labor demand", "Indentured servants | free after 4–7 years, wanted land", "Bacon's Rebellion (1676) | poor whites and servants revolt", "Planters fear free poor whites | servants cost more as supply falls", "Slave codes (1660s–1705) | slavery becomes hereditary and racial"), "Labor + fear → racial slavery."),
           C("Primary sources", "Two founding visions. The Mayflower Compact (1620) was signed aboard ship by Pilgrim men before landing at Plymouth; John Winthrop's sermon 'A Model of Christian Charity' (1630) addressed Puritans bound for Massachusetts Bay.", PS("…covenant and combine ourselves together into a civil body politic, for our better ordering and preservation… — and — For we must consider that we shall be as a city upon a hill. The eyes of all people are upon us.", "Mayflower Compact, 1620 (modern spelling); John Winthrop, 1630"), "Self-government and a sense of mission."),
-          C("Historians debate", "How did freedom and slavery grow together?", DB(["Perry Miller (1939–53)", "Puritan ideas were the intellectual root of American culture."], ["Edmund Morgan (1975)", "American Slavery, American Freedom: Virginia's planters bought white unity, and republican liberty, with Black slavery."], ["Recent Atlantic/Native history", "Colonial America was one corner of an Atlantic world built on Native land, the slave trade, and empire."]), "Ideas, labor, or empire?"),
+          C("Historians debate", "How did freedom and slavery grow together?", DB(["Perry Miller (1939–53) [2]", "Puritan ideas were the intellectual root of American culture."], ["Edmund Morgan (1975) [1]", "American Slavery, American Freedom: Virginia's planters bought white unity, and republican liberty, with Black slavery."], ["Recent Atlantic/Native history", "Colonial America was one corner of an Atlantic world built on Native land, the slave trade, and empire."]), "Ideas, labor, or empire?"),
           C("Essay practice", "Plan before you reveal.", ES("Compare the development of New England and the Chesapeake colonies before 1700.", "Thesis | Religion and family settlement shaped New England; profit and tobacco shaped the Chesapeake.", "Motives | Puritan 'city upon a hill' vs Virginia Company profit.", "Society | Families and towns vs young single men, high death rates.", "Labor | Family farms vs indentured servants, then slavery after Bacon's Rebellion.", "Government | Town meetings vs House of Burgesses run by planters.", "Conclusion | Two models that later shaped North and South."), "Compare with matched categories."),
           C("Flashcards", "Spaced review cards.", FC(["1607", "Jamestown founded"], ["Mayflower Compact", "1620 agreement to form a self-governing 'civil body politic'"], ["Bacon's Rebellion", "1676 Virginia uprising; pushed planters toward slavery"], ["Mercantilism", "Colonies exist to enrich the mother country (Navigation Acts)"], ["Great Awakening", "1730s–40s religious revival; Jonathan Edwards, George Whitefield"]), "Who, when, why it mattered."),
         ],
@@ -1822,7 +1822,7 @@ const SUBJECTS: Subject[] = [
           // deep:hist-rev
           C("Key people", "Revolutionary leaders across the Atlantic.", TI(["Thomas Jefferson", "Drafted the Declaration, 1776"], ["George Washington", "Continental Army commander"], ["Thomas Paine", "Common Sense, January 1776"], ["Maximilien Robespierre", "Led the Terror, 1793–94"], ["Napoleon Bonaparte", "Seized power 1799"], ["Toussaint Louverture", "Led the Haitian Revolution"]), "One name per revolution stage."),
           C("Primary sources", "The Declaration of Independence (July 4, 1776) justified separation by natural rights. France's Declaration of the Rights of Man and of the Citizen (August 1789) made a similar claim.", PS("We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness. — and — Men are born and remain free and equal in rights.", "Declaration of Independence, 1776; Declaration of the Rights of Man, Art. 1, 1789"), "Universal words, limited practice at first."),
-          C("Historians debate", "How radical was the American Revolution?", DB(["Progressive historians (Carl Becker, 1909)", "Two fights: home rule, and who should rule at home."], ["Bernard Bailyn (1967)", "Ideology: colonists truly feared a conspiracy against liberty."], ["Gordon Wood (1991)", "Radical: it destroyed monarchy and hierarchy, creating a democratic society."], ["Gary Nash and others", "Unfinished: women, the enslaved, and Native peoples were left out."]), "Ideas, class, or social change?"),
+          C("Historians debate", "How radical was the American Revolution?", DB(["Progressive historians (Carl Becker [3], 1909)", "Two fights: home rule, and who should rule at home."], ["Bernard Bailyn (1967) [1]", "Ideology: colonists truly feared a conspiracy against liberty."], ["Gordon Wood (1991) [2]", "Radical: it destroyed monarchy and hierarchy, creating a democratic society."], ["Gary Nash and others", "Unfinished: women, the enslaved, and Native peoples were left out."]), "Ideas, class, or social change?"),
           C("Essay practice", "Plan before you reveal.", ES("Compare the causes and results of the American and Haitian Revolutions.", "Thesis | Both used Enlightenment rights; Haiti's went further by ending slavery.", "Causes | Taxation and representation vs a slave revolt against brutal plantation rule.", "Leaders | Washington/Jefferson vs Toussaint Louverture/Dessalines.", "Results | New republic that kept slavery vs first free Black republic (1804).", "Global impact | Inspired others; Haiti frightened slaveholders everywhere.", "Conclusion | Same language, different reach."), "Compare cause, process, outcome."),
           C("Flashcards", "Spaced review cards.", FC(["1776", "Declaration of Independence"], ["1789", "Storming of the Bastille; French Revolution begins"], ["1804", "Haiti declares independence"], ["Common Sense", "Thomas Paine's 1776 pamphlet for independence"], ["Reign of Terror", "1793–94; mass executions under Robespierre"]), "Dates of three revolutions."),
         ],
@@ -1841,7 +1841,7 @@ const SUBJECTS: Subject[] = [
           C("Cause & effect: why a new Constitution", "The Articles failed in practice.", DO("Articles | no power to tax or regulate trade", "Debt and depression | states print money, farmers lose land", "Shays' Rebellion | Congress can't respond", "Convention 1787 | compromises on representation and slavery", "Constitution | stronger federal government, checks and balances", "Bill of Rights | promised to win Anti-Federalist votes"), "Weakness → crisis → compromise."),
           C("Key compromises & people", "How the Convention got to yes.", TI(["Great Compromise", "House by population, Senate equal"], ["Three-Fifths Compromise", "Enslaved people counted as 3/5 for representation"], ["James Madison", "'Father of the Constitution'"], ["Alexander Hamilton", "Federalist; national bank"], ["John Marshall", "Judicial review, 1803"], ["Andrew Jackson", "Mass democracy; Indian removal"]), "Compromise built the system, including on slavery."),
           C("Primary sources", "The Preamble states the Constitution's purposes. In Federalist No. 51 (1788), James Madison defended checks and balances to New York voters.", PS("We the People of the United States, in Order to form a more perfect Union, establish Justice, insure domestic Tranquility, provide for the common defence, promote the general Welfare, and secure the Blessings of Liberty to ourselves and our Posterity… — and — If men were angels, no government would be necessary.", "U.S. Constitution, Preamble, 1787; Federalist No. 51, 1788"), "Power must check power."),
-          C("Historians debate", "Why did the Framers write the Constitution?", DB(["Charles Beard (1913)", "Economic interests: creditors and property holders protected their wealth."], ["Forrest McDonald (1958)", "The data don't fit Beard; interests were too varied."], ["Gordon Wood (1969)", "Ideology: a shift from classical virtue to balancing interests."]), "Money or ideas?"),
+          C("Historians debate", "Why did the Framers write the Constitution?", DB(["Charles Beard (1913) [1]", "Economic interests: creditors and property holders protected their wealth."], ["Forrest McDonald (1958) [2]", "The data don't fit Beard; interests were too varied."], ["Gordon Wood (1969) [3]", "Ideology: a shift from classical virtue to balancing interests."]), "Money or ideas?"),
           C("Essay practice", "Plan before you reveal.", ES("Evaluate the extent to which the Constitution fixed the weaknesses of the Articles of Confederation.", "Thesis | Largely fixed national power, while postponing the slavery question.", "Taxes & trade | Congress gets power to tax and regulate commerce.", "Executive & courts | President and federal courts added.", "Federalism | Supremacy clause; still debated (Hamilton vs Jefferson).", "Limits | Three-Fifths and slave-trade clauses deferred conflict to 1861.", "Conclusion | Durable framework, unresolved moral flaw."), "Evaluate = how far, with limits."),
           C("Flashcards", "Spaced review cards.", FC(["Marbury v. Madison (1803)", "Established judicial review"], ["Great Compromise", "Bicameral Congress: House by population, Senate equal"], ["Missouri Compromise (1820)", "Maine free, Missouri slave, 36°30′ line"], ["Louisiana Purchase", "1803, from France; doubled U.S. size"], ["Trail of Tears", "Forced Cherokee removal, 1838–39"]), "Court, compromises, expansion."),
         ],
@@ -1862,7 +1862,7 @@ const SUBJECTS: Subject[] = [
           // deep:hist-civil
           C("Key people", "Who shaped the war and its aftermath.", TI(["Abraham Lincoln", "President 1861–65; Emancipation Proclamation"], ["Frederick Douglass", "Abolitionist, formerly enslaved"], ["Harriet Tubman", "Underground Railroad conductor"], ["Jefferson Davis", "Confederate president"], ["Ulysses S. Grant", "Union general; president 1869–77"], ["Andrew Johnson", "Lenient Reconstruction; impeached 1868"]), "Leaders, abolitionists, generals."),
           C("Primary sources", "Lincoln's 'House Divided' speech (June 16, 1858) opened his Senate race against Stephen Douglas. The 13th Amendment (ratified December 1865) ended slavery.", PS("A house divided against itself cannot stand. I believe this government cannot endure, permanently half slave and half free. — and — Neither slavery nor involuntary servitude, except as a punishment for crime whereof the party shall have been duly convicted, shall exist within the United States, or any place subject to their jurisdiction.", "Abraham Lincoln, 1858; 13th Amendment, §1, 1865"), "Note the 13th Amendment's punishment exception."),
-          C("Historians debate", "Causes of the war and the meaning of Reconstruction.", DB(["'Lost Cause' writers (after 1865)", "Claimed the war was about states' rights; historians reject this. Secession documents cite slavery."], ["James McPherson (1988)", "Battle Cry of Freedom: slavery was the root cause; the war became a war of liberation."], ["Dunning School (early 1900s)", "Called Reconstruction a corrupt failure; now discredited as racist."], ["W. E. B. Du Bois (1935), Eric Foner (1988)", "Reconstruction was a bold democratic experiment, defeated by violence."]), "Slavery caused the war; Reconstruction was an unfinished revolution."),
+          C("Historians debate", "Causes of the war and the meaning of Reconstruction.", DB(["'Lost Cause' writers (after 1865)", "Claimed the war was about states' rights; historians reject this. Secession documents cite slavery."], ["James McPherson (1988) [1]", "Battle Cry of Freedom: slavery was the root cause; the war became a war of liberation."], ["Dunning School (early 1900s)", "Called Reconstruction a corrupt failure; now discredited as racist."], ["W. E. B. Du [3] Bois (1935), Eric Foner (1988) [2]", "Reconstruction was a bold democratic experiment, defeated by violence."]), "Slavery caused the war; Reconstruction was an unfinished revolution."),
           C("Essay practice", "Plan before you reveal.", ES("Why did Reconstruction fail to secure lasting equality for formerly enslaved people?", "Thesis | Northern retreat plus Southern violence undid legal gains.", "Gains | 13th, 14th, 15th Amendments; Black officeholders; schools.", "Resistance | Black Codes; Ku Klux Klan terror.", "Northern retreat | Depression of 1873; fatigue; Compromise of 1877 removes troops.", "Results | Sharecropping, Jim Crow, disenfranchisement.", "Conclusion | Rights on paper, not enforced for 90 years."), "Gains, resistance, retreat."),
           C("Flashcards", "Spaced review cards.", FC(["Dred Scott v. Sandford (1857)", "Black Americans not citizens; Congress can't ban slavery in territories"], ["Emancipation Proclamation", "Jan 1, 1863; freed enslaved people in Confederate-held areas"], ["14th Amendment (1868)", "Citizenship and equal protection"], ["15th Amendment (1870)", "Voting can't be denied by race"], ["Compromise of 1877", "Hayes becomes president; federal troops leave the South"]), "Court cases and amendments."),
         ],
@@ -1880,11 +1880,11 @@ const SUBJECTS: Subject[] = [
           C("Why Britain first", "Industrialization began in Britain around 1760 because several advantages lined up.", TI(["Coal & iron", "plentiful and close together"], ["Capital", "profits from trade and empire"], ["Farm revolution", "more food; enclosure pushed workers to towns"], ["Markets", "colonies supplied cotton and bought goods"], ["Stable government", "property rights, patents"]), "Resources + capital + labor + markets."),
           C("The innovation chain", "Each invention created demand for the next.", TL(["c. 1764", "Spinning jenny (Hargreaves)"], ["1769", "Watt patents his improved steam engine"], ["1793", "Cotton gin (Whitney) expands cotton and slavery"], ["1830", "Liverpool–Manchester Railway"], ["1856", "Bessemer process: cheap steel"], ["1879", "Edison's practical light bulb"]), "Textiles → steam → rail → steel → electricity."),
           C("Effects on society", "Britain's Factory Act of 1833 began limiting child labor.", F("Factories | work leaves the home", "Urbanization | crowded cities", "New classes | middle class and working class", "Harsh conditions | long hours, child labor, pollution", "Reform | unions, labor laws, public health"), "Industry → cities → classes → reform."),
-          C("New ideas in response", "Industry sparked two centuries of economic debate.", SP(["Capitalism", ["Adam Smith, Wealth of Nations (1776)", "free markets, 'invisible hand'", "private ownership"]], ["Socialism", ["Marx & Engels, Communist Manifesto (1848)", "class struggle", "collective ownership"]]), "Markets vs collective ownership."),
+          C("New ideas in response", "Industry sparked two centuries of economic debate.", SP(["Capitalism", ["Adam Smith [3], Wealth of Nations (1776)", "free markets, 'invisible hand'", "private ownership"]], ["Socialism", ["Marx & Engels, Communist Manifesto (1848)", "class struggle", "collective ownership"]]), "Markets vs collective ownership."),
           // deep:hist-ind
           C("Key people", "Inventors and thinkers.", TI(["James Watt", "Improved steam engine, 1760s–70s"], ["Richard Arkwright", "Water frame; factory system"], ["Adam Smith", "Wealth of Nations, 1776"], ["Karl Marx & Friedrich Engels", "Communist Manifesto, 1848"], ["Eli Whitney", "Cotton gin, 1793"], ["Robert Owen", "Reformer, model mill town"]), "Machines and ideas."),
           C("Primary sources", "Two rival explanations of the new economy. Adam Smith (1776) argued self-interest in markets produces prosperity; Marx and Engels (1848, English translation 1888) argued industrial capitalism creates class conflict.", PS("It is not from the benevolence of the butcher, the brewer, or the baker, that we expect our dinner, but from their regard to their own interest. — and — The history of all hitherto existing society is the history of class struggles.", "Adam Smith, The Wealth of Nations, 1776; Marx & Engels, The Communist Manifesto, 1848"), "Markets as harmony vs markets as conflict."),
-          C("Historians debate", "Why Britain, and was life better?", DB(["Optimists (e.g., R. M. Hartwell)", "Living standards rose overall as output grew."], ["Pessimists (e.g., E. J. Hobsbawm, E. P. Thompson)", "Workers lost wages, health, and control; growth's gains came later."], ["Kenneth Pomeranz (2000)", "The Great Divergence: Britain's cheap coal and colonies explain why it, not China, industrialized first."]), "Better for whom, and when?"),
+          C("Historians debate", "Why Britain, and was life better?", DB(["Optimists (e.g., R. M. Hartwell)", "Living standards rose overall as output grew."], ["Pessimists (e.g., E. J. Hobsbawm, E. P. Thompson [1])", "Workers lost wages, health, and control; growth's gains came later."], ["Kenneth Pomeranz (2000) [2]", "The Great Divergence: Britain's cheap coal and colonies explain why it, not China, industrialized first."]), "Better for whom, and when?"),
           C("Essay practice", "Plan before you reveal.", ES("Analyze the effects of industrialization on workers in Britain, 1750–1850.", "Thesis | Long-run gains came with short-run hardship and new protest.", "Work | Factory discipline, child labor, long hours.", "Cities | Crowding, disease (Manchester).", "Responses | Luddites, unions, Factory Act 1833, Chartists.", "Long run | Cheaper goods, rising real wages after about 1840.", "Conclusion | Painful transition, reform followed."), "Analyze = causes and effects."),
           C("Flashcards", "Spaced review cards.", FC(["Why Britain first?", "Coal, iron, capital, colonies, rivers, enclosure"], ["Factory Act 1833", "Limited child labor in British textile mills"], ["Luddites", "1810s workers who smashed machines"], ["Cotton gin (1793)", "Expanded cotton slavery in the U.S. South"], ["Communist Manifesto", "1848, Marx and Engels"]), "Causes and consequences."),
         ],
@@ -1903,7 +1903,7 @@ const SUBJECTS: Subject[] = [
           C("Key people", "Builders, critics, reformers.", TI(["Andrew Carnegie", "Steel; 'Gospel of Wealth'"], ["John D. Rockefeller", "Standard Oil trust"], ["Jane Addams", "Hull House settlement, Chicago"], ["Ida B. Wells", "Anti-lynching journalism"], ["Theodore Roosevelt", "Trust-busting, conservation"], ["Upton Sinclair", "The Jungle (1906)"]), "Capital vs reform."),
           C("Cause & effect", "Problems of industrial capitalism drove Progressive reform.", DO("Industrial boom | railroads, steel, oil", "Monopolies and trusts | prices, political influence", "Workers and immigrants | low wages, dangerous jobs, slums", "Muckrakers expose abuses | Sinclair, Ida Tarbell, Jacob Riis", "Progressive laws | antitrust, food safety, 16th–19th Amendments"), "Exposure → reform."),
           C("Primary sources", "Emma Lazarus wrote 'The New Colossus' (1883) to raise money for the Statue of Liberty's pedestal. In Plessy v. Ferguson (1896), Justice John Marshall Harlan dissented alone from the ruling that upheld segregation.", PS("Give me your tired, your poor, / Your huddled masses yearning to breathe free… — and — Our Constitution is color-blind, and neither knows nor tolerates classes among citizens.", "Emma Lazarus, 1883; Justice Harlan, Plessy v. Ferguson dissent, 1896"), "Ideals of welcome and equality, against exclusion and Jim Crow."),
-          C("Historians debate", "Robber barons and reformers.", DB(["Matthew Josephson (1934)", "The Robber Barons: industrialists got rich through fraud and monopoly."], ["Allan Nevins (1940)", "Industrial statesmen: they built the efficient economy that made the U.S. strong."], ["Richard Hofstadter (1955)", "Progressives were an anxious middle class losing status."], ["Robert Wiebe (1967)", "Progressives were new professionals seeking order and expertise."]), "Villains or builders; status or order?"),
+          C("Historians debate", "Robber barons and reformers.", DB(["Matthew Josephson (1934) [1]", "The Robber Barons: industrialists got rich through fraud and monopoly."], ["Allan Nevins (1940)", "Industrial statesmen: they built the efficient economy that made the U.S. strong."], ["Richard Hofstadter (1955) [2]", "Progressives were an anxious middle class losing status."], ["Robert Wiebe (1967) [3]", "Progressives were new professionals seeking order and expertise."]), "Villains or builders; status or order?"),
           C("Essay practice", "Plan before you reveal.", ES("To what extent did Progressive Era reforms address the problems of industrialization?", "Thesis | Significant reforms for the middle class; limited for Black Americans and many workers.", "Business | Sherman Act enforcement, trust-busting, Federal Reserve 1913.", "Consumers & workers | Pure Food and Drug Act; state labor laws; Triangle fire reforms.", "Democracy | 17th (direct Senate election) and 19th Amendments.", "Limits | Jim Crow untouched; Chinese exclusion; weak unions.", "Conclusion | Real but uneven reform."), "Extent: successes and limits."),
           C("Flashcards", "Spaced review cards.", FC(["Sherman Antitrust Act", "1890; outlawed monopolies and trusts in restraint of trade"], ["Plessy v. Ferguson", "1896; 'separate but equal' upheld"], ["Muckrakers", "Journalists exposing corruption and abuse"], ["16th Amendment", "1913; federal income tax"], ["19th Amendment", "1920; women's right to vote"]), "Laws and amendments."),
         ],
@@ -1921,7 +1921,7 @@ const SUBJECTS: Subject[] = [
           C("Cause & effect", "Why a crash became a decade-long depression.", DO("1920s weaknesses | farm debt, unequal income, speculation on margin", "Crash (1929) | wealth and confidence vanish", "Bank failures | savings lost, credit shrinks", "Money supply falls | Fed doesn't stop it; gold standard", "Trade collapses | Smoot-Hawley and retaliation", "Unemployment ~25% (1933) | worldwide depression"), "Banks and money turned a crash into a depression."),
           C("The New Deal: 3 Rs", "FDR's programs aimed at relief, recovery, and reform.", TI(["Relief", "CCC, WPA: jobs for the unemployed"], ["Recovery", "AAA (farms), NIRA (industry)"], ["Reform", "FDIC, SEC, Glass-Steagall"], ["Social Security", "Old-age pensions, unemployment insurance"], ["Labor", "Wagner Act: right to unionize"], ["Critics", "Huey Long (left), Liberty League (right), Court"]), "Relief, recovery, reform."),
           C("Primary source", "Franklin D. Roosevelt's First Inaugural Address (March 4, 1933), delivered as banks closed across the country.", PS("So, first of all, let me assert my firm belief that the only thing we have to fear is fear itself—nameless, unreasoning, unjustified terror which paralyzes needed efforts to convert retreat into advance.", "Franklin D. Roosevelt, First Inaugural Address, 1933"), "Restoring confidence was itself policy."),
-          C("Historians debate", "Causes and the New Deal's record.", DB(["Milton Friedman & Anna Schwartz (1963)", "The Fed let the money supply collapse; monetary failure caused the Great Contraction."], ["Keynesians", "Collapsing demand and spending; government should have spent more."], ["Barry Eichengreen (1992)", "Golden Fetters: the gold standard spread and deepened the Depression."], ["New Left critics (Barton Bernstein, 1968)", "The New Deal saved capitalism but did little to redistribute power."]), "Money, demand, or gold?"),
+          C("Historians debate", "Causes and the New Deal's record.", DB(["Milton Friedman [1] & Anna Schwartz (1963)", "The Fed let the money supply collapse; monetary failure caused the Great Contraction."], ["Keynesians", "Collapsing demand and spending; government should have spent more."], ["Barry Eichengreen (1992) [2]", "Golden Fetters: the gold standard spread and deepened the Depression."], ["New Left critics (Barton Bernstein, 1968)", "The New Deal saved capitalism but did little to redistribute power."]), "Money, demand, or gold?"),
           C("Essay practice", "Plan before you reveal.", ES("Evaluate the effectiveness of the New Deal in responding to the Great Depression.", "Thesis | Effective at relief and reform; recovery stayed incomplete until WWII spending.", "Relief | Millions employed by the CCC and WPA.", "Reform | FDIC ended bank runs; SEC; Social Security lasts.", "Recovery limits | 1937–38 recession; unemployment still high in 1939.", "Exclusions | Farm and domestic workers (many Black workers) left out of Social Security at first.", "Conclusion | Changed government's role permanently."), "Separate relief, recovery, reform."),
           C("Flashcards", "Spaced review cards.", FC(["Black Tuesday", "Oct 29, 1929, stock crash"], ["FDIC", "Federal deposit insurance, 1933"], ["Social Security Act", "1935; pensions and unemployment insurance"], ["Dust Bowl", "1930s Plains drought and dust storms"], ["Court-packing plan", "FDR's failed 1937 attempt to add justices"]), "Programs and events."),
         ],
@@ -1939,7 +1939,7 @@ const SUBJECTS: Subject[] = [
           C("Cause & effect", "How the 1930s led to war.", DO("Versailles grievances + Depression | extremism grows", "Fascist expansion | Manchuria 1931, Ethiopia 1935", "Appeasement | Rhineland 1936, Munich 1938", "Nazi-Soviet Pact | Aug 1939", "Invasion of Poland | Britain and France declare war", "Pearl Harbor | U.S. enters"), "Aggression met appeasement until 1939."),
           C("Key people & the Holocaust", "The Nazi regime murdered about six million Jews, along with Roma, disabled people, and others. The 'Final Solution' was coordinated at the Wannsee Conference (January 1942).", TI(["Adolf Hitler", "Nazi dictator"], ["Winston Churchill", "British PM from 1940"], ["Franklin D. Roosevelt", "U.S. president to April 1945"], ["Joseph Stalin", "Soviet leader"], ["Hideki Tojo", "Japanese PM"], ["Harry Truman", "Ordered atomic bombings"]), "Total war, genocide, and a new world order."),
           C("Primary source", "Franklin D. Roosevelt's address to Congress on December 8, 1941, asking for a declaration of war on Japan.", PS("Yesterday, December 7th, 1941—a date which will live in infamy—the United States of America was suddenly and deliberately attacked by naval and air forces of the Empire of Japan.", "Franklin D. Roosevelt, address to Congress, 1941"), "Pearl Harbor ended American isolationism."),
-          C("Historians debate", "Two long arguments.", DB(["Intentionalists", "The Holocaust followed from Hitler's long-held plan."], ["Functionalists", "It escalated step by step through competing Nazi agencies and the war."], ["Orthodox view on the bomb (Stimson, 1947)", "Atomic bombs ended the war and saved lives an invasion would have cost."], ["Revisionists (Gar Alperovitz, 1965)", "Japan was near surrender; the bomb was also meant to impress the USSR."]), "Plan vs escalation; necessity vs diplomacy."),
+          C("Historians debate", "Two long arguments.", DB(["Intentionalists", "The Holocaust followed from Hitler's long-held plan."], ["Functionalists", "It escalated step by step through competing Nazi agencies and the war."], ["Orthodox view on the bomb (Stimson [2], 1947)", "Atomic bombs ended the war and saved lives an invasion would have cost."], ["Revisionists (Gar Alperovitz [1], 1965)", "Japan was near surrender; the bomb was also meant to impress the USSR."]), "Plan vs escalation; necessity vs diplomacy."),
           C("Essay practice", "Plan before you reveal.", ES("Explain why the Allies won World War II.", "Thesis | Industrial capacity and the Soviet front, combined with coalition strategy.", "Production | U.S. 'arsenal of democracy'; Lend-Lease.", "Eastern Front | Most German losses; Stalingrad turning point.", "Turning points | Midway, El Alamein, D-Day.", "Axis mistakes | Two-front war; invading the USSR; Pearl Harbor.", "Conclusion | Resources and alliance beat early Axis gains."), "Several causes, ranked."),
           C("Flashcards", "Spaced review cards.", FC(["Munich Agreement", "1938 appeasement; Sudetenland given to Germany"], ["Pearl Harbor", "Dec 7, 1941"], ["Midway", "June 1942; Pacific turning point"], ["D-Day", "June 6, 1944, Normandy landings"], ["Japanese American internment", "Executive Order 9066, 1942"]), "Battles and decisions."),
         ],
@@ -1953,10 +1953,10 @@ const SUBJECTS: Subject[] = [
       {
         id: "hist-crm", title: "Civil Rights Movement", sub: "Making the 14th Amendment real",
         cards: [
-          C("Timeline", "Courts, protest, and federal law.", TL(["1948", "Truman desegregates the military"], ["1954", "Brown v. Board of Education"], ["1955", "Emmett Till murdered; Montgomery Bus Boycott begins"], ["1957", "Little Rock Nine"], ["1960", "Greensboro sit-ins; SNCC"], ["1961", "Freedom Rides"], ["1963", "Birmingham; March on Washington"], ["1964", "Civil Rights Act"], ["1965", "Selma; Voting Rights Act"], ["1968", "King assassinated; Fair Housing Act"]), "Brown → boycott → sit-ins → laws."),
+          C("Timeline", "Courts, protest, and federal law.", TL(["1948", "Truman desegregates the military"], ["1954", "Brown v. Board [1] of Education"], ["1955", "Emmett Till murdered; Montgomery Bus Boycott begins"], ["1957", "Little Rock Nine"], ["1960", "Greensboro sit-ins; SNCC"], ["1961", "Freedom Rides"], ["1963", "Birmingham; March on Washington"], ["1964", "Civil Rights Act"], ["1965", "Selma; Voting Rights Act"], ["1968", "King assassinated; Fair Housing Act"]), "Brown → boycott → sit-ins → laws."),
           C("Strategies & people", "Many strategies, many leaders.", TI(["Thurgood Marshall", "NAACP lawyer; won Brown"], ["Rosa Parks", "Arrest sparked the boycott"], ["Martin Luther King Jr.", "Nonviolent direct action"], ["Ella Baker", "Grassroots organizer; helped found SNCC"], ["Fannie Lou Hamer", "Voting rights, Mississippi"], ["Malcolm X", "Black nationalism, self-defense"]), "Courts, nonviolence, grassroots, Black Power."),
           C("Primary source", "Chief Justice Earl Warren wrote for a unanimous Supreme Court in Brown v. Board of Education (May 17, 1954), overturning Plessy for public schools.", PS("We conclude that in the field of public education the doctrine of \"separate but equal\" has no place. Separate educational facilities are inherently unequal.", "Brown v. Board of Education, 347 U.S. 483 (1954)"), "Law changed first; enforcement took protest."),
-          C("Historians debate", "Who made the movement?", DB(["Top-down", "Supreme Court rulings, national leaders, and federal laws drove change."], ["Bottom-up (local studies)", "Local people, churches, students, and women organizers did the work."], ["Jacquelyn Dowd Hall (2005)", "The 'long civil rights movement' began in the 1930s–40s and reached past 1968 and the South."]), "Leaders, locals, or a longer story?"),
+          C("Historians debate", "Who made the movement?", DB(["Top-down", "Supreme Court rulings, national leaders, and federal laws drove change."], ["Bottom-up (local studies)", "Local people, churches, students, and women organizers did the work."], ["Jacquelyn Dowd Hall (2005) [2]", "The 'long civil rights movement' began in the 1930s–40s and reached past 1968 and the South."]), "Leaders, locals, or a longer story?"),
           C("Essay practice", "Plan before you reveal.", ES("Evaluate the relative importance of the courts and grassroots activism in the civil rights movement.", "Thesis | Courts set the legal foundation; activism forced enforcement and new laws.", "Courts | Brown (1954); Browder v. Gayle ended bus segregation.", "Activism | Boycott, sit-ins, Freedom Rides, Birmingham, Selma.", "Federal response | 1964 and 1965 Acts after televised violence.", "Limits | Northern segregation, economic inequality persisted.", "Conclusion | Interdependent, activism decisive for enforcement."), "Weigh both factors."),
           C("Flashcards", "Spaced review cards.", FC(["Brown v. Board", "1954; school segregation unconstitutional"], ["Montgomery Bus Boycott", "1955–56; 381 days"], ["Civil Rights Act of 1964", "Banned discrimination in public accommodations and jobs"], ["Voting Rights Act of 1965", "Federal oversight; banned literacy tests"], ["24th Amendment", "1964; banned poll taxes in federal elections"]), "Cases, campaigns, laws."),
         ],
@@ -1974,7 +1974,7 @@ const SUBJECTS: Subject[] = [
           C("Themes", "The big patterns since 1945.", TI(["Decolonization", "India 1947; Africa 1950s–70s"], ["Globalization", "Trade, WTO 1995, supply chains"], ["U.S. politics", "Watergate, Reagan Revolution, polarization"], ["Integration", "European Union 1993"], ["Tech", "Internet, smartphones, social media"], ["Conflict", "Terrorism, Iraq and Afghanistan wars"]), "Connected and contested."),
           C("Cause & effect: 1970s to now in the U.S.", "How trust and the economy shifted politics.", DO("Vietnam + Watergate | trust in government falls", "Stagflation (1970s) | inflation plus unemployment", "Reagan (1981) | tax cuts, deregulation, defense buildup", "End of the Cold War | 'unipolar moment'", "9/11 (2001) | War on Terror", "2008 crisis | Great Recession, bank rescue"), "Crisis reshapes politics each decade."),
           C("Primary source", "President Ronald Reagan spoke at the Brandenburg Gate in West Berlin on June 12, 1987. The Wall fell on November 9, 1989.", PS("General Secretary Gorbachev, if you seek peace, if you seek prosperity for the Soviet Union and Eastern Europe, if you seek liberalization: Come here to this gate! Mr. Gorbachev, open this gate! Mr. Gorbachev, tear down this wall!", "Ronald Reagan, Berlin, 1987"), "Symbolic pressure near the Cold War's end."),
-          C("Historians debate", "What kind of world followed the Cold War?", DB(["Francis Fukuyama (1989; book 1992)", "'The End of History': liberal democracy had won the battle of ideas."], ["Samuel Huntington (1993; book 1996)", "'Clash of Civilizations': culture and religion would drive future conflict."], ["Recent views", "A multipolar world: China's rise, renewed great-power rivalry."]), "Convergence or conflict?"),
+          C("Historians debate", "What kind of world followed the Cold War?", DB(["Francis Fukuyama (1989; book 1992) [1]", "'The End of History': liberal democracy had won the battle of ideas."], ["Samuel Huntington (1993; book 1996) [2]", "'Clash of Civilizations': culture and religion would drive future conflict."], ["Recent views", "A multipolar world: China's rise, renewed great-power rivalry."]), "Convergence or conflict?"),
           C("Essay practice", "Plan before you reveal.", ES("Analyze how globalization has changed the U.S. economy since 1980.", "Thesis | Cheaper goods and growth, with job losses in manufacturing.", "Trade | NAFTA 1994; China joins WTO 2001.", "Tech | Internet economy; automation.", "Losers | Rust Belt manufacturing decline; wage stagnation.", "Shocks | 2008 crisis; pandemic supply chains.", "Conclusion | Uneven gains drive today's politics."), "Benefits and costs."),
           C("Flashcards", "Spaced review cards.", FC(["Decolonization", "End of European empires, about 1945–1975"], ["Watergate", "Scandal; Nixon resigns Aug 1974"], ["Maastricht Treaty", "Created the EU, in force 1993"], ["9/11", "Sept 11, 2001; al-Qaeda attacks"], ["Great Recession", "2007–09; housing and financial collapse"]), "Recent turning points."),
         ],
@@ -2375,6 +2375,11 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "al-poly",
 "Factoring skills used in the 0/0 playbook."
 ]
+],
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 1. OpenStax, 2016.",
+"Spivak, Michael. Calculus. 4th ed. Publish or Perish, 2008."
 ]
 },
 "calc-series": {
@@ -2388,6 +2393,11 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "t-complex",
 "Euler's formula comes from Taylor series."
 ]
+],
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 2. OpenStax, 2016.",
+"Taylor, Brook. Methodus Incrementorum Directa et Inversa. London, 1715."
 ]
 },
 "bio-dna": {
@@ -2396,6 +2406,11 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "bio-front",
 "CRISPR and AlphaFold."
 ]
+],
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Watson, J. D. & F. H. C. Crick. \"Molecular Structure of Nucleic Acids.\" Nature 171 (1953): 737–738.",
+"Meselson, Matthew & Franklin W. Stahl. \"The Replication of DNA in Escherichia coli.\" Proceedings of the National Academy of Sciences 44 (1958): 671–682."
 ]
 },
 "gov-rights": {
@@ -2404,6 +2419,10 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "hist-crm",
 "The movement behind the laws."
 ]
+],
+"refs": [
+"Plessy v. Ferguson, 163 U.S. 537 (1896).",
+"Brown v. Board of Education, 347 U.S. 483 (1954)."
 ]
 },
 "hist-rev": {
@@ -2456,6 +2475,10 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "t-right",
 "Trig derivatives depend on radian measure."
 ]
+],
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 1. OpenStax, 2016."
 ]
 },
 "bio-resp": {
@@ -2464,10 +2487,20 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "chem-soln",
 "Redox reactions power respiration."
 ]
+],
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Alberts, Bruce, et al. Molecular Biology of the Cell. 6th ed. Garland Science, 2015.",
+"Krebs, H. A. & W. A. Johnson. \"The Role of Citric Acid in Intermediate Metabolism in Animal Tissues.\" Enzymologia 4 (1937): 148–156.",
+"Mitchell, Peter. \"Coupling of Phosphorylation to Electron and Hydrogen Transfer by a Chemi-Osmotic Type of Mechanism.\" Nature 191 (1961): 144–148."
 ]
 },
 "calc-parts": {
-"tier": 2
+"tier": 2,
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 1. OpenStax, 2016."
+]
 },
 "hist-ww2": {
 "tier": 1,
@@ -2505,10 +2538,18 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 ]
 },
 "calc-apps": {
-"tier": 1
+"tier": 1,
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 1. OpenStax, 2016."
+]
 },
 "calc-usub": {
-"tier": 1
+"tier": 1,
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 1. OpenStax, 2016."
+]
 },
 "hist-early": {
 "tier": 1,
@@ -2560,6 +2601,12 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "bio-mol",
 "Atoms build biomolecules."
 ]
+],
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Flowers, Paul, et al. Chemistry 2e. OpenStax, 2019.",
+"Rutherford, E. \"The Scattering of α and β Particles by Matter and the Structure of the Atom.\" Philosophical Magazine 21 (1911): 669–688.",
+"Bohr, N. \"On the Constitution of Atoms and Molecules.\" Philosophical Magazine 26 (1913): 1–25."
 ]
 },
 "hist-dep": {
@@ -2581,6 +2628,10 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "chem-bonding",
 "The chemistry of bonds."
 ]
+],
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Alberts, Bruce, et al. Molecular Biology of the Cell. 6th ed. Garland Science, 2015."
 ]
 },
 "hist-ww1": {
@@ -2616,7 +2667,11 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 ]
 },
 "calc-de": {
-"tier": 2
+"tier": 2,
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 2. OpenStax, 2016."
+]
 },
 "gov-powers": {
 "links": [
@@ -2624,6 +2679,10 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "r-republic",
 "Polybius' mixed constitution, the ancestor of checks and balances."
 ]
+],
+"refs": [
+"Hamilton, Alexander, James Madison & John Jay. The Federalist. New York, 1788.",
+"Marbury v. Madison, 5 U.S. 137 (1803)."
 ]
 },
 "chem-bonding": {
@@ -2636,6 +2695,11 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "al-groups",
 "Symmetry groups classify molecules."
 ]
+],
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Flowers, Paul, et al. Chemistry 2e. OpenStax, 2019.",
+"Lewis, Gilbert N. \"The Atom and the Molecule.\" Journal of the American Chemical Society 38 (1916): 762–785."
 ]
 },
 "calc-tech": {
@@ -2645,6 +2709,10 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "t-ident",
 "The identities behind trig integrals and trig substitution."
 ]
+],
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 2. OpenStax, 2016."
 ]
 },
 "calc-appint": {
@@ -2654,6 +2722,10 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "ge-diff",
 "Curvature generalizes arc length."
 ]
+],
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 2. OpenStax, 2016."
 ]
 },
 "calc-polar": {
@@ -2663,6 +2735,10 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "ge-coord",
 "Conics in coordinates."
 ]
+],
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 2. OpenStax, 2016."
 ]
 },
 "hist-cold": {
@@ -2715,6 +2791,8 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 ]
 ],
 "refs": [
+"Locke, John. Two Treatises of Government. London, 1689.",
+"Montesquieu. The Spirit of the Laws. 1748.",
 "Hamilton, Alexander, James Madison & John Jay. The Federalist. New York, 1788."
 ]
 },
@@ -2724,13 +2802,156 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "al-matrix",
 "Balancing equations as linear systems."
 ]
+],
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Flowers, Paul, et al. Chemistry 2e. OpenStax, 2019."
 ]
 },
 "calc-ftc": {
-"tier": 1
+"tier": 1,
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 1. OpenStax, 2016.",
+"Spivak, Michael. Calculus. 4th ed. Publish or Perish, 2008."
+]
 },
 "calc-implicit": {
-"tier": 1
+"tier": 1,
+"refs": [
+"Stewart, James. Calculus: Early Transcendentals. 8th ed. Cengage Learning, 2016.",
+"Strang, Gilbert & Edwin Herman. Calculus Volume 1. OpenStax, 2016."
+]
+},
+"chem-trends": {
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Flowers, Paul, et al. Chemistry 2e. OpenStax, 2019.",
+"Pauling, Linus. \"The Nature of the Chemical Bond. IV.\" Journal of the American Chemical Society 54 (1932): 3570–3582."
+]
+},
+"chem-soln": {
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Flowers, Paul, et al. Chemistry 2e. OpenStax, 2019."
+]
+},
+"chem-gases": {
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Flowers, Paul, et al. Chemistry 2e. OpenStax, 2019.",
+"Dalton, John. A New System of Chemical Philosophy. Manchester, 1808."
+]
+},
+"chem-thermo": {
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Atkins, Peter & Julio de Paula. Atkins' Physical Chemistry. Oxford University Press."
+]
+},
+"chem-eq": {
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Atkins, Peter & Julio de Paula. Atkins' Physical Chemistry. Oxford University Press."
+]
+},
+"chem-acid": {
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Flowers, Paul, et al. Chemistry 2e. OpenStax, 2019."
+]
+},
+"chem-kin": {
+"refs": [
+"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
+"Atkins, Peter & Julio de Paula. Atkins' Physical Chemistry. Oxford University Press."
+]
+},
+"bio-cells": {
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Alberts, Bruce, et al. Molecular Biology of the Cell. 6th ed. Garland Science, 2015.",
+"Clark, Mary Ann, Matthew Douglas & Jung Choi. Biology 2e. OpenStax, 2018."
+]
+},
+"bio-div": {
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Alberts, Bruce, et al. Molecular Biology of the Cell. 6th ed. Garland Science, 2015."
+]
+},
+"bio-gen": {
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Mendel, Gregor. \"Versuche über Pflanzen-Hybriden.\" Verhandlungen des naturforschenden Vereines in Brünn 4 (1866): 3–47."
+]
+},
+"bio-evo": {
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Darwin, Charles. On the Origin of Species. John Murray, 1859."
+]
+},
+"bio-photo": {
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Clark, Mary Ann, Matthew Douglas & Jung Choi. Biology 2e. OpenStax, 2018."
+]
+},
+"bio-eco": {
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Clark, Mary Ann, Matthew Douglas & Jung Choi. Biology 2e. OpenStax, 2018."
+]
+},
+"bio-phys": {
+"refs": [
+"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
+"Clark, Mary Ann, Matthew Douglas & Jung Choi. Biology 2e. OpenStax, 2018."
+]
+},
+"gov-bill": {
+"refs": [
+"Constitution of the United States (1787)."
+]
+},
+"gov-lib": {
+"refs": [
+"Schenck v. United States, 249 U.S. 47 (1919).",
+"Gitlow v. New York, 268 U.S. 652 (1925).",
+"Mapp v. Ohio, 367 U.S. 643 (1961).",
+"Gideon v. Wainwright, 372 U.S. 335 (1963).",
+"Miranda v. Arizona, 384 U.S. 436 (1966).",
+"Tinker v. Des Moines Independent Community School District, 393 U.S. 503 (1969)."
+]
+},
+"gov-cong": {
+"refs": [
+"Constitution of the United States (1787).",
+"Hamilton, Alexander, James Madison & John Jay. The Federalist. New York, 1788."
+]
+},
+"gov-pres": {
+"refs": [
+"Constitution of the United States (1787).",
+"Hamilton, Alexander, James Madison & John Jay. The Federalist. New York, 1788."
+]
+},
+"gov-courts": {
+"refs": [
+"Constitution of the United States (1787).",
+"Marbury v. Madison, 5 U.S. 137 (1803)."
+]
+},
+"gov-elec": {
+"refs": [
+"Constitution of the United States (1787)."
+]
+},
+"gov-policy": {
+"refs": [
+"Constitution of the United States (1787)."
+]
 }
 };
 const UM: Record<string, { s: Subject; u: Unit; idx: number }> = {};
