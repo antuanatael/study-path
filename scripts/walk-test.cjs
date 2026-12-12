@@ -34,8 +34,9 @@ const fs = require("fs");
       const u = units[ui];
       await page.evaluate((t) => { const b = [...document.querySelectorAll("button")].find((el) => /cards ·/.test(el.textContent) && el.querySelector("span").textContent === t); b && b.click(); }, u);
       await wait(rm ? 400 : 300);
-      for (let c = 0; c < 8; c++) {
-        await wait(rm ? 300 : 7000);
+      for (let c = 0; c < 16; c++) {
+        await wait(rm ? 300 : 2500);
+        for (const sel of ['[data-reveal="all"]', '[data-essay]', '[data-flash-card]', '[data-flash-next]']) { for (let k = 0; k < 6; k++) { const did = await page.evaluate((q) => { const b = document.querySelector(q); if (b) { b.click(); return true; } return false; }, sel); if (!did) break; await wait(120); if (sel !== '[data-reveal="all"]') break; } }
         await shot(`${s.slice(0, 6)}-${ui}-${c}`);
         const isSum = await page.evaluate(() => !!document.body.textContent.includes("What to remember"));
         if (isSum) break;

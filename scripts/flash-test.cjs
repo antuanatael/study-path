@@ -1,0 +1,24 @@
+const puppeteer = require("/workspace/study-path-qa/node_modules/puppeteer-core");
+(async () => {
+  const url = process.argv[2] || "http://127.0.0.1:4173/study-path/";
+  const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"], headless: "new" });
+  const p = await b.newPage(); await p.setViewport({ width: 390, height: 844 });
+  const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
+  await p.goto(url, { waitUntil: "networkidle0" });
+  await p.evaluate(() => { localStorage.setItem("study-path-who-v1", "antua"); localStorage.setItem("tutor-study-path-v2", JSON.stringify({ done: { "calc-limits": true, "hist-colonial": true }, score: {}, missed: {}, box: {}, due: {}, days: [] })); });
+  await p.reload({ waitUntil: "networkidle0" });
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  const homeTxt = await p.$eval("[data-flash-home]", (e) => e.textContent);
+  await p.click("[data-flash-home]"); await w(400);
+  await p.click("[data-fc-start]"); await w(300);
+  const front = await p.$eval("[data-fc]", (e) => e.textContent);
+  await p.click("[data-fc]"); await w(200);
+  await p.click("[data-fc-ok]"); await w(200);
+  await p.click("[data-fc]"); await w(200);
+  await p.click("[data-fc-again]"); await w(300);
+  const saved = await p.evaluate(() => JSON.parse(localStorage.getItem("tutor-study-path-v2")));
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  await p.screenshot({ path: "test-shots/flash.png" });
+  console.log(JSON.stringify({ homeTxt, front, fb: saved.fb, fdKeys: Object.keys(saved.fd || {}), overflow, errs }, null, 1));
+  await b.close();
+})();
