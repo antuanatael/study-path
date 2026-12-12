@@ -21,7 +21,13 @@ type Vis =
   | { t: "eq"; lines: string[] }
   | { t: "steps"; lines: string[] }
   | { t: "tiles"; items: [string, string][] }
-  | { t: "anim"; k: AnimKind };
+  | { t: "anim"; k: AnimKind }
+  | { t: "practice"; probs: Prob[] }
+  | { t: "flash"; cards: [string, string][] }
+  | { t: "source"; text: string; cite: string }
+  | { t: "debate"; views: [string, string][] }
+  | { t: "essay"; prompt: string; outline: string[] };
+type Prob = [string, string, string[], string];
 
 type Card = { h: string; b: string; v: Vis; k: string };
 type MC = { t: "mc"; q: string; o: string[]; a: number; w: string };
@@ -40,6 +46,11 @@ const EQ = (...lines: string[]): Vis => ({ t: "eq", lines });
 const ST = (...lines: string[]): Vis => ({ t: "steps", lines });
 const CY = (center: string, ...nodes: string[]): Vis => ({ t: "cycle", nodes, center });
 const AN = (k: AnimKind): Vis => ({ t: "anim", k });
+const PR = (...probs: Prob[]): Vis => ({ t: "practice", probs });
+const FC = (...cards: [string, string][]): Vis => ({ t: "flash", cards });
+const PS = (text: string, cite: string): Vis => ({ t: "source", text, cite });
+const DB = (...views: [string, string][]): Vis => ({ t: "debate", views });
+const ES = (prompt: string, ...outline: string[]): Vis => ({ t: "essay", prompt, outline });
 const C = (h: string, b: string, v: Vis, k: string): Card => ({ h, b, v, k });
 const q = (qq: string, o: string[], a: number, w: string): Q => ({ t: "mc", q: qq, o, a, w });
 const ord = (qq: string, o: string[], w: string): Q => ({ t: "order", q: qq, o, w });
@@ -170,6 +181,17 @@ const SUBJECTS: Subject[] = [
           C("Factor and cancel", "Your diagnostic question. Use the difference of squares, a² − b² = (a − b)(a + b). Canceling (x − 2) is fine because a limit never uses x = 2 itself. Tap through it one step at a time.", ST("@lim{x→2} @f{x² − 4}{x − 2} | substituting gives 0/0", "= @lim{x→2} @f{@n{(x − 2)(x + 2)}}{x − 2} | difference of squares", "= @lim{x→2} @n{(x + 2)} | cancel the common factor (x − 2)", "= 2 + 2 = @n{4} | substitute again"), "Look for a factor of (x − a) hiding in both top and bottom."),
           C("The conjugate trick", "When a square root produces 0/0, multiply top and bottom by the conjugate. The top becomes (x + 4) − 4 = x, which cancels.", ST("@lim{x→0} @f{@sqrt{x + 4} − 2}{x} | 0/0 with a root", "= @lim{x→0} @f{@sqrt{x + 4} − 2}{x} · @n{@f{@sqrt{x + 4} + 2}{@sqrt{x + 4} + 2}} | multiply by the conjugate", "= @lim{x→0} @f{@n{x}}{x(@sqrt{x + 4} + 2)} | top: (x + 4) − 4 = x", "= @lim{x→0} @f{1}{@sqrt{x + 4} + 2} | cancel x", "= @f{1}{@sqrt{4} + 2} = @n{@f{1}{4}} | substitute"), "Square root + 0/0 → try the conjugate."),
           C("Limits at infinity", "As x → ∞, only the highest powers matter: @f{3x² + 1}{x² − 5} → @f{3}{1} = 3. Compare degrees: top lower → 0; equal → ratio of leading coefficients; top higher → grows without bound. One special limit to know: @lim{x→0} @f{sin x}{x} = 1.", AN("asym"), "Compare degrees first."),
+          // deep:calc-limits
+          C("Continuity: three checks", "f is continuous at a when all three hold. Polynomials, eˣ, sin and cos are continuous everywhere; rational functions are continuous wherever the bottom isn't 0. A removable discontinuity is a hole (like x = 2 above); a jump or a vertical asymptote is not removable.", F("1 · f(a) exists | the point is defined", "2 · @lim{x→a} f(x) exists | left and right limits agree", "3 · they match | @lim{x→a} f(x) = f(a)"), "Defined, limit exists, and they're equal."),
+          C("Key facts to memorize", "These cover most limit questions on a Calc I exam.", EQ("@lim{x→0} @f{sin x}{x} = 1", "@lim{x→0} @f{1 − cos x}{x} = 0", "@lim{x→∞} (1 + @f{1}{x})^{x} = e", "One-sided: @lim{x→a} f exists ⇔ left limit = right limit", "Squeeze: g ≤ f ≤ h and g, h → L ⇒ f → L"), "Learn the special limits by heart."),
+          C("Common mistakes", "These cost the most points.", SP(["Don't", ["Write 0/0 as the answer", "Cancel terms that are added, like @x{x}+2 over @x{x}", "Assume a hole means no limit", "Forget to check both sides at a jump"]], ["Do", ["Treat 0/0 as 'simplify first'", "Only cancel common factors", "A hole still has a limit", "Compare left and right limits"]]), "Cancel factors, never terms."),
+          C("Practice: easy → hard", "Try each one on paper first, then reveal the solution one step at a time.", PR(
+            ["Easy", "@lim{x→4} @f{x² − 16}{x − 4}", ["Substitute: @f{0}{0} | indeterminate", "Factor: @f{(x − 4)(x + 4)}{x − 4}", "Cancel to get x + 4", "Substitute 4: 4 + 4"], "8"],
+            ["Easy", "@lim{x→∞} @f{5x³ − x}{2x³ + 7}", ["Degrees are equal (3 and 3)", "So the limit is the ratio of leading coefficients", "@f{5}{2}"], "@f{5}{2}"],
+            ["Medium", "@lim{x→9} @f{@sqrt{x} − 3}{x − 9}", ["Substitute: @f{0}{0}", "Multiply top and bottom by @sqrt{x} + 3", "Top becomes x − 9, which cancels", "Left with @f{1}{@sqrt{x} + 3}", "Substitute 9: @f{1}{3 + 3}"], "@f{1}{6}"],
+            ["Hard", "Find k so that f(x) = kx + 1 for x < 2 and f(x) = x² for x ≥ 2 is continuous.", ["Left limit at 2: 2k + 1", "Right limit and f(2): 2² = 4", "Set them equal: 2k + 1 = 4", "Solve: k = @f{3}{2}"], "k = @f{3}{2}"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Flip through these now. After you finish the unit they join your spaced Flashcards review.", FC(["What does 0/0 mean for a limit?", "Indeterminate: simplify (factor, cancel, conjugate) and substitute again."], ["@lim{x→0} @f{sin x}{x} = ?", "1"], ["Three conditions for continuity at a", "f(a) is defined, @lim{x→a} f(x) exists, and they're equal."], ["Limit at ∞ when the degrees are equal", "Ratio of the leading coefficients."], ["When does a two-sided limit exist?", "When the left and right limits exist and are equal."]), "Retrieval beats rereading."),
         ],
         quiz: [
           fill("@lim{x→3} @f{x² − 9}{x − 3} = ___", ["6"], "@f{(x − 3)(x + 3)}{x − 3} = x + 3, which is 6 at x = 3."),
@@ -187,6 +209,16 @@ const SUBJECTS: Subject[] = [
           C("Chain rule: outside, then inside", "For f(g(x)): differentiate the @1{outer} function, leave the @2{inside} alone, then multiply by the derivative of the inside: @ddx f(g(x)) = @1{f′(g(x))} · @2{g′(x)}.", AN("chain"), "@ddx @1{sin(@2{x²})} = @1{cos(@2{x²})} · @2{2x}"),
           C("Chain rule, worked", "Same three moves every time: @1{outer derivative}, inside unchanged, times the @2{inner derivative}. Tap for each example.", ST("@ddx @1{(@2{3x + 1})⁵} = @1{5(@2{3x + 1})⁴} · @2{3} = @n{15(3x + 1)⁴} | power outside, linear inside", "@ddx @1{e^{@2{x³}}} = @1{e^{@2{x³}}} · @2{3x²} = @n{3x²e^{x³}} | eᵘ stays eᵘ", "@ddx @1{ln(@2{x² + 1})} = @1{@f{1}{@2{x² + 1}}} · @2{2x} = @n{@f{2x}{x² + 1}} | 1 over the inside, times its derivative", "@ddx @1{@sqrt{@2{x² + 9}}} = @1{@f{1}{2@sqrt{@2{x² + 9}}}} · @2{2x} = @n{@f{x}{@sqrt{x² + 9}}} | a root is the ½ power"), "The last operation applied to x is the outer function."),
           C("Layers of nesting", "With three layers, keep peeling: @ddx sin²(4x) = @1{2 sin(4x)} · @3{cos(4x)} · @2{4} = 8 sin(4x) cos(4x).", { t: "nest", layers: ["Outer | ( □ )²  →  2( □ )", "Middle | sin( □ )  →  cos( □ )", "Inner | 4x  →  4"], hc: [0, 2, 1] }, "One factor per layer, outside to inside."),
+          // deep:calc-chain
+          C("Product & quotient rules, worked", "Two full examples with every step.", ST("@ddx [x² sin x] | product rule: f′g + fg′", "= @1{2x}·sin x + x²·@2{cos x} | f = x², g = sin x", "@ddx @f{x² + 1}{x − 1} | quotient rule", "= @f{@1{2x}(x − 1) − (x² + 1)·@2{1}}{(x − 1)²} | low d-high minus high d-low", "= @n{@f{x² − 2x − 1}{(x − 1)²}} | expand the top: 2x² − 2x − x² − 1"), "Write f, g, f′, g′ first, then plug in."),
+          C("Common mistakes", "The chain rule's missing inner factor is the #1 error on exams.", SP(["Wrong", ["@ddx sin(3x) = cos(3x)", "(fg)′ = f′·g′", "@ddx eˣ² = x²eˣ²⁻¹", "Quotient top in the wrong order"]], ["Right", ["= 3cos(3x)", "= f′g + fg′", "= 2x·e^{x²}", "f′g − fg′ (order matters)"]]), "Always ask: what's inside?"),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "@ddx (4x³ − 5x + 2)", ["Power rule term by term", "12x² − 5 + 0"], "12x² − 5"],
+            ["Medium", "@ddx x³eˣ", ["Product rule: f = x³, g = eˣ", "f′ = 3x², g′ = eˣ", "3x²eˣ + x³eˣ", "Factor: x²eˣ(3 + x)"], "x²eˣ(x + 3)"],
+            ["Medium", "@ddx cos³(2x)", ["Three layers: ( )³, cos( ), 2x", "Outer: 3cos²(2x)", "Middle: −sin(2x)", "Inner: 2", "Multiply: 3cos²(2x)·(−sin 2x)·2"], "−6cos²(2x) sin(2x)"],
+            ["Hard", "@ddx e^{sin(x²)}", ["Outer eᵘ stays e^{sin(x²)}", "Middle: cos(x²)", "Inner: 2x", "Multiply all three"], "2x·cos(x²)·e^{sin(x²)}"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Quick recall of every rule.", FC(["Product rule", "(fg)′ = f′g + fg′"], ["Quotient rule", "(f/g)′ = @f{f′g − fg′}{g²}"], ["Chain rule", "@ddx f(g(x)) = f′(g(x))·g′(x)"], ["@ddx tan x", "sec²x"], ["@ddx aˣ", "aˣ ln a"], ["@ddx ln(u)", "@f{u′}{u}"]), "Say the rule out loud before flipping."),
         ],
         quiz: [
           q("@ddx (2x − 5)⁴ = ?", ["4(2x − 5)³", "8(2x − 5)³", "8(2x − 5)⁴", "4(2x)³"], 1, "Outer: 4(2x − 5)³. Inner derivative: 2. Product: 8(2x − 5)³."),
@@ -197,6 +229,29 @@ const SUBJECTS: Subject[] = [
         ],
       },
       {
+        id: "calc-implicit", title: "Implicit Differentiation", sub: "When y won't solve out neatly", tag: "New",
+        cards: [
+          C("The idea", "Some curves, like x² + y² = 25, aren't one function y = f(x). Differentiate both sides with respect to x anyway, treating y as a function of x. Every time you differentiate a y-term, the chain rule attaches a factor dy/dx, written y′.", F("Differentiate both sides in x | y-terms get a y′", "Collect the y′ terms | move them to one side", "Factor out y′ | ", "Divide | y′ = …"), "@ddx y² = 2y·y′, not 2y."),
+          C("Worked: a circle", "Find the slope of x² + y² = 25 at (3, 4).", ST("x² + y² = 25 | differentiate both sides", "2x + 2y·@n{y′} = 0 | chain rule on y²", "y′ = −@f{x}{y} | solve", "At (3, 4): y′ = @n{−@f{3}{4}} | plug in last"), "Check: the radius to (3, 4) has slope 4/3; the tangent is perpendicular, −3/4 ✓"),
+          C("Worked: product with y", "Folium of Descartes: x³ + y³ = 6xy. The right side needs the product rule.", ST("3x² + 3y²y′ = 6y + 6x·y′ | product rule on 6xy", "3y²y′ − 6xy′ = 6y − 3x² | y′ terms left", "y′(3y² − 6x) = 6y − 3x² | factor", "y′ = @n{@f{2y − x²}{y² − 2x}} | divide by 3 and simplify"), "Product rule whenever x and y are multiplied."),
+          C("Inverse functions & log differentiation", "Implicit differentiation proves the inverse-trig rules, and taking ln of both sides handles variable powers like xˣ.", TI(["arcsin x", "@f{1}{@sqrt{1 − x²}}"], ["arctan x", "@f{1}{1 + x²}"], ["arccos x", "−@f{1}{@sqrt{1 − x²}}"], ["ln|x|", "@f{1}{x}"], ["xˣ", "ln y = x ln x ⇒ y′ = xˣ(ln x + 1)"]), "Variable base and exponent → take ln first."),
+          C("Common mistakes", "Watch these.", SP(["Wrong", ["@ddx y³ = 3y²", "@ddx (xy) = y′", "@ddx xˣ = x·xˣ⁻¹", "Plugging numbers in before differentiating"]], ["Right", ["= 3y²·y′", "= y + x·y′", "use ln: xˣ(ln x + 1)", "differentiate first, plug in last"]]), "Every y-term gets a y′."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "xy = 6. Find y′ at (2, 3).", ["Product rule: y + x·y′ = 0", "y′ = −@f{y}{x}", "At (2, 3): −@f{3}{2}"], "−@f{3}{2}"],
+            ["Medium", "x² + xy + y² = 7. Find y′.", ["2x + (y + xy′) + 2yy′ = 0", "y′(x + 2y) = −(2x + y)", "Divide"], "y′ = −@f{2x + y}{x + 2y}"],
+            ["Medium", "eʸ = x. Find y′.", ["eʸ·y′ = 1", "y′ = @f{1}{eʸ}", "Since eʸ = x"], "y′ = @f{1}{x}"],
+            ["Hard", "y = x^{sin x}. Find y′.", ["ln y = sin x · ln x", "@f{y′}{y} = cos x · ln x + @f{sin x}{x} | product rule", "Multiply by y"], "y′ = x^{sin x}(cos x ln x + @f{sin x}{x})"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["@ddx y² (y depends on x)", "2y·y′"], ["Slope of x² + y² = r² at (x, y)", "−@f{x}{y}"], ["@ddx arctan x", "@f{1}{1 + x²}"], ["@ddx arcsin x", "@f{1}{@sqrt{1 − x²}}"], ["When to use log differentiation", "Variable in both base and exponent, or big products/quotients."]), "y′ rides along with every y."),
+        ],
+        quiz: [
+          q("For x² + y² = 25, y′ = ?", ["−@f{x}{y}", "@f{x}{y}", "−@f{y}{x}", "2x + 2y"], 0, "2x + 2yy′ = 0 ⇒ y′ = −x/y."),
+          fill("@ddx y³ = 3y² · ___", ["y′", "y'", "dy/dx"], "Chain rule: y is a function of x."),
+          q("@ddx arctan x = ?", ["@f{1}{1 + x²}", "sec²x", "@f{1}{@sqrt{1 − x²}}", "@f{−1}{1 + x²}"], 0, "Derived from tan y = x."),
+          q("Best method for @ddx xˣ?", ["Power rule", "Exponential rule", "Logarithmic differentiation", "Quotient rule"], 2, "ln y = x ln x."),
+        ],
+      },
+      {
         id: "calc-parts", title: "Integration by Parts", sub: "The product rule run in reverse", tag: "New",
         cards: [
           C("Product rule in reverse", "Use parts when the integrand is a product of two different kinds of functions, like x·eˣ, and u-substitution doesn't apply. The colors stay the same all lesson: @3{u}, @4{dv}, @5{du}, @6{v}.", ST("(@3{u}@6{v})′ = @3{u}′@6{v} + @3{u}@6{v}′ | product rule", "@3{u}@6{v} = @i @6{v} @5{du} + @i @3{u} @4{dv} | integrate both sides", "@i @3{u} @4{dv} = @n{@3{u}@6{v} − @i @6{v} @5{du}} | rearrange"), "@i @3{u} @4{dv} = @3{u}@6{v} − @i @6{v} @5{du}"),
@@ -204,6 +259,16 @@ const SUBJECTS: Subject[] = [
           C("Choosing u: LIATE", "Pick u from whichever type comes first; everything else is dv. You want u to get simpler when differentiated.", F("L | Logarithmic: ln x", "I | Inverse trig: arctan x", "A | Algebraic: x, x²", "T | Trig: sin x, cos x", "E | Exponential: eˣ"), "For x·eˣ, A beats E: @3{u = x}, @4{dv = eˣ dx}."),
           C("Worked: ∫x·eˣ dx", "This finishes question 5 from your diagnostic. Differentiate @3{u} to get @5{du}; integrate @4{dv} to get @6{v}; then plug into the formula.", AN("parts"), "Always check: @ddx [eˣ(x − 1)] = eˣ(x − 1) + eˣ = x·eˣ ✓"),
           C("Two classic tricks", "With only one function, let @4{dv = dx}. With x², apply parts twice.", SP(["@i ln x dx", ["@3{u = ln x}, @4{dv = dx}", "@5{du = @f{1}{x} dx}, @6{v = x}", "= x ln x − @i 1 dx", "= x ln x − x + C"]], ["@i x²·eˣ dx", ["@3{u = x²} → x²eˣ − @i 2x·eˣ dx", "parts again on @i 2x·eˣ dx", "= x²eˣ − 2x·eˣ + 2eˣ + C", "= eˣ(x² − 2x + 2) + C"]]), "Each round of parts lowers the power by one."),
+          // deep:calc-parts
+          C("Tabular shortcut", "When u is a polynomial and dv repeats nicely (eˣ, sin, cos), make two columns: differentiate u down to 0, integrate dv each row, and multiply diagonally with alternating signs + − + …", ST("@i x²eˣ dx | u = x², dv = eˣ", "D: x² → 2x → 2 → 0 | differentiate u", "I: eˣ → eˣ → eˣ → eˣ | integrate dv", "+x²eˣ − 2xeˣ + 2eˣ | diagonals, alternate signs", "= @n{eˣ(x² − 2x + 2) + C} | factor"), "Tabular = repeated parts, organized."),
+          C("Common mistakes", "Parts errors are usually sign or choice errors.", SP(["Wrong", ["u = eˣ for x·eˣ (gets worse)", "Dropping the minus in uv − ∫v du", "Forgetting + C", "Forgetting v when integrating dv"]], ["Right", ["u = x (LIATE: A before E)", "uv − ∫v du, sign stays", "+ C on every indefinite integral", "Write all four: u, du, v, dv"]]), "Write the four boxes first."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "@i x sin x dx", ["u = x, dv = sin x dx", "du = dx, v = −cos x", "−x cos x − @i(−cos x) dx", "= −x cos x + sin x + C"], "−x cos x + sin x + C"],
+            ["Medium", "@i x e^{2x} dx", ["u = x, dv = e^{2x} dx", "du = dx, v = @f{1}{2}e^{2x}", "@f{x}{2}e^{2x} − @i @f{1}{2}e^{2x} dx", "= @f{x}{2}e^{2x} − @f{1}{4}e^{2x} + C"], "@f{e^{2x}}{4}(2x − 1) + C"],
+            ["Medium", "@i x ln x dx", ["LIATE: u = ln x, dv = x dx", "du = @f{1}{x} dx, v = @f{x²}{2}", "@f{x²}{2}ln x − @i @f{x}{2} dx", "= @f{x²}{2}ln x − @f{x²}{4} + C"], "@f{x²}{2}ln x − @f{x²}{4} + C"],
+            ["Hard", "@i eˣ sin x dx", ["Parts: u = sin x → I = eˣ sin x − @i eˣ cos x dx", "Parts again: @i eˣ cos x dx = eˣ cos x + @i eˣ sin x dx", "So I = eˣ sin x − eˣ cos x − I", "2I = eˣ(sin x − cos x)", "Divide by 2"], "@f{eˣ(sin x − cos x)}{2} + C"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["Integration by parts formula", "@i u dv = uv − @i v du"], ["LIATE order", "Log, Inverse trig, Algebraic, Trig, Exponential"], ["@i ln x dx", "x ln x − x + C"], ["@i x eˣ dx", "eˣ(x − 1) + C"], ["When does the integral 'loop back'?", "eˣ·sin or eˣ·cos: parts twice, then solve for I."]), "u should get simpler."),
         ],
         quiz: [
           q("@i x·eˣ dx = ?", ["x·eˣ + C", "eˣ(x − 1) + C", "eˣ(x + 1) + C", "½x²·eˣ + C"], 1, "x·eˣ − @i eˣ dx = eˣ(x − 1) + C."),
@@ -221,6 +286,19 @@ const SUBJECTS: Subject[] = [
           C("Related rates", "A circle's radius grows 2 cm/s. A = πr², so differentiate with respect to time (chain rule), then plug in r = 5.", AN("ripple"), "Differentiate first, plug in numbers last."),
           C("L'Hôpital's rule", "For 0/0 or ∞/∞: lim @f{f(x)}{g(x)} = lim @f{f′(x)}{g′(x)}. Differentiate top and bottom separately; this is not the quotient rule. Your diagnostic limit works this way too.", ST("@lim{x→2} @f{x² − 4}{x − 2} | 0/0, so L'Hôpital applies", "= @lim{x→2} @f{@n{2x}}{@n{1}} | differentiate top and bottom separately", "= @f{2(2)}{1} = @n{4} | same answer as factoring"), "Only for 0/0 or ∞/∞; top and bottom separately."),
           C("Mean Value Theorem", "If f is continuous on [a, b] and differentiable on (a, b), then some c in (a, b) has f′(c) = @f{f(b) − f(a)}{b − a}. Drive 120 miles in 2 hours and at some moment you were going exactly 60 mph.", AN("mvt"), "Instant rate = average rate, at least once."),
+          // deep:calc-apps
+          C("Related rates, worked", "A 10 ft ladder leans on a wall. The bottom slides away at 1 ft/s. How fast is the top sliding down when the bottom is 6 ft out?", ST("x² + y² = 100 | Pythagoras; x = bottom, y = top", "2x·@f{dx}{dt} + 2y·@f{dy}{dt} = 0 | differentiate in t", "x = 6 ⇒ y = 8 | plug in only now", "6(1) + 8·@f{dy}{dt} = 0 | dx/dt = 1", "@f{dy}{dt} = @n{−@f{3}{4} ft/s} | negative: sliding down"), "Equation → d/dt → then numbers."),
+          C("Optimization, worked", "Cut equal squares of side x from the corners of a 12 × 12 sheet and fold up an open box. Maximize the volume.", ST("V = x(12 − 2x)², 0 < x < 6 | objective with domain", "V′ = (12 − 2x)² − 4x(12 − 2x) | product + chain", "= (12 − 2x)(12 − 6x) = 0 | factor", "x = 6 (endpoint, V = 0) or @n{x = 2} | critical point", "V(2) = 2·8² = @n{128} cubic units | the max"), "Domain first; check critical points and endpoints."),
+          C("Curve sketching, worked", "f(x) = x³ − 3x.", ST("f′ = 3x² − 3 = 0 ⇒ x = ±1 | critical points", "f′ > 0 for |x| > 1; f′ < 0 for |x| < 1 | sign chart", "Local max f(−1) = 2; local min f(1) = −2 | first-derivative test", "f″ = 6x: ∩ for x < 0, ∪ for x > 0 | concavity", "Inflection point at (0, 0) | f″ changes sign"), "f′ sign chart, then f″ sign chart."),
+          C("L'Hôpital: other indeterminate forms", "0·∞, ∞ − ∞, 1^∞, 0⁰ and ∞⁰ must be rewritten as 0/0 or ∞/∞ first.", ST("@lim{x→0⁺} x ln x | form 0·(−∞)", "= @lim{x→0⁺} @f{ln x}{1/x} | rewrite: −∞/∞", "= @lim{x→0⁺} @f{1/x}{−1/x²} | L'Hôpital", "= @lim{x→0⁺} (−x) = @n{0} | simplify"), "Powers like 1^∞: take ln, find that limit, exponentiate."),
+          C("Common mistakes", "Exam traps.", SP(["Wrong", ["Quotient rule inside L'Hôpital", "Using L'Hôpital on non-indeterminate forms", "Plugging numbers in before differentiating (related rates)", "Ignoring endpoints in optimization"]], ["Right", ["Top′ over bottom′ separately", "Confirm 0/0 or ∞/∞ first", "Differentiate, then substitute", "Compare all candidates"]]), "Confirm the form; differentiate before numbers."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Two positive numbers add to 20. Maximize their product.", ["P = x(20 − x)", "P′ = 20 − 2x = 0", "x = 10, other = 10", "P = 100"], "100"],
+            ["Medium", "@lim{x→0} @f{1 − cos x}{x²}", ["Form 0/0: L'Hôpital", "@f{sin x}{2x}: still 0/0", "L'Hôpital again: @f{cos x}{2}", "At 0: @f{1}{2}"], "@f{1}{2}"],
+            ["Medium", "A circle's radius grows 3 cm/s. How fast is the area growing when r = 4?", ["A = πr²", "@f{dA}{dt} = 2πr·@f{dr}{dt}", "= 2π(4)(3)"], "24π cm²/s"],
+            ["Hard", "f(x) = x³ − 12x on [−3, 5]. Find the absolute max and min.", ["f′ = 3x² − 12 = 0 ⇒ x = ±2", "f(−2) = 16, f(2) = −16", "Endpoints: f(−3) = 9, f(5) = 65", "Compare all four"], "max 65 at x = 5; min −16 at x = 2"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["First-derivative test for a max", "f′ changes from + to −."], ["Inflection point", "Where f″ changes sign."], ["L'Hôpital applies to…", "0/0 or ∞/∞ only (rewrite other forms first)."], ["Related-rates order of steps", "Equation, differentiate in t, substitute, solve."], ["Mean Value Theorem", "f′(c) = @f{f(b) − f(a)}{b − a} for some c in (a, b)."]), "Know the tests by name."),
         ],
         quiz: [
           q("f′ changes from positive to negative at x = 3. At x = 3, f has…", ["a local minimum", "a local maximum", "an inflection point", "nothing special"], 1, "Rising then falling: a peak."),
@@ -237,6 +315,15 @@ const SUBJECTS: Subject[] = [
           C("FTC part 2: evaluate", "The part you already have down: antiderivative, then top minus bottom.", ST("@int{a}{b} f(x) dx = F(b) − F(a) | where F′ = f", "@int{0}{1} (2x + 1) dx = @n{[x² + x]}@ev{0}{1} | antiderivative", "= @n{(1 + 1)} − @n{(0 + 0)} | top minus bottom", "= @n{2} | done"), "Antiderivative, then top minus bottom."),
           C("FTC part 1: accumulate", "If g(x) = @int{0}{x} f(t) dt is the area so far, then g′(x) = f(x): the area grows at the rate of the curve's height. With a function as the upper limit, add the chain rule: @ddx @int{0}{x³} sin t dt = sin(x³) · 3x².", AN("accum"), "Derivative of an accumulation = the integrand at the top."),
           C("Properties to know", "These save time on every exam.", TI(["Flip bounds", "@int{a}{b} f dx = −@int{b}{a} f dx"], ["Same bounds", "@int{a}{a} f dx = 0"], ["Split", "@int{a}{b} f + @int{b}{c} f = @int{a}{c} f"], ["Below the axis", "area counts as negative"], ["Average value", "@f{1}{b − a} @int{a}{b} f dx"]), "A definite integral is net signed area."),
+          // deep:calc-ftc
+          C("Common mistakes", "Small slips on definite integrals.", SP(["Wrong", ["Adding + C to a definite integral", "F(a) − F(b)", "@ddx @int{0}{x²} f(t) dt = f(x²)", "Treating area below the axis as positive"]], ["Right", ["No + C: it cancels", "F(b) − F(a): top minus bottom", "= f(x²)·2x (chain rule)", "Net signed area; split at zeros for total area"]]), "Top minus bottom, chain rule on bounds."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "@int{1}{4} @f{1}{@sqrt{x}} dx", ["Rewrite: x^{−1/2}", "Antiderivative: 2@sqrt{x}", "2@sqrt{4} − 2@sqrt{1} = 4 − 2"], "2"],
+            ["Easy", "@int{0}{π/2} cos x dx", ["Antiderivative: sin x", "sin(π/2) − sin 0 = 1 − 0"], "1"],
+            ["Medium", "@ddx @int{0}{x²} cos t dt", ["FTC 1: integrand at the top: cos(x²)", "Chain rule: times @ddx x² = 2x"], "2x cos(x²)"],
+            ["Hard", "Average value of f(x) = x² on [0, 3].", ["Formula: @f{1}{b − a} @int{a}{b} f dx", "@int{0}{3} x² dx = [@f{x³}{3}]@ev{0}{3} = 9", "@f{1}{3} · 9"], "3"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["FTC part 1", "@ddx @int{a}{x} f(t) dt = f(x)"], ["FTC part 2", "@int{a}{b} f(x) dx = F(b) − F(a)"], ["@int{a}{a} f dx", "0"], ["Average value of f on [a, b]", "@f{1}{b − a} @int{a}{b} f dx"], ["Riemann sum width Δx", "@f{b − a}{n}"]), "Accumulation and evaluation."),
         ],
         quiz: [
           fill("@int{0}{2} 3x² dx = ___", ["8"], "[x³]@ev{0}{2} = 8 − 0 = 8."),
@@ -246,11 +333,142 @@ const SUBJECTS: Subject[] = [
           q("If @int{0}{3} f dx = 5 and @int{3}{7} f dx = 2, then @int{0}{7} f dx = ?", ["3", "7", "10", "−3"], 1, "Adjacent intervals add: 5 + 2 = 7."),
         ],
       },
-      { id: "calc-usub", title: "u-Substitution", sub: "The chain rule in reverse", outline: ["Let u be the inside function; du should appear in the integrand", "Example: @i 2x·cos(x²) dx = sin(x²) + C", "Change the bounds for definite integrals", "Adjust constants: @i e^{3x} dx = @f{1}{3}e^{3x} + C"] },
-      { id: "calc-tech", title: "More Integration Techniques", sub: "Tools for harder integrals", outline: ["Trig integrals using identities like sin²x = @f{1 − cos 2x}{2}", "Trig substitution for @sqrt{a² − x²}, @sqrt{a² + x²}, @sqrt{x² − a²}", "Partial fractions for rational functions", "Improper integrals"] },
-      { id: "calc-appint", title: "Applications of Integration", sub: "Areas, volumes, lengths", outline: ["Area between curves: @int{a}{b} (top − bottom) dx", "Volumes by disks, washers, and shells", "Arc length: @int{a}{b} @sqrt{1 + (f′(x))²} dx", "Average value of a function"] },
-      { id: "calc-series", title: "Sequences & Series", sub: "Infinite sums that converge", outline: ["Geometric series: @sum{n=0}{∞} arⁿ = @f{a}{1 − r} when |r| < 1", "Ratio, comparison, integral, and alternating series tests", "Power series and radius of convergence", "Taylor series: eˣ = @sum{n=0}{∞} @f{xⁿ}{n!}"] },
-      { id: "calc-de", title: "Intro to Differential Equations", sub: "Equations about rates of change", outline: ["Separable equations", "Slope fields", "Exponential growth and decay: y = Ce^{kt}", "Logistic growth"] },
+      {
+        id: "calc-usub", title: "u-Substitution", sub: "The chain rule in reverse",
+        cards: [
+          C("The idea", "If the integrand has an inside function g(x) and its derivative g′(x) as a factor, let u = g(x). Then du = g′(x) dx and the integral becomes simpler in u.", EQ("@i f(g(x))·g′(x) dx = @i f(u) du", "u = inside, du = (inside)′ dx", "Finish by substituting back u = g(x)"), "Look for an inside function whose derivative is also there."),
+          C("Worked: indefinite", "Two classics.", ST("@i 2x cos(x²) dx | inside is x², derivative 2x is present", "u = x², du = 2x dx ⇒ @i cos u du | substitute", "= sin u + C = @n{sin(x²) + C} | back to x", "@i @f{x}{x² + 1} dx | u = x² + 1, du = 2x dx", "= @f{1}{2}@i @f{du}{u} = @n{@f{1}{2}ln(x² + 1) + C} | fix the constant 2"), "Missing constant? Multiply and divide by it."),
+          C("Worked: definite (change the bounds)", "Convert the bounds to u so you never go back to x.", ST("@int{0}{1} x(x² + 1)³ dx | u = x² + 1", "du = 2x dx; x = 0 → u = 1, x = 1 → u = 2 | new bounds", "= @f{1}{2}@int{1}{2} u³ du | rewrite", "= @f{1}{2}[@f{u⁴}{4}]@ev{1}{2} = @f{1}{2}·@f{16 − 1}{4} | evaluate", "= @n{@f{15}{8}} | done"), "New variable, new bounds."),
+          C("Common mistakes", "Where u-sub goes wrong.", SP(["Wrong", ["Leaving some x's in the u-integral", "Old x-bounds on a u-integral", "Ignoring a missing constant factor", "Forcing u-sub on x·eˣ"]], ["Right", ["Everything in terms of u and du", "Convert bounds or substitute back", "Adjust: @i e^{3x} dx = @f{1}{3}e^{3x} + C", "Use parts when no derivative is present"]]), "Every x must go."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "@i 3x²(x³ + 2)⁵ dx", ["u = x³ + 2, du = 3x² dx", "@i u⁵ du = @f{u⁶}{6}", "Back-substitute"], "@f{(x³ + 2)⁶}{6} + C"],
+            ["Easy", "@i cos x · e^{sin x} dx", ["u = sin x, du = cos x dx", "@i eᵘ du = eᵘ"], "e^{sin x} + C"],
+            ["Medium", "@i tan x dx", ["tan x = @f{sin x}{cos x}", "u = cos x, du = −sin x dx", "−@i @f{du}{u} = −ln|u|"], "−ln|cos x| + C"],
+            ["Hard", "@int{0}{2} x e^{x²} dx", ["u = x², du = 2x dx", "Bounds: 0 → 0, 2 → 4", "@f{1}{2}@int{0}{4} eᵘ du = @f{1}{2}(e⁴ − 1)"], "@f{e⁴ − 1}{2}"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["When to use u-sub", "An inside function's derivative is a factor of the integrand."], ["@i e^{kx} dx", "@f{1}{k}e^{kx} + C"], ["@i @f{u′}{u} dx", "ln|u| + C"], ["Definite integral with u-sub", "Change the bounds to u-values."], ["@i tan x dx", "−ln|cos x| + C"]), "Reverse chain rule."),
+        ],
+        quiz: [
+          q("Best u for @i 6x²(x³ − 1)⁴ dx?", ["x²", "x³ − 1", "(x³ − 1)⁴", "6x²"], 1, "Its derivative 3x² is present (times 2)."),
+          fill("@i e^{3x} dx = ___ e^{3x} + C", ["1/3", "⅓"], "u = 3x, du = 3 dx."),
+          q("@int{0}{1} 2x(x² + 1) dx with u = x² + 1 has u-bounds…", ["0 to 1", "1 to 2", "0 to 2", "1 to 4"], 1, "u(0) = 1, u(1) = 2."),
+          q("@i @f{2x}{x² + 5} dx = ?", ["ln(x² + 5) + C", "@f{1}{x² + 5} + C", "2 ln x + C", "x² ln 5 + C"], 0, "u′/u integrates to ln|u|."),
+        ],
+      },
+      {
+        id: "calc-tech", title: "More Integration Techniques", sub: "Trig integrals, trig sub, partial fractions, improper",
+        cards: [
+          C("Which technique?", "Match the integrand's shape to a tool.", TI(["sinⁿ, cosⁿ", "identities: sin²x = @f{1 − cos 2x}{2}"], ["@sqrt{a² − x²}", "x = a sin θ"], ["@sqrt{a² + x²} or a² + x²", "x = a tan θ"], ["@sqrt{x² − a²}", "x = a sec θ"], ["@f{P(x)}{Q(x)}, Q factors", "partial fractions"], ["∞ bound or blow-up", "improper: use a limit"]), "Shape → tool."),
+          C("Worked: partial fractions", "@i @f{5x − 1}{(x + 1)(x − 2)} dx", ST("@f{5x − 1}{(x + 1)(x − 2)} = @f{A}{x + 1} + @f{B}{x − 2} | set up", "5x − 1 = A(x − 2) + B(x + 1) | clear denominators", "x = 2: 9 = 3B ⇒ B = 3; x = −1: −6 = −3A ⇒ A = 2 | smart x-values", "@i (@f{2}{x + 1} + @f{3}{x − 2}) dx | split", "= @n{2ln|x + 1| + 3ln|x − 2| + C} | each is ln"), "Degree of top < bottom first (long divide if not)."),
+          C("Worked: trig substitution", "@i @f{x²}{@sqrt{1 − x²}} dx", ST("x = sin θ, dx = cos θ dθ, @sqrt{1 − x²} = cos θ | √(a² − x²) pattern", "@i @f{sin²θ cos θ}{cos θ} dθ = @i sin²θ dθ | simplify", "= @f{θ}{2} − @f{sin 2θ}{4} | half-angle identity", "= @f{θ}{2} − @f{sin θ cos θ}{2} | sin 2θ = 2 sin θ cos θ", "= @n{@f{1}{2}(arcsin x − x@sqrt{1 − x²}) + C} | back to x with a triangle"), "Draw the reference triangle to convert back."),
+          C("Worked: improper integrals", "Replace the bad bound with a letter and take a limit.", ST("@int{1}{∞} @f{1}{x²} dx = @lim{b→∞} [−@f{1}{x}]@ev{1}{b} | limit form", "= @lim{b→∞} (1 − @f{1}{b}) = @n{1} | converges", "@int{1}{∞} @f{1}{x} dx = @lim{b→∞} ln b = ∞ | diverges", "p-test: @int{1}{∞} @f{1}{xᵖ} dx converges iff p > 1 | memorize"), "A limit decides convergence."),
+          C("Common mistakes", "Technique traps.", SP(["Wrong", ["Partial fractions when top degree ≥ bottom", "Forgetting dx = a cos θ dθ", "Answer left in θ", "Treating @int{−1}{1} @f{1}{x²} dx as ordinary"]], ["Right", ["Long-divide first", "Substitute dx too", "Convert back with a triangle", "Blow-up at 0: split and use limits (diverges)"]]), "Check the integrand for hidden blow-ups."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "@int{0}{∞} e^{−x} dx", ["@lim{b→∞} [−e^{−x}]@ev{0}{b}", "= @lim{b→∞} (1 − e^{−b})"], "1"],
+            ["Medium", "@i sin³x dx", ["sin³x = (1 − cos²x) sin x", "u = cos x, du = −sin x dx", "−@i (1 − u²) du = −u + @f{u³}{3}"], "−cos x + @f{cos³x}{3} + C"],
+            ["Medium", "@i @f{dx}{x² + 9}", ["x = 3 tan θ, dx = 3 sec²θ dθ", "x² + 9 = 9 sec²θ", "@i @f{1}{3} dθ = @f{θ}{3}"], "@f{1}{3}arctan(@f{x}{3}) + C"],
+            ["Hard", "@i @f{dx}{x² − 1}", ["@f{1}{(x − 1)(x + 1)} = @f{A}{x − 1} + @f{B}{x + 1}", "1 = A(x + 1) + B(x − 1): A = @f{1}{2}, B = −@f{1}{2}", "@f{1}{2}ln|x − 1| − @f{1}{2}ln|x + 1|"], "@f{1}{2}ln|@f{x − 1}{x + 1}| + C"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["sin²x identity", "@f{1 − cos 2x}{2}"], ["Substitution for @sqrt{a² − x²}", "x = a sin θ"], ["Substitution for a² + x²", "x = a tan θ"], ["@int{1}{∞} @f{1}{xᵖ} dx converges when…", "p > 1"], ["@i @f{dx}{a² + x²}", "@f{1}{a}arctan(@f{x}{a}) + C"]), "Shape tells you the tool."),
+        ],
+        quiz: [
+          q("For @sqrt{4 − x²}, substitute…", ["x = 2 sin θ", "x = 2 tan θ", "x = 2 sec θ", "u = 4 − x²"], 0, "a² − x² → a sin θ."),
+          q("@int{1}{∞} @f{1}{@sqrt{x}} dx…", ["converges to 2", "converges to 1", "diverges", "equals 0"], 2, "p = ½ ≤ 1."),
+          fill("@f{1}{x(x + 1)} = @f{1}{x} − @f{1}{___}", ["x+1", "x + 1"], "A = 1, B = −1."),
+          q("@i cos²x dx = ?", ["@f{x}{2} + @f{sin 2x}{4} + C", "@f{cos³x}{3} + C", "sin²x + C", "@f{x}{2} − @f{sin 2x}{4} + C"], 0, "cos²x = (1 + cos 2x)/2."),
+        ],
+      },
+      {
+        id: "calc-appint", title: "Applications of Integration", sub: "Areas, volumes, lengths",
+        cards: [
+          C("Formulas", "Each one is 'add up thin slices'.", EQ("Area: @int{a}{b} (top − bottom) dx", "Disks: V = π@int{a}{b} R(x)² dx", "Washers: V = π@int{a}{b} (R² − r²) dx", "Shells: V = 2π@int{a}{b} x·h(x) dx", "Arc length: L = @int{a}{b} @sqrt{1 + (f′(x))²} dx"), "Slice, find one slice, integrate."),
+          C("Worked: area & washers", "Region between y = x and y = x² on [0, 1].", ST("Intersections: x = x² ⇒ x = 0, 1 | bounds", "Area = @int{0}{1} (x − x²) dx = @f{1}{2} − @f{1}{3} = @n{@f{1}{6}} | top is y = x", "Rotate about the x-axis: R = x, r = x² | washers", "V = π@int{0}{1} (x² − x⁴) dx = π(@f{1}{3} − @f{1}{5}) | outer² − inner²", "= @n{@f{2π}{15}} | done"), "Square each radius separately."),
+          C("Worked: shells & arc length", "Shells avoid solving for x.", ST("y = x², 0 ≤ x ≤ 2, about the y-axis | shells", "V = 2π@int{0}{2} x·x² dx = 2π[@f{x⁴}{4}]@ev{0}{2} = @n{8π} | radius x, height x²", "Arc length of y = @f{2}{3}x^{3/2}, 0 to 3 | f′ = @sqrt{x}", "L = @int{0}{3} @sqrt{1 + x} dx = @f{2}{3}(1 + x)^{3/2}@ev{0}{3} | u = 1 + x", "= @f{2}{3}(8 − 1) = @n{@f{14}{3}} | done"), "Shells: 2π·radius·height·thickness."),
+          C("Common mistakes", "Volume errors.", SP(["Wrong", ["π∫(R − r)² dx", "Wrong top/bottom order (negative area)", "Using the shell formula with the wrong radius", "Forgetting the 1 in √(1 + f′²)"]], ["Right", ["π∫(R² − r²) dx", "Sketch and find which curve is on top", "Radius = distance to the axis", "@sqrt{1 + (f′)²}"]]), "Sketch first, always."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Area under y = 4 − x² above the x-axis.", ["Zeros at x = ±2", "@int{−2}{2} (4 − x²) dx", "= [4x − @f{x³}{3}]@ev{−2}{2} = @f{16}{3} − (−@f{16}{3})"], "@f{32}{3}"],
+            ["Easy", "Rotate y = @sqrt{x}, 0 ≤ x ≤ 4, about the x-axis.", ["Disks: R = @sqrt{x}", "π@int{0}{4} x dx = π·8"], "8π"],
+            ["Medium", "Average value of sin x on [0, π].", ["@f{1}{π}@int{0}{π} sin x dx", "@int{0}{π} sin x dx = 2"], "@f{2}{π}"],
+            ["Hard", "Rotate the region between y = x and y = x² about the y-axis (shells).", ["Radius x, height x − x²", "2π@int{0}{1} x(x − x²) dx = 2π@int{0}{1} (x² − x³) dx", "= 2π(@f{1}{3} − @f{1}{4})"], "@f{π}{6}"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["Washer formula", "π@int{a}{b} (R² − r²) dx"], ["Shell formula", "2π@int{a}{b} (radius)(height) dx"], ["Arc length formula", "@int{a}{b} @sqrt{1 + (f′)²} dx"], ["Area between curves", "@int{a}{b} (top − bottom) dx"], ["Disk method radius", "Distance from the axis to the curve"]), "Slice and sum."),
+        ],
+        quiz: [
+          fill("Area between y = x and y = x² on [0, 1] = 1/___", ["6"], "1/2 − 1/3."),
+          q("Washer volume uses…", ["π∫(R − r)² dx", "π∫(R² − r²) dx", "2π∫R r dx", "∫(R² − r²) dx"], 1, "Outer area minus inner area."),
+          q("Shells about the y-axis use radius…", ["y", "x", "f(x)", "2πx²"], 1, "Distance to the y-axis is x."),
+          q("Arc length integrand?", ["@sqrt{1 + f′²}", "1 + f′²", "@sqrt{f² + f′²}", "π f²"], 0, "Pythagoras on dx and dy."),
+        ],
+      },
+      {
+        id: "calc-series", title: "Sequences & Series", sub: "Infinite sums that converge",
+        cards: [
+          C("Sequences vs series", "A sequence is a list aₙ; a series adds the list: S = @sum{n=1}{∞} aₙ. The series converges if its partial sums Sₙ approach a finite number. First check: if aₙ doesn't → 0, the series diverges (nth-term test). If aₙ → 0, you still need a test.", EQ("Geometric: @sum{n=0}{∞} arⁿ = @f{a}{1 − r} when |r| < 1", "p-series: @sum{n=1}{∞} @f{1}{nᵖ} converges iff p > 1", "Harmonic @sum{n=1}{∞} @f{1}{n} diverges"), "aₙ → 0 is necessary, not sufficient."),
+          C("Which test?", "A decision path that works on most exam series.", F("aₙ ↛ 0? | diverges (nth-term test)", "Geometric or p-series? | use the formula", "Factorials or ⁿ powers? | ratio test: L < 1 converges", "Looks like a known series? | comparison / limit comparison", "Alternating, |aₙ| ↓ 0? | alternating series test converges", "f(n) easy to integrate? | integral test"), "Ratio test loves factorials."),
+          C("Worked: two tests", "Show every step.", ST("@sum{n=0}{∞} 3(@f{2}{3})ⁿ | geometric, a = 3, r = 2/3", "= @f{3}{1 − 2/3} = @n{9} | converges", "@sum{n=1}{∞} @f{n}{2ⁿ}: @f{aₙ₊₁}{aₙ} = @f{n + 1}{2n} | ratio test", "→ @f{1}{2} < 1 ⇒ @n{converges} | L < 1"), "Ratio limit < 1 converges, > 1 diverges, = 1 no info."),
+          C("Power & Taylor series", "A power series @sum cₙ(x − a)ⁿ converges on an interval of radius R (find it with the ratio test, then check the endpoints). Taylor: f(x) = @sum{n=0}{∞} @f{f⁽ⁿ⁾(a)}{n!}(x − a)ⁿ.", TI(["eˣ", "1 + x + @f{x²}{2!} + @f{x³}{3!} + …"], ["sin x", "x − @f{x³}{3!} + @f{x⁵}{5!} − …"], ["cos x", "1 − @f{x²}{2!} + @f{x⁴}{4!} − …"], ["@f{1}{1 − x}", "1 + x + x² + … (|x| < 1)"], ["ln(1 + x)", "x − @f{x²}{2} + @f{x³}{3} − …"]), "Know these five by heart."),
+          C("Common mistakes", "Series traps.", SP(["Wrong", ["aₙ → 0, so it converges", "Ratio test L = 1 means converges", "Forgetting to test endpoints", "Geometric sum starting at n = 1 with a = first term at n = 0"]], ["Right", ["Harmonic: aₙ → 0 but diverges", "L = 1: inconclusive, try another test", "Plug each endpoint into the series", "a is the first term actually added"]]), "Endpoints need their own test."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "@sum{n=0}{∞} (@f{1}{2})ⁿ", ["Geometric: a = 1, r = @f{1}{2}", "@f{1}{1 − 1/2}"], "2"],
+            ["Easy", "Does @sum{n=1}{∞} @f{n}{n + 1} converge?", ["aₙ → 1, not 0", "nth-term test"], "Diverges"],
+            ["Medium", "Does @sum{n=1}{∞} @f{n!}{10ⁿ} converge?", ["Ratio: @f{(n + 1)!}{10ⁿ⁺¹}·@f{10ⁿ}{n!} = @f{n + 1}{10}", "→ ∞ > 1"], "Diverges"],
+            ["Hard", "Interval of convergence of @sum{n=0}{∞} @f{(x − 2)ⁿ}{3ⁿ}", ["Geometric with r = @f{x − 2}{3}", "Need |x − 2| < 3 ⇒ −1 < x < 5", "Endpoints: terms are (±1)ⁿ, not → 0, so both diverge"], "(−1, 5)"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["Geometric series sum", "@f{a}{1 − r}, |r| < 1"], ["p-series converges when", "p > 1"], ["Ratio test", "L = lim |aₙ₊₁/aₙ|: < 1 conv., > 1 div., = 1 inconclusive"], ["Maclaurin series for eˣ", "@sum{n=0}{∞} @f{xⁿ}{n!}"], ["Alternating series test", "|aₙ| decreasing to 0 ⇒ converges"]), "Tests by name and condition."),
+        ],
+        quiz: [
+          q("@sum{n=1}{∞} @f{1}{n²}", ["converges (p = 2)", "diverges", "equals 1", "inconclusive"], 0, "p-series with p > 1."),
+          fill("@sum{n=0}{∞} (@f{1}{3})ⁿ = ___", ["3/2", "1.5"], "1/(1 − 1/3)."),
+          q("Ratio test gives L = 1. Then…", ["converges", "diverges", "inconclusive", "sum is 1"], 2, "Try another test."),
+          q("The harmonic series…", ["converges to 2", "diverges", "converges to ln 2", "converges to e"], 1, "Even though 1/n → 0."),
+        ],
+      },
+      {
+        id: "calc-polar", title: "Parametric & Polar", sub: "Curves traced by t and θ", tag: "New",
+        cards: [
+          C("Parametric curves", "x = x(t), y = y(t) traces a path as t runs. Slopes and lengths come from the t-derivatives.", EQ("@f{dy}{dx} = @f{dy/dt}{dx/dt}", "@f{d²y}{dx²} = @f{@f{d}{dt}(dy/dx)}{dx/dt}", "Length: L = @int{a}{b} @sqrt{(x′)² + (y′)²} dt"), "Divide the t-rates."),
+          C("Worked: parametric", "x = t², y = t³.", ST("@f{dy}{dx} = @f{3t²}{2t} = @f{3t}{2} | divide the rates", "At t = 2: slope = 3; point (4, 8) | tangent: y − 8 = 3(x − 4)", "@f{d²y}{dx²} = @f{3/2}{2t} = @n{@f{3}{4t}} | derivative of slope ÷ dx/dt", "Circle x = 3cos t, y = 3sin t: x′² + y′² = 9 | length integrand 3", "L = @int{0}{2π} 3 dt = @n{6π} | circumference ✓"), "Second derivative: divide by dx/dt again."),
+          C("Polar coordinates", "A point is (r, θ): distance r, angle θ. Convert with x = r cos θ, y = r sin θ, r² = x² + y². Area of a polar region is a sum of thin wedges.", TI(["x", "r cos θ"], ["y", "r sin θ"], ["r²", "x² + y²"], ["Area", "@f{1}{2}@int{α}{β} r² dθ"], ["r = a", "circle radius a"], ["r = 1 + cos θ", "cardioid"]), "Wedge area = ½r²dθ."),
+          C("Worked: polar area", "Cardioid r = 1 + cos θ.", ST("A = @f{1}{2}@int{0}{2π} (1 + cos θ)² dθ | one full loop", "= @f{1}{2}@int{0}{2π} (1 + 2cos θ + cos²θ) dθ | expand", "@int{0}{2π} 1 = 2π, @int{0}{2π} 2cos θ = 0, @int{0}{2π} cos²θ = π | term by term", "A = @f{1}{2}(2π + 0 + π) = @n{@f{3π}{2}} | done"), "Square r, then use cos² = (1 + cos 2θ)/2."),
+          C("Common mistakes", "Watch these.", SP(["Wrong", ["@f{dy}{dx} = @f{dx/dt}{dy/dt}", "Polar area = ∫ r dθ", "Forgetting the ½", "Tracing a loop twice (wrong θ range)"]], ["Right", ["y-rate on top", "½∫ r² dθ", "Keep the ½", "Find the θ that traces once"]]), "Check the θ range with a sketch."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Convert (r, θ) = (2, @f{π}{3}) to (x, y).", ["x = 2cos(π/3) = 1", "y = 2sin(π/3) = @sqrt{3}"], "(1, @sqrt{3})"],
+            ["Easy", "Write x² + y² = 9 in polar.", ["r² = 9"], "r = 3"],
+            ["Medium", "Eliminate t: x = 2t + 1, y = t².", ["t = @f{x − 1}{2}", "y = (@f{x − 1}{2})²"], "y = @f{(x − 1)²}{4}"],
+            ["Hard", "Area inside r = 2cos θ.", ["One trace: θ from −@f{π}{2} to @f{π}{2}", "@f{1}{2}@int 4cos²θ dθ = @int 2cos²θ dθ", "= @int (1 + cos 2θ) dθ = π over that range"], "π (a circle of radius 1)"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["Parametric slope", "@f{dy/dt}{dx/dt}"], ["Parametric arc length", "@int @sqrt{(x′)² + (y′)²} dt"], ["Polar → x, y", "x = r cos θ, y = r sin θ"], ["Polar area", "@f{1}{2}@int r² dθ"], ["Graph of r = 1 + cos θ", "Cardioid"]), "Rates over rates; half r squared."),
+        ],
+        quiz: [
+          q("x = t², y = t³. dy/dx = ?", ["@f{3t}{2}", "@f{2}{3t}", "6t⁵", "3t²"], 0, "3t² / 2t."),
+          q("Polar area formula", ["@int r dθ", "@f{1}{2}@int r² dθ", "π@int r² dθ", "@int r² dθ"], 1, "Wedges of area ½r²dθ."),
+          fill("r = 4 in Cartesian: x² + y² = ___", ["16"], "r² = x² + y²."),
+          q("(r, θ) = (2, π/2) is (x, y) =", ["(0, 2)", "(2, 0)", "(1, 1)", "(−2, 0)"], 0, "cos(π/2) = 0, sin(π/2) = 1."),
+        ],
+      },
+      {
+        id: "calc-de", title: "Intro to Differential Equations", sub: "Equations about rates of change",
+        cards: [
+          C("What a DE is", "A differential equation relates a function to its derivatives. A solution is a function, not a number. A slope field draws the slope y′ at many points so you can see solution curves before solving.", TI(["Separable", "@f{dy}{dx} = g(x)h(y)"], ["Growth/decay", "y′ = ky ⇒ y = Ce^{kt}"], ["Logistic", "P′ = kP(1 − @f{P}{K})"], ["Euler's method", "yₙ₊₁ = yₙ + h·f(xₙ, yₙ)"]), "Solutions are functions."),
+          C("Worked: separable", "@f{dy}{dx} = xy, y(0) = 3.", ST("@f{dy}{y} = x dx | separate", "ln|y| = @f{x²}{2} + C | integrate both sides", "y = Ae^{x²/2} | exponentiate", "y(0) = 3 ⇒ A = 3 | initial condition", "@n{y = 3e^{x²/2}} | done"), "Separate, integrate, solve, apply the condition."),
+          C("Worked: half-life", "100 g of an isotope with a half-life of 5 years.", ST("y = 100e^{kt}, 50 = 100e^{5k} | half after 5 yrs", "k = −@f{ln 2}{5} | solve", "y(15) = 100e^{−3 ln 2} = 100·@f{1}{8} | 3 half-lives", "= @n{12.5 g} | done"), "k = −ln 2 / half-life."),
+          C("Logistic growth & Euler", "Logistic growth starts exponential, then levels off at the carrying capacity K; it grows fastest at P = K/2. Euler's method steps along slopes: y′ = x + y, y(0) = 1, h = 0.1 gives y(0.1) ≈ 1.1 and y(0.2) ≈ 1.1 + 0.1(1.2) = 1.22.", DO("Small P | nearly exponential", "P = K/2 | fastest growth", "P → K | growth slows", "P = K | equilibrium"), "Logistic: S-curve to K."),
+          C("Common mistakes", "DE traps.", SP(["Wrong", ["Forgetting + C before using the condition", "e^{x²/2 + C} = e^{x²/2} + C", "Dividing by y without checking y = 0", "Using k > 0 for decay"]], ["Right", ["Add C when you integrate", "= Ae^{x²/2}", "y = 0 may be a solution too", "Decay: k < 0"]]), "C first, condition second."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "y′ = −2y, y(0) = 5", ["Form y = Ce^{kt}, k = −2", "C = 5"], "y = 5e^{−2t}"],
+            ["Medium", "@f{dy}{dx} = @f{y}{x}", ["@f{dy}{y} = @f{dx}{x}", "ln|y| = ln|x| + C", "y = Ax"], "y = Ax"],
+            ["Medium", "@f{dy}{dx} = @f{x}{y}, y(0) = 2", ["y dy = x dx", "@f{y²}{2} = @f{x²}{2} + C", "y(0) = 2 ⇒ C = 2, so y² = x² + 4"], "y = @sqrt{x² + 4}"],
+            ["Hard", "Logistic P′ = 0.4P(1 − @f{P}{1000}). When is growth fastest, and what is the limit?", ["Growth rate is a downward parabola in P", "Max at P = K/2", "As t → ∞, P → K"], "fastest at P = 500; P → 1000"],
+          ), "Attempt each one before revealing; then check your answer another way."),
+          C("Flashcards", "Spaced review cards.", FC(["Solution of y′ = ky", "y = Ce^{kt}"], ["Separable DE steps", "Separate, integrate both sides, solve for y, apply the condition."], ["Logistic carrying capacity", "K: the level P approaches"], ["Euler's method step", "yₙ₊₁ = yₙ + h·f(xₙ, yₙ)"], ["Decay constant from half-life T", "k = −@f{ln 2}{T}"]), "Know the four models."),
+        ],
+        quiz: [
+          q("Solution of y′ = 3y with y(0) = 2", ["2e^{3t}", "3e^{2t}", "2 + 3t", "e^{3t} + 2"], 0, "Ce^{kt} with C = 2."),
+          fill("Logistic growth is fastest at P = K / ___", ["2"], "Half the carrying capacity."),
+          q("First step for dy/dx = x²y", ["Integrate both sides", "Separate: dy/y = x² dx", "Use Euler", "Differentiate"], 1, "Separate first."),
+          q("Euler: y′ = y, y(0) = 1, h = 0.5. y(0.5) ≈", ["1.5", "1.65", "2", "0.5"], 0, "1 + 0.5·1."),
+        ],
+      },
     ],
   },
   {
@@ -903,9 +1121,11 @@ const SUBJECTS: Subject[] = [
 
 const UM: Record<string, { s: Subject; u: Unit; idx: number }> = {};
 SUBJECTS.forEach((s) => s.units.forEach((u, idx) => { UM[u.id] = { s, u, idx }; }));
+const FLASH: Record<string, [string, string, string]> = {};
+SUBJECTS.forEach((s) => s.units.forEach((u) => (u.cards ?? []).forEach((c) => { if (c.v.t === "flash") c.v.cards.forEach(([f, b], i) => { FLASH[`${u.id}#${i}`] = [u.id, f, b]; }); })));
 const FOCUS: [string, string][] = [["calc-limits", "Limits (0/0)"], ["calc-chain", "Chain rule"], ["calc-parts", "Integration by parts"]];
 
-type Prog = { done: Record<string, boolean>; score: Record<string, [number, number]>; missed: Record<string, number>; box: Record<string, number>; due: Record<string, number>; days: string[]; rev?: string; les?: string; lesId?: string };
+type Prog = { done: Record<string, boolean>; score: Record<string, [number, number]>; missed: Record<string, number>; box: Record<string, number>; due: Record<string, number>; days: string[]; rev?: string; les?: string; lesId?: string; fb?: Record<string, number>; fd?: Record<string, number> };
 type Item = { u: string; q: number };
 type Res = Item & { ok: boolean };
 type Screen =
@@ -914,7 +1134,8 @@ type Screen =
   | { k: "unit"; u: string; i: number; d: 1 | -1 }
   | { k: "quiz"; mode: "unit" | "review"; u?: string; items: Item[] }
   | { k: "result"; mode: "unit" | "review"; u?: string; res: Res[] }
-  | { k: "review" };
+  | { k: "review" }
+  | { k: "flash" };
 
 const KEY = "tutor-study-path-v2";
 const WHO_KEY = "study-path-who-v1";
@@ -966,6 +1187,8 @@ function cleanProg(raw: unknown): Prog {
     rev: typeof r.rev === "string" ? r.rev : undefined,
     les: typeof r.les === "string" ? r.les : undefined,
     lesId: typeof r.lesId === "string" && UM[r.lesId] ? r.lesId : undefined,
+    fb: numMap(r.fb, (k) => !!FLASH[k]),
+    fd: numMap(r.fd, (k) => !!FLASH[k]),
   };
 }
 function readSaved(): Prog {
@@ -3345,6 +3568,123 @@ const SCENES: Record<AnimKind, (x: Ctx) => ReactNode> = {
   seats: SSeats, venn: SVenn, bill: SBill,
   statements: SStatements, waterfall: SWaterfall, multiple: SMultiple, dscr: SDscr, stack: SStack, ledger: SLedger, breakeven: SBreakeven, npv: SNpv, sd: SSd, stats: SStats, fourp: SFourP, bottleneck: SBottleneck, porter: SPorter, zopa: SZopa,
 };
+// ---------- Detailed-lesson blocks: practice, flashcards, sources, debates, essays ----------
+const PB = 16;
+const pDigit = (st: number, i: number) => Math.floor(st / Math.pow(PB, i)) % PB;
+const LVL: Record<string, [string, string]> = { Easy: ["#10B981", "#059669"], Medium: ["#F59E0B", "#D97706"], Hard: ["#EF4444", "#DC2626"] };
+function Practice(probs: Prob[], x: Ctx): ReactNode {
+  const st = Math.max(0, x.st || 0);
+  const btn = (primary: boolean): CSSProperties => ({ font: "inherit", fontSize: 14.5, fontWeight: 700, minHeight: 44, padding: "0 14px", borderRadius: 13, border: primary ? "none" : `1.5px solid ${x.th.border.default}`, background: primary ? grad(x.g) : x.th.bg.base, color: primary ? ink(x.g[0]) : x.th.text.primary, cursor: "pointer" });
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      {probs.slice(0, 6).map(([lvl, qq, steps, ans], i) => {
+        const n = Math.min(steps.length, PB - 2);
+        const r = Math.min(pDigit(st, i), n + 1);
+        const set = (v: number) => x.setSt(st + (v - r) * Math.pow(PB, i));
+        const lc = LVL[lvl] ?? [x.c, x.c];
+        return (
+          <div key={i} data-practice={i} style={{ ...panel(x), padding: "12px 12px 10px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+              <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", padding: "3px 9px", borderRadius: 999, background: x.dk ? `${lc[0]}33` : `${lc[0]}22`, color: x.dk ? lc[0] : lc[1] }}>{lvl}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: x.th.text.tertiary }}>Problem {i + 1}</span>
+            </div>
+            <div style={{ fontSize: 16.5, lineHeight: "25px", overflowWrap: "break-word" }}>{mx(qq)}</div>
+            {r > 0 ? (
+              <div style={{ marginTop: 8, borderTop: `1px solid ${x.th.border.subtle}`, paddingTop: 4 }}>
+                {steps.slice(0, Math.min(r, n)).map((l, j) => {
+                  const [m, note] = split2(l);
+                  return (
+                    <div key={j} style={{ ...A("spIn", 0, 0.35), padding: "6px 0", borderBottom: `1px dashed ${x.th.border.subtle}` }}>
+                      <div style={{ fontSize: 15.5, overflowWrap: "break-word" }}><span style={{ fontWeight: 800, color: tc(x, x.c), marginRight: 6 }}>{j + 1}.</span>{mx(m)}</div>
+                      {note ? <div style={{ fontSize: 13.5, color: x.th.text.secondary, marginTop: 2, paddingLeft: 18 }}>{mx(note)}</div> : null}
+                    </div>
+                  );
+                })}
+                {r > n ? <div style={{ ...A("spIn", 0, 0.35), marginTop: 8, padding: "8px 10px", borderRadius: 12, background: tint(x, x.c, x.dk ? 0.18 : 0.08), fontWeight: 700, fontSize: 15.5, overflowWrap: "break-word" }}>Answer: {mx(ans)}</div> : null}
+              </div>
+            ) : null}
+            <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+              {r <= n ? <button className="sp-tap" data-reveal="step" onClick={() => set(r + 1)} style={{ ...btn(true), flex: "1 1 130px" }}>{r === 0 ? "Show step 1" : r < n ? `Next step (${r + 1}/${n})` : "Show answer"}</button> : null}
+              {r <= n ? <button className="sp-tap" data-reveal="all" onClick={() => set(n + 1)} style={btn(false)}>Full solution</button> : <button className="sp-tap" onClick={() => set(0)} style={btn(false)}>Hide solution</button>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function Flash(cards: [string, string][], x: Ctx): ReactNode {
+  const n = cards.length;
+  if (!n) return null;
+  const st = Math.max(0, x.st || 0);
+  const idx = Math.min(Math.floor(st / 2), n - 1), flip = st % 2 === 1;
+  const [f, b] = cards[idx];
+  const btn: CSSProperties = { font: "inherit", fontSize: 15, fontWeight: 700, minHeight: 46, padding: "0 16px", borderRadius: 14, border: `1.5px solid ${x.th.border.default}`, background: x.th.bg.base, color: x.th.text.primary, cursor: "pointer" };
+  return (
+    <div>
+      <button className="sp-tap" data-flash-card="1" onClick={() => x.setSt(idx * 2 + (flip ? 0 : 1))} aria-label={flip ? "Show the front" : "Flip to see the answer"} style={{ font: "inherit", color: "inherit", width: "100%", minHeight: 150, borderRadius: 20, padding: "18px 16px", cursor: "pointer", textAlign: "center", border: `2px solid ${flip ? x.c : x.th.border.default}`, background: flip ? tint(x, x.c, x.dk ? 0.16 : 0.07) : x.th.bg.base, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: x.th.text.tertiary }}>{flip ? "Answer" : "Prompt"} · {idx + 1}/{n}</span>
+        <span key={`${idx}-${flip}`} style={{ ...A("spIn", 0, 0.35), fontSize: flip ? 16.5 : 18.5, fontWeight: flip ? 500 : 750, lineHeight: flip ? "25px" : "27px", overflowWrap: "break-word", maxWidth: "100%" }}>{mx(flip ? b : f)}</span>
+        {!flip ? <span style={{ fontSize: 13, color: x.th.text.tertiary }}>Tap to flip</span> : null}
+      </button>
+      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+        <button className="sp-tap" onClick={() => x.setSt(Math.max(0, idx - 1) * 2)} disabled={idx === 0} style={{ ...btn, flex: 1, opacity: idx === 0 ? 0.45 : 1 }}>Previous</button>
+        <button className="sp-tap" data-flash-next="1" onClick={() => x.setSt(((idx + 1) % n) * 2)} style={{ ...btn, flex: 1, border: "none", background: grad(x.g), color: ink(x.g[0]) }}>{idx === n - 1 ? "Start over" : "Next card"}</button>
+      </div>
+      <div style={{ fontSize: 13, color: x.th.text.tertiary, marginTop: 8, textAlign: "center" }}>Finish the unit to add these to your spaced Flashcards review.</div>
+    </div>
+  );
+}
+function Source(text: string, cite: string, x: Ctx): ReactNode {
+  return (
+    <figure style={{ margin: 0, ...panel(x), padding: "14px 14px 12px 16px", borderLeft: `5px solid ${x.c}`, ...A("spIn", 0, 0.5) }}>
+      <div aria-hidden="true" style={{ fontSize: 40, lineHeight: "26px", height: 22, color: tc(x, x.c), fontFamily: "Georgia, serif" }}>“</div>
+      <blockquote style={{ margin: 0, fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 17, lineHeight: "27px", fontStyle: "italic", overflowWrap: "break-word" }}>{text}</blockquote>
+      <figcaption style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700, color: x.th.text.secondary }}>— {cite}</figcaption>
+    </figure>
+  );
+}
+function Debate(views: [string, string][], x: Ctx): ReactNode {
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      {views.map(([who, view], i) => {
+        const col = x.H[i % x.H.length];
+        return (
+          <div key={i} style={{ ...panel(x), ...A("spIn", i * 160, 0.45), padding: "10px 12px", borderLeft: `4px solid ${col}` }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: col, marginBottom: 3 }}>{who}</div>
+            <div style={{ fontSize: 15, lineHeight: "22px", overflowWrap: "break-word" }}>{mx(view)}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function Essay(prompt: string, outline: string[], x: Ctx): ReactNode {
+  const open = (x.st || 0) > 0;
+  return (
+    <div>
+      <div style={{ ...panel(x), padding: "12px 14px", background: tint(x, x.c, x.dk ? 0.14 : 0.06), border: `1.5px solid ${x.c}66` }}>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: tc(x, x.c) }}>Essay prompt</div>
+        <div style={{ fontSize: 16.5, lineHeight: "25px", fontWeight: 650, marginTop: 4, overflowWrap: "break-word" }}>{prompt}</div>
+      </div>
+      {open ? (
+        <ol style={{ margin: "10px 0 0", padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
+          {outline.map((l, i) => {
+            const [h, d] = split2(l);
+            return (
+              <li key={i} style={{ ...panel(x), ...A("spIn", i * 90, 0.35), padding: "8px 12px", display: "flex", gap: 10 }}>
+                <span style={{ flex: "0 0 auto", width: 26, height: 26, borderRadius: 9, background: grad(x.g), color: ink(x.g[0]), fontWeight: 800, fontSize: 13.5, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
+                <span style={{ minWidth: 0, fontSize: 15, lineHeight: "22px", overflowWrap: "break-word" }}><b>{h}</b>{d ? <span style={{ color: x.th.text.secondary }}> {d}</span> : null}</span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+      <button className="sp-tap" data-essay="1" onClick={() => x.setSt(open ? 0 : 1)} style={{ font: "inherit", marginTop: 10, width: "100%", fontSize: 15, fontWeight: 700, minHeight: 46, borderRadius: 14, border: open ? `1.5px solid ${x.th.border.default}` : "none", background: open ? x.th.bg.base : grad(x.g), color: open ? x.th.text.primary : ink(x.g[0]), cursor: "pointer" }}>{open ? "Hide model outline" : "Plan yours first, then show the model outline"}</button>
+    </div>
+  );
+}
+
 function drawVis(v: Vis, x: Ctx): ReactNode {
   switch (v.t) {
     case "flow": return Flow(v.steps, x);
@@ -3358,11 +3698,16 @@ function drawVis(v: Vis, x: Ctx): ReactNode {
     case "eq": return Eq(v.lines, x);
     case "tiles": return Tiles(v.items, x);
     case "steps": return Steps(v.lines, x);
+    case "practice": return Practice(v.probs, x);
+    case "flash": return Flash(v.cards, x);
+    case "source": return Source(v.text, v.cite, x);
+    case "debate": return Debate(v.views, x);
+    case "essay": return Essay(v.prompt, v.outline, x);
     case "anim": { const f = SCENES[v.k]; return f ? f(x) : null; }
   }
   return null;
 }
-const isInteractive = (v: Vis) => v.t === "steps" || (v.t === "anim" && (v.k === "cell" || v.k === "mitosis" || v.k === "vsepr" || v.k === "dscr"));
+const isInteractive = (v: Vis) => v.t === "steps" || v.t === "practice" || v.t === "flash" || v.t === "essay" || v.t === "source" || v.t === "debate" || (v.t === "anim" && (v.k === "cell" || v.k === "mitosis" || v.k === "vsepr" || v.k === "dscr"));
 
 function Stage({ v, s, th, rm, uid }: { v: Vis; s: Subject; th: GrokTheme; rm: boolean; uid: string }) {
   const [play, setPlay] = useState(0);
@@ -3531,6 +3876,9 @@ export default function App() {
   }, []);
   const pickWho = (w: "antua" | "lyla") => { setWho(w); lsSet(WHO_KEY, w); try { window.scrollTo(0, 0); } catch (e) { /* ignore */ } };
   const [qi, setQi] = useState(0);
+  const [fq, setFq] = useState<string[]>([]);
+  const [ff, setFf] = useState(false);
+  const [fn, setFn] = useState(0);
   const [res, setRes] = useState<Res[]>([]);
   const [runId, setRunId] = useState(0);
   const sw = useRef<{ x: number; y: number; t: number } | null>(null);
@@ -3575,6 +3923,19 @@ export default function App() {
   };
 
   const dueUnits = Object.keys(prog.done).filter((id) => UM[id] && UM[id].u.quiz && UM[id].u.quiz!.length > 0 && (prog.due[id] ?? 0) <= nowMs);
+  const flashDue = Object.keys(FLASH).filter((id) => prog.done[FLASH[id][0]] && ((prog.fd ?? {})[id] ?? 0) <= nowMs);
+  const flashAll = Object.keys(FLASH).filter((id) => prog.done[FLASH[id][0]]);
+  const rateFlash = (id: string, ok: boolean) => {
+    const t = Date.now();
+    setProg((p) => {
+      const fb = { ...(p.fb ?? {}) }, fd = { ...(p.fd ?? {}) };
+      const b = ok ? Math.min(((p.fb ?? {})[id] ?? -1) + 1, INT.length - 1) : 0;
+      fb[id] = b; fd[id] = ok ? t + INT[b] * DAY : t;
+      return { ...p, fb, fd };
+    });
+    setFf(false); setFn((n) => n + 1);
+    setFq((q) => { const r = q.filter((z) => z !== id); return ok ? r : [...r, id]; });
+  };
   const missedIds = Object.keys(prog.missed).filter((id) => !!getQ(parseQid(id)));
   const buildReview = (cap: number): Item[] => {
     const items: Item[] = [...missedIds].sort((a, b) => prog.missed[a] - prog.missed[b]).map(parseQid);
@@ -3789,6 +4150,11 @@ export default function App() {
         <button className="sp-tap" onClick={() => go({ k: "review" })} style={{ ...press, marginTop: 10, display: "flex", alignItems: "center", gap: 14, padding: 14, minHeight: 66 }}>
           <span style={{ width: 48, height: 48, borderRadius: 17, background: grad(["#06B6D4", "#3B82F6"]), display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto" }}><Icon d={IC.review} color="#fff" w={2.2} /></span>
           <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: 750, fontSize: 17 }}>Review queue</span><span style={{ fontSize: 14, color: ink2 }}>{missedIds.length} missed · {dueUnits.length} unit{dueUnits.length === 1 ? "" : "s"} due</span></span>
+          <Icon d={IC.right} color={ink3} size={18} />
+        </button>
+        <button className="sp-tap" data-flash-home="1" onClick={() => { setFq([]); setFn(0); setFf(false); go({ k: "flash" }); }} style={{ ...press, marginTop: 10, display: "flex", alignItems: "center", gap: 14, padding: 14, minHeight: 66 }}>
+          <span style={{ width: 48, height: 48, borderRadius: 17, background: grad(["#8B5CF6", "#EC4899"]), display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto", fontSize: 24 }} aria-hidden="true">🃏</span>
+          <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: 750, fontSize: 17 }}>Flashcards</span><span style={{ fontSize: 14, color: ink2 }}>{flashAll.length ? `${flashDue.length} due · ${flashAll.length} unlocked` : "Unlock by finishing a Calculus or History lesson"}</span></span>
           <Icon d={IC.right} color={ink3} size={18} />
         </button>
         <Backup th={th} prog={prog} onImport={(p) => setProg(p)} lyla={lyla} onImportLyla={(p) => setLyla(p)} />
@@ -4022,6 +4388,41 @@ export default function App() {
           <button className="sp-tap" onClick={() => go({ k: "home" })} style={big(!nxt || scr.mode !== "unit" ? g : null, false, meta ? meta.s.on : "#FFFFFF")}>Home</button>
           {nxt && scr.mode === "unit" && meta ? <button className="sp-tap" onClick={() => go({ k: "unit", u: nxt.id, i: 0, d: 1 })} style={big(g, false, meta.s.on)}>Next unit</button> : null}
         </div>
+      </div>
+    );
+  } else if (scr.k === "flash") {
+    const cur = fq.length ? FLASH[fq[0]] : undefined;
+    const um = cur ? UM[cur[0]] : undefined;
+    const fg: [string, string] = ["#8B5CF6", "#EC4899"];
+    const nextF = Object.keys(prog.fd ?? {}).filter((id) => prog.done[FLASH[id]?.[0] ?? ""]).map((id) => (prog.fd ?? {})[id]).filter((t) => t > nowMs).sort((a, b) => a - b)[0];
+    body = (
+      <div style={inner} className="sp-f">
+        {iconBtn(IC.left, () => { setFq([]); setFf(false); go({ k: "home" }); }, "Back")}
+        <div style={{ fontSize: 28, lineHeight: "34px", fontWeight: 800, letterSpacing: "-0.02em", marginTop: 18 }}>Flashcards</div>
+        <p style={{ fontSize: 16, lineHeight: "24px", color: ink2, margin: "8px 0 0" }}>Cards from every unit you finish. "Got it" pushes a card out 1, 3, 7, 14, then 30 days; "Again" brings it back this session.{nextF && !flashDue.length ? ` Next card due ${fmtDate(nextF)}.` : ""}</p>
+        {cur && um ? (
+          <div style={{ marginTop: 18 }}>
+            <div style={{ fontSize: 13, color: ink3, fontWeight: 700, marginBottom: 8 }}>{um.s.name} · {um.u.title} · {fq.length} left</div>
+            <button className="sp-tap" data-fc="1" onClick={() => setFf((v) => !v)} style={{ ...card, font: "inherit", color: "inherit", width: "100%", minHeight: 190, cursor: "pointer", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: 20, border: `2px solid ${ff ? um.s.c : th.border.default}` }}>
+              <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: ink3 }}>{ff ? "Answer" : "Prompt"}</span>
+              <span style={{ fontSize: ff ? 17 : 20, fontWeight: ff ? 500 : 750, lineHeight: ff ? "26px" : "28px", overflowWrap: "break-word", maxWidth: "100%" }}>{mx(ff ? cur[2] : cur[1])}</span>
+              {!ff ? <span style={{ fontSize: 13, color: ink3 }}>Tap to flip</span> : null}
+            </button>
+            {ff ? (
+              <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+                <button className="sp-tap" data-fc-again="1" onClick={() => rateFlash(fq[0], false)} style={big(null)}>Again</button>
+                <button className="sp-tap" data-fc-ok="1" onClick={() => rateFlash(fq[0], true)} style={big(fg)}>Got it</button>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <div style={{ ...card, marginTop: 18, textAlign: "center", padding: 24 }}>
+            <div style={{ fontSize: 40 }}>{flashAll.length ? (fn ? "🎉" : "🃏") : "🌱"}</div>
+            <div style={{ fontWeight: 750, fontSize: 17, marginTop: 6 }}>{!flashAll.length ? "No cards unlocked yet" : fn ? `Session done: ${fn} card${fn === 1 ? "" : "s"} reviewed` : `${flashDue.length} card${flashDue.length === 1 ? "" : "s"} due`}</div>
+            <div style={{ fontSize: 15, color: ink2, marginTop: 4 }}>{!flashAll.length ? "Finish a Calculus or History lesson and its quick check to unlock its flashcards." : `${flashAll.length} cards unlocked in total.`}</div>
+            {flashDue.length ? <div style={{ display: "flex", marginTop: 14 }}><button className="sp-tap" data-fc-start="1" onClick={() => { setFn(0); setFf(false); setFq(flashDue.slice(0, 20)); }} style={big(fg)}>Study {Math.min(20, flashDue.length)} card{flashDue.length === 1 ? "" : "s"}</button></div> : null}
+          </div>
+        )}
       </div>
     );
   } else if (scr.k === "review") {
