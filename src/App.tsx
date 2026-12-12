@@ -964,7 +964,78 @@ const SUBJECTS: Subject[] = [
         ],
       },
       { id: "chem-gases", title: "Gases", sub: "Pressure, volume, temperature", outline: ["PV = nRT, R = 0.08206 L·atm/(mol·K) [1][2]", "Boyle's, Charles's, and Avogadro's laws", "Dalton [3]'s law of partial pressures", "Kinetic molecular theory"] },
-      { id: "chem-thermo", title: "Thermochemistry", sub: "Heat in reactions", outline: ["Endothermic vs exothermic; ΔH [1][2]", "q = mcΔT and calorimetry", "Hess's law", "ΔH°_{rxn} = ΣΔH°_{f}(products) − ΣΔH°_{f}(reactants)"] },
+      {
+        id: "chem-thermo", title: "Thermodynamics & Kinetics", sub: "Will it happen, and how fast?", tier: 2,
+        cards: [
+          C("Two different questions", "Thermodynamics asks whether a reaction is favorable (ΔG). Kinetics asks how fast it goes (rate constant k, activation energy Eₐ). Diamond → graphite is favorable but takes geologic time [1].", TI(["Enthalpy ΔH", "Heat released or absorbed at constant pressure"], ["Entropy ΔS", "Dispersal of energy and matter (J/K)"], ["Gibbs energy ΔG", "ΔG = ΔH − TΔS; negative means spontaneous"], ["Rate", "How fast concentrations change; set by Eₐ, not ΔG"]), "Favorable ≠ fast."),
+          C("Gibbs' synthesis", "Gibbs (1875–78) unified heat, work, and chemical equilibrium in one framework [2]. At equilibrium ΔG = 0, which ties energy to K.", EQ("ΔG = ΔH − TΔS", "ΔG° = −RT ln K", "ΔG = ΔG° + RT ln Q"), "ΔG links energy to equilibrium."),
+          C("Worked: when does it become spontaneous?", "CaCO₃(s) → CaO(s) + CO₂(g): ΔH° = +178 kJ/mol, ΔS° = +161 J/(mol·K).", ST("Spontaneous when ΔG < 0 | ΔH − TΔS < 0", "So T > ΔH/ΔS | both positive", "Convert units: 178 000 J ÷ 161 J/K | match joules", "T > 1106 K | ≈ 833 °C", "Why lime kilns run hot | entropy wins at high T"), "Sign analysis first, then numbers."),
+          C("Arrhenius and the energy barrier", "Arrhenius (1889) showed rates climb exponentially with temperature [3]. Transition-state theory (Eyring, 1935) explains the barrier as an activated complex [4].", EQ("k = A·e^{−Eₐ/RT}", "ln(k₂/k₁) = @f{Eₐ}{R}(@f{1}{T₁} − @f{1}{T₂})", "Catalysts lower Eₐ; they don't change ΔG or K"), "Barrier height sets speed."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "ΔH = −92 kJ, ΔS = −199 J/K. Spontaneous at 298 K?", ["ΔG = −92 000 − 298(−199)", "= −92 000 + 59 302", "= −32 698 J"], "Yes, ΔG ≈ −32.7 kJ"],
+            ["Medium", "ΔG° = −20.0 kJ/mol at 298 K. Find K.", ["ln K = −ΔG°/RT", "= 20 000 ÷ (8.314 × 298)", "= 8.07", "K = e^{8.07}"], "K ≈ 3.2 × 10³"],
+            ["Medium", "A rate doubles from 300 K to 310 K. Estimate Eₐ.", ["ln 2 = (Eₐ/R)(1/300 − 1/310)", "1/300 − 1/310 = 1.075 × 10⁻⁴", "Eₐ = 0.693 × 8.314 ÷ 1.075 × 10⁻⁴"], "Eₐ ≈ 53.6 kJ/mol"],
+            ["Hard", "First-order decay, t½ = 30 min. What fraction remains after 2 h?", ["k = ln 2 / t½ = 0.0231 min⁻¹", "2 h = 120 min = 4 half-lives", "(1/2)⁴"], "1/16 ≈ 6.25%"]
+          ), "Units: J vs kJ."),
+          C("Debates", "Interpretations that still matter.", DB(["Entropy as 'disorder'", "The traditional textbook picture."], ["Entropy as energy dispersal", "Many chemists now prefer counting accessible microstates (Boltzmann's S = k ln W); 'disorder' misleads for crystals and mixing."], ["Kinetic vs thermodynamic control", "Low T and short times favor the faster product; high T and long times favor the more stable one."]), "Which picture explains more?"),
+          C("Flashcards", "Spaced review cards.", FC(["ΔG = ?", "ΔH − TΔS"], ["ΔG° and K", "ΔG° = −RT ln K"], ["Arrhenius equation", "k = A·e^{−Eₐ/RT}"], ["What a catalyst changes", "Eₐ (rate) only, not ΔG or K"], ["First-order half-life", "t½ = ln 2 / k"]), "Core equations."),
+        ],
+        quiz: [
+          q("ΔH > 0 and ΔS > 0. The reaction is spontaneous…", ["at all T", "at high T", "at low T", "never"], 1, "TΔS must exceed ΔH."),
+          q("A catalyst changes…", ["K", "ΔG", "Eₐ", "ΔH"], 2, "Lower barrier, same thermodynamics."),
+          fill("If ΔG° = 0, K = ?", ["1"], "ln K = 0."),
+        ],
+        links: [["chem-eq", "ΔG° = −RT ln K connects to equilibrium."], ["calc-de", "Rate laws are differential equations."], ["bio-resp", "Cells couple unfavorable reactions to ATP hydrolysis."], ["chem-qm", "Statistical mechanics derives entropy from quantum states."]],
+        refs: ["Atkins, Peter, Julio de Paula & James Keeler. Atkins' Physical Chemistry. 11th ed. Oxford University Press, 2018.", "Gibbs, J. Willard. \"On the Equilibrium of Heterogeneous Substances.\" Transactions of the Connecticut Academy of Arts and Sciences 3 (1875–1878).", "Arrhenius, Svante. \"Über die Reaktionsgeschwindigkeit bei der Inversion von Rohrzucker durch Säuren.\" Zeitschrift für physikalische Chemie 4 (1889): 226–248.", "Eyring, Henry. \"The Activated Complex in Chemical Reactions.\" Journal of Chemical Physics 3 (1935): 107–115."],
+      },
+      {
+        id: "chem-org", title: "Organic Chemistry: Structure & Mechanism", sub: "Arrow-pushing, SN1/SN2, stereochemistry", tier: 2,
+        cards: [
+          C("Carbon's chemistry", "In 1828 Wöhler made urea from an inorganic salt, a famous blow to 'vitalism' (historians now say the story was exaggerated) [2]. Organic chemistry is the chemistry of carbon frameworks and their functional groups [1].", TI(["Alkane", "C–C single bonds; unreactive"], ["Alkene", "C=C; adds electrophiles"], ["Alcohol", "–OH; H-bonding, can be oxidized"], ["Carbonyl", "C=O; electrophilic carbon"], ["Carboxylic acid", "–COOH; weak acid"], ["Amine", "–NH₂; weak base, nucleophile"]), "Functional groups decide reactivity."),
+          C("Curved arrows", "Arrows show electron pairs moving from nucleophile (electron-rich) to electrophile (electron-poor). Ingold's vocabulary of mechanism is still used today [3].", ST("Find the nucleophile | lone pair or π bond", "Find the electrophile | δ+ carbon, often next to a leaving group", "Arrow from electrons to the atom they attack | tail at electrons", "Break the bond to the leaving group | second arrow", "Check charges and octets | conserve charge"), "Electrons flow from rich to poor."),
+          C("SN2 vs SN1", "Two ways to substitute a leaving group [1][3].", SP(["SN2", ["One step, backside attack", "Rate = k[substrate][Nu]", "Inversion of configuration", "Methyl > 1° > 2°; 3° doesn't react", "Polar aprotic solvents"]], ["SN1", ["Two steps via a carbocation", "Rate = k[substrate]", "Racemization", "3° > 2°; 1° rarely", "Polar protic solvents"]]), "Substrate and solvent decide."),
+          C("Stereochemistry", "Chirality: a carbon with four different groups has non-superimposable mirror images (enantiomers). Cahn–Ingold–Prelog priorities assign R or S [1].", ST("Rank the four groups by atomic number | highest = 1", "Point the lowest priority (4) away | toward the back", "Trace 1 → 2 → 3 | clockwise or counter", "Clockwise = R, counterclockwise = S | Latin rectus / sinister"), "Thalidomide showed why chirality matters in drugs."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "CH₃Br + OH⁻ → ? Mechanism?", ["Methyl substrate, strong nucleophile", "Backside attack in one step"], "CH₃OH by SN2"],
+            ["Medium", "(CH₃)₃CBr in water. Rate law?", ["3° substrate, weak nucleophile, protic solvent", "Carbocation forms first (slow step)"], "SN1: rate = k[(CH₃)₃CBr]"],
+            ["Medium", "(R)-2-bromobutane + CN⁻ (SN2). Product configuration?", ["SN2 inverts the stereocenter", "CN now has the priority Br had"], "(S)-2-methylbutanenitrile"],
+            ["Hard", "Why does 2-bromo-2-methylpropane give mostly alkene with hot ethoxide?", ["Strong bulky base + 3° substrate", "SN2 blocked by sterics", "E2 removes a β-H; heat favors elimination (entropy)"], "E2 elimination → 2-methylpropene"]
+          ), "Ask: substrate, nucleophile/base, solvent, temperature."),
+          C("Debate: how real are mechanisms?", "Philosophy of chemistry.", DB(["Mechanisms are models", "Arrow-pushing is a bookkeeping device; real electron density is continuous."], ["Mechanisms are physical", "Kinetic isotope effects, stereochemistry, and trapped intermediates confirm real pathways."], ["Computation today", "Quantum calculations map potential-energy surfaces that test proposed mechanisms."]), "Useful model, testable claims."),
+          C("Flashcards", "Spaced review cards.", FC(["SN2 stereochemistry", "Inversion"], ["SN1 intermediate", "Carbocation"], ["Best SN2 substrate", "Methyl / primary"], ["R/S rule", "Lowest priority back; clockwise = R"], ["Wöhler 1828", "Urea synthesized from ammonium cyanate"]), "Mechanism basics."),
+        ],
+        quiz: [
+          q("SN2 at a stereocenter gives…", ["retention", "inversion", "racemization", "no reaction"], 1, "Backside attack."),
+          q("Which substrate favors SN1?", ["CH₃Br", "1° bromide", "3° bromide", "vinyl bromide"], 2, "Stable carbocation."),
+          q("A curved arrow starts at…", ["the electrophile", "the electron pair", "the proton", "the product"], 1, "Electrons move."),
+        ],
+        links: [["bio-mol", "Biomolecules are organic molecules."], ["chem-bonding", "Polarity explains nucleophiles and electrophiles."], ["al-groups", "Mirror symmetry and chirality are group-theory ideas."]],
+        refs: ["Clayden, Jonathan, Nick Greeves & Stuart Warren. Organic Chemistry. 2nd ed. Oxford University Press, 2012.", "Wöhler, Friedrich. \"Ueber künstliche Bildung des Harnstoffs.\" Annalen der Physik und Chemie 88 (1828): 253–256.", "Ingold, C. K. Structure and Mechanism in Organic Chemistry. Cornell University Press, 1953."],
+      },
+      {
+        id: "chem-anal", title: "Analytical Chemistry & Spectroscopy", sub: "Measuring what's in a sample", tier: 2,
+        cards: [
+          C("How chemists know", "Analytical chemistry asks how much (quantitative) and what (qualitative), with known uncertainty [1].", TI(["Titration", "Measure volume to an endpoint"], ["UV-Vis", "Absorbance ↔ concentration (Beer–Lambert)"], ["IR", "Bond vibrations identify functional groups"], ["NMR", "Nuclear spins map C–H frameworks"], ["Mass spec", "Mass-to-charge gives molar mass and fragments"], ["Chromatography", "Separate mixtures before measuring"]), "Separate, then measure."),
+          C("Beer–Lambert law", "Absorbance is proportional to concentration and path length; Beer published the key measurements in 1852 [3].", EQ("A = εbc", "A = −log(T), T = I/I₀", "Calibration curve: plot A vs known c, read unknowns"), "Linear only at low concentration."),
+          C("Worked: calibration", "Standards: 1.0, 2.0, 3.0 mM give A = 0.21, 0.40, 0.61. Unknown has A = 0.50.", ST("Slope ≈ 0.20 per mM | least-squares line", "Intercept ≈ 0.003 | near zero, good", "c = (0.50 − 0.003) ÷ 0.20 | invert the line", "c ≈ 2.5 mM | report with uncertainty"), "Calibration is regression."),
+          C("Spectroscopy toolkit", "Each method sees a different energy scale [2].", SP(["IR", ["C=O ≈ 1700 cm⁻¹", "O–H broad 3200–3550 cm⁻¹", "Fingerprint region < 1500 cm⁻¹"]], ["¹H NMR", ["Chemical shift: environment", "Integration: number of H", "Splitting n + 1: neighbors"]]), "Combine methods to solve structures."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "ε = 5000 M⁻¹cm⁻¹, b = 1 cm, A = 0.25. Find c.", ["c = A ÷ (εb)", "0.25 ÷ 5000"], "5.0 × 10⁻⁵ M"],
+            ["Medium", "25.0 mL HCl needs 18.4 mL of 0.100 M NaOH. [HCl]?", ["mol NaOH = 0.0184 × 0.100 = 1.84 × 10⁻³", "1:1 ratio", "÷ 0.0250 L"], "0.0736 M"],
+            ["Medium", "A ¹H NMR signal is a triplet integrating to 3H. What's next to it?", ["n + 1 = 3 ⇒ n = 2", "3H = CH₃"], "CH₃ next to a CH₂ (an ethyl group)"],
+            ["Hard", "Five replicate results: 10.1, 10.3, 9.9, 10.2, 10.0. Mean and standard deviation?", ["Mean = 50.5 ÷ 5 = 10.1", "Deviations² sum: 0 + .04 + .04 + .01 + .01 = 0.10", "s = √(0.10 ÷ 4)"], "10.1 ± 0.16"]
+          ), "Always report uncertainty."),
+          C("Debate: precision vs accuracy", "Method questions.", DB(["Precision", "Replicates agree closely (low random error)."], ["Accuracy", "Results match the true value (low systematic error); needs standards and blanks."], ["Reproducibility debates", "Across science, unreported method choices inflate false findings; analytical chemists answer with validation and reference materials."]), "Both matter."),
+          C("Flashcards", "Spaced review cards.", FC(["Beer–Lambert", "A = εbc"], ["IR C=O stretch", "≈ 1700 cm⁻¹"], ["NMR n + 1 rule", "n neighbors → n + 1 peaks"], ["Equivalence point", "mol titrant = mol analyte (by stoichiometry)"]), "Methods."),
+        ],
+        quiz: [
+          q("Doubling concentration in Beer's law doubles…", ["ε", "path length", "absorbance", "wavelength"], 2, "A ∝ c."),
+          q("A broad IR band near 3300 cm⁻¹ suggests…", ["C=O", "O–H", "C≡N", "C–Cl"], 1, "Hydrogen-bonded O–H."),
+          q("Systematic error mainly affects…", ["precision", "accuracy", "sample size", "units"], 1, "Bias."),
+        ],
+        links: [["chem-stoich", "Titration is stoichiometry in action."], ["biz-stats", "Calibration curves are linear regression."], ["chem-qm", "Spectra come from quantized energy levels."]],
+        refs: ["Harris, Daniel C. Quantitative Chemical Analysis. 9th ed. W. H. Freeman, 2015.", "Skoog, Douglas A., F. James Holler & Stanley R. Crouch. Principles of Instrumental Analysis. 7th ed. Cengage Learning, 2017.", "Beer, August. \"Bestimmung der Absorption des rothen Lichts in farbigen Flüssigkeiten.\" Annalen der Physik 86 (1852): 78–88."],
+      },
       { id: "chem-eq", title: "Chemical Equilibrium", sub: "When forward equals reverse", outline: ["aA + bB ⇌ cC + dD: K = @f{[C]^{c}[D]^{d}}{[A]^{a}[B]^{b}} [1][2]", "Q vs K predicts direction", "Le Chatelier's principle", "ICE tables"] },
       { id: "chem-acid", title: "Acids & Bases", sub: "Protons on the move", outline: ["Brønsted–Lowry acids and bases [1][2]", "pH = −log[H⁺]; pH + pOH = 14 at 25 °C", "K_{a}, K_{b}; strong vs weak", "Buffers: pH = pK_{a} + log @f{[A⁻]}{[HA]}"] },
       { id: "chem-kin", title: "Kinetics & Thermodynamics", sub: "How fast, and whether at all", outline: ["Rate laws and reaction order [1][2]", "Activation energy and catalysts", "Entropy and the second law", "ΔG = ΔH − TΔS; ΔG < 0 is spontaneous"] },
@@ -1090,11 +1161,81 @@ const SUBJECTS: Subject[] = [
           q("Semiconservative replication means each new molecule has…", ["two new strands", "two old strands", "one old and one new strand", "random pieces"], 2, "Shown by Meselson and Stahl."),
         ],
       },
-      { id: "bio-gen", title: "Mendelian Genetics", sub: "How traits are inherited", outline: ["Alleles; genotype vs phenotype [1][2]", "Aa × Aa → 1:2:1 genotypes, 3:1 phenotypes", "Segregation and independent assortment", "Sex-linked traits, incomplete dominance, codominance"] },
+      {
+        id: "bio-gen", title: "Genetics: From Mendel to Molecules", sub: "Inheritance, linkage, and what genes are", tier: 2,
+        cards: [
+          C("Mendel's laws", "Mendel's pea crosses (1866) showed traits pass as discrete factors [1]. Segregation: each parent passes one allele. Independent assortment: genes on different chromosomes sort independently.", TI(["Genotype", "Allele combination, e.g. Aa"], ["Phenotype", "Observable trait"], ["Dominant", "Shows in Aa"], ["Recessive", "Shows only in aa"]), "Discrete factors, not blending."),
+          C("Worked: a dihybrid cross", "AaBb × AaBb with independent genes.", ST("Each parent makes 4 gametes: AB, Ab, aB, ab | equal frequency", "Split into two monohybrid crosses | multiply probabilities", "P(A_) = 3/4, P(B_) = 3/4 | dominant phenotype", "A_B_ = 9/16, A_bb = 3/16, aaB_ = 3/16, aabb = 1/16 | 9:3:3:1"), "Use the product rule."),
+          C("Chromosomes and linkage", "Morgan's white-eyed fruit flies (1910) put a gene on the X chromosome [2]. Genes close together on one chromosome are linked; crossing over separates them at a rate that maps distance.", EQ("Recombination frequency = @f{recombinants}{total offspring}", "1% recombination ≈ 1 map unit (centimorgan)"), "Distance ↔ recombination."),
+          C("What genes are made of", "Avery, MacLeod & McCarty (1944) showed DNA, not protein, carries hereditary information in bacteria [3].", TL(["1866", "Mendel's factors"], ["1910", "Morgan: genes on chromosomes"], ["1944", "Avery: DNA is the transforming principle"], ["1953", "Double helix"], ["2003", "Human Genome Project completed"]), "From abstraction to molecule."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Aa × aa. Fraction aa?", ["Aa gives A or a (½ each)", "aa gives a", "P(aa) = ½ × 1"], "1/2"],
+            ["Medium", "Carrier mother (XᴴXʰ) × normal father (XᴴY). Chance a son has hemophilia?", ["Sons get Y from father", "Sons get Xʰ from mother with ½ chance"], "1/2 of sons"],
+            ["Medium", "AaBbCc × AaBbCc. P(aabbcc)?", ["Each gene: P(recessive) = 1/4", "Independent: multiply", "(1/4)³"], "1/64"],
+            ["Hard", "Testcross offspring: 420 parental, 80 recombinant. Map distance?", ["RF = 80 ÷ 500", "= 0.16"], "16 cM"]
+          ), "Product rule for independence."),
+          C("Debate: nature and nurture", "How much do genes explain?", DB(["Heritability studies", "Twin studies estimate how much trait variation in a population tracks genetic variation."], ["Critics", "Heritability isn't fixed and says nothing about one individual; environments interact with genes."], ["Genomics today", "Polygenic scores predict modestly and transfer poorly across ancestry groups."]), "Population statistic, not destiny."),
+          C("Flashcards", "Spaced review cards.", FC(["Dihybrid ratio", "9:3:3:1"], ["Law of segregation", "Each gamete gets one allele"], ["1 centimorgan", "1% recombination"], ["Avery 1944", "DNA is the hereditary material"], ["X-linked recessive", "More common in males"]), "Genetics core."),
+        ],
+        quiz: [
+          q("Aa × Aa phenotypic ratio?", ["1:1", "3:1", "9:3:3:1", "1:2:1"], 1, "Dominant : recessive."),
+          q("Linked genes are…", ["on different chromosomes", "close on the same chromosome", "always recessive", "mitochondrial"], 1, "Inherited together."),
+          fill("Recombination of 25% means how many map units?", ["25", "25 cM"], "1% = 1 cM."),
+        ],
+        links: [["bio-popgen", "Population genetics extends Mendel to whole populations."], ["bio-dna", "The molecular basis of genes."], ["biz-stats", "Chi-square tests check observed vs expected ratios."]],
+        refs: ["Mendel, Gregor. \"Versuche über Pflanzen-Hybriden.\" Verhandlungen des naturforschenden Vereines in Brünn 4 (1866): 3–47.", "Morgan, Thomas Hunt. \"Sex Limited Inheritance in Drosophila.\" Science 32 (1910): 120–122.", "Avery, Oswald T., Colin M. MacLeod & Maclyn McCarty. \"Studies on the Chemical Nature of the Substance Inducing Transformation of Pneumococcal Types.\" Journal of Experimental Medicine 79 (1944): 137–158."],
+      },
+      {
+        id: "bio-signal", title: "Cell Signaling & Molecular Cell Biology", sub: "Receptors, second messengers, cancer", tier: 2,
+        cards: [
+          C("How cells talk", "Signals bind receptors, which relay the message inside through cascades that amplify it [1].", F("Signal (ligand)", "Receptor", "Transduction cascade", "Response (gene expression, metabolism, movement)"), "Reception → transduction → response."),
+          C("Second messengers", "Sutherland discovered cyclic AMP (cAMP), the first 'second messenger' (1958) [2]. Gilman's work showed G proteins couple receptors to enzymes [3].", ST("Epinephrine binds a G-protein-coupled receptor | outside the cell", "G protein swaps GDP for GTP | switch on", "Adenylyl cyclase makes cAMP | amplification", "cAMP activates protein kinase A | phosphorylation", "Glycogen breaks down to glucose | fight-or-flight energy"), "One hormone, millions of glucose molecules."),
+          C("Receptor types", "Two big families [1].", SP(["G-protein-coupled", ["7 transmembrane helices", "Fast second messengers (cAMP, Ca²⁺)", "About a third of drugs target them"]], ["Receptor tyrosine kinases", ["Dimerize and phosphorylate", "Ras → MAP kinase cascade", "Control growth and division"]]), "Many drugs act here."),
+          C("When signaling breaks: cancer", "Hanahan & Weinberg's 'hallmarks of cancer' (2000) organized cancer biology around broken controls [4].", TI(["Sustained growth signals", "e.g. mutant Ras stuck 'on'"], ["Evading growth suppressors", "p53, Rb lost"], ["Resisting cell death", "Apoptosis blocked"], ["Replicative immortality", "Telomerase on"], ["Angiogenesis", "New blood supply"], ["Invasion & metastasis", "Spread"]), "Mutations in signaling genes."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Why can't steroid hormones use surface receptors only?", ["Steroids are lipid-soluble", "They cross the membrane"], "They bind intracellular receptors that act on DNA"],
+            ["Medium", "Each step amplifies 10×. Four steps from 1 hormone: how many products?", ["10 × 10 × 10 × 10"], "10⁴ = 10 000"],
+            ["Medium", "Cholera toxin locks Gₛ 'on'. Effect on cAMP?", ["Gₛ keeps activating adenylyl cyclase", "cAMP stays high"], "Constant cAMP → ion and water loss in the gut"],
+            ["Hard", "A Ras mutant can't hydrolyze GTP. Why is that oncogenic?", ["Ras is on when GTP-bound", "No hydrolysis means it never turns off", "MAP kinase signals keep telling the cell to divide"], "Permanent growth signal"]
+          ), "Follow the switch."),
+          C("Debate: is cancer one disease?", "Research framing.", DB(["Hallmarks view", "Shared capabilities unify cancers [4]."], ["Tumor heterogeneity", "Each tumor evolves differently; precision oncology targets specific mutations."], ["Evolutionary view", "Cancer is somatic evolution under selection, which predicts drug resistance."]), "Unity vs diversity."),
+          C("Flashcards", "Spaced review cards.", FC(["First second messenger", "cAMP (Sutherland)"], ["GPCR shape", "7 transmembrane helices"], ["Ras", "Small GTPase; on with GTP"], ["Signal amplification", "Each enzyme activates many"], ["p53", "Tumor suppressor"]), "Signaling basics."),
+        ],
+        quiz: [
+          q("cAMP is made by…", ["kinase A", "adenylyl cyclase", "phosphatase", "Ras"], 1, "From ATP."),
+          q("Receptor tyrosine kinases typically signal through…", ["Ras/MAPK", "only cAMP", "ion channels only", "ribosomes"], 0, "Growth signaling."),
+          q("A tumor suppressor gene…", ["promotes growth", "restrains division", "makes ATP", "is viral"], 1, "Loss causes cancer."),
+        ],
+        links: [["bio-cells", "The membranes and organelles behind signaling."], ["chem-org", "Phosphorylation is organic chemistry."], ["calc-de", "Signaling cascades are modeled by differential equations."]],
+        refs: ["Alberts, Bruce, et al. Molecular Biology of the Cell. 6th ed. Garland Science, 2015.", "Sutherland, Earl W. & T. W. Rall. \"Fractionation and Characterization of a Cyclic Adenine Ribonucleotide Formed by Tissue Particles.\" Journal of Biological Chemistry 232 (1958): 1077–1091.", "Gilman, Alfred G. \"G Proteins: Transducers of Receptor-Generated Signals.\" Annual Review of Biochemistry 56 (1987): 615–649.", "Hanahan, Douglas & Robert A. Weinberg. \"The Hallmarks of Cancer.\" Cell 100 (2000): 57–70."],
+      },
       { id: "bio-evo", title: "Evolution", sub: "Change in populations", outline: ["Natural selection: variation, heritability, differential reproduction [1][2]", "Evidence: fossils, homology, DNA, biogeography", "Hardy–Weinberg: p² + 2pq + q² = 1", "Drift, gene flow, speciation"] },
       { id: "bio-photo", title: "Photosynthesis", sub: "Capturing light", outline: ["6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂ [1][2]", "Light reactions in thylakoids", "Calvin cycle in the stroma (rubisco)", "C₄ and CAM plants"] },
       { id: "bio-eco", title: "Ecology", sub: "Organisms and environments", outline: ["Organism → population → community → ecosystem → biosphere [1][2]", "About 10% of energy passes up each level", "Carbon and nitrogen cycles", "Exponential vs logistic growth"] },
-      { id: "bio-phys", title: "Human Physiology", sub: "Systems in balance", outline: ["Homeostasis and negative feedback [1][2]", "Action potentials and synapses", "Hormones and target cells", "Innate vs adaptive immunity"] },
+      {
+        id: "bio-phys", title: "Physiology: Homeostasis & Nerves", sub: "Feedback, action potentials, organ systems", tier: 2,
+        cards: [
+          C("Homeostasis", "Cannon (1932) named homeostasis: the body holds its internal state steady through feedback [2].", CY("Set point", "Sensor detects change", "Control center compares", "Effector responds", "Variable returns to set point"), "Negative feedback stabilizes."),
+          C("Feedback types", "Most loops are negative; a few positive loops drive events to completion [3].", SP(["Negative feedback", ["Body temperature", "Blood glucose (insulin, glucagon)", "Blood pressure (baroreceptors)"]], ["Positive feedback", ["Oxytocin in childbirth", "Blood clotting", "Action potential Na⁺ rush"]]), "Stability vs runaway."),
+          C("The action potential", "Hodgkin & Huxley (1952) modeled the nerve impulse with voltage-gated Na⁺ and K⁺ currents in the squid giant axon [1].", ST("Resting potential ≈ −70 mV | K⁺ leak, Na⁺/K⁺ pump", "Stimulus reaches threshold ≈ −55 mV | all-or-none", "Na⁺ channels open, Na⁺ rushes in | depolarization to ≈ +30 mV", "Na⁺ channels inactivate; K⁺ channels open | repolarization", "Brief hyperpolarization | refractory period"), "Ion gradients store the energy."),
+          C("The Nernst equation", "The equilibrium potential for one ion depends on its concentration gradient [3].", EQ("E = @f{RT}{zF} ln @f{[out]}{[in]}", "At 37 °C: E ≈ 61.5 mV · log₁₀(@f{[out]}{[in]}) for z = +1"), "Chemistry sets the voltage."),
+          C("Practice: easy → hard", "Reveal one step at a time.", PR(
+            ["Easy", "Blood glucose rises after a meal. Which hormone responds?", ["β-cells of the pancreas sense glucose", "Release insulin"], "Insulin lowers glucose"],
+            ["Medium", "K⁺: 5 mM outside, 140 mM inside. E_K at 37 °C?", ["E = 61.5 × log(5/140)", "log(0.0357) = −1.447"], "≈ −89 mV"],
+            ["Medium", "Why can't a second action potential fire right away?", ["Na⁺ channels are inactivated", "They must reset at negative voltage"], "Absolute refractory period"],
+            ["Hard", "Cardiac output = HR × SV. HR 70/min, SV 70 mL. Output in L/min?", ["70 × 70 = 4900 mL/min"], "≈ 4.9 L/min"]
+          ), "Feedback, gradients, flow."),
+          C("Debate: models in physiology", "Science method.", DB(["Reductionist models", "Hodgkin–Huxley explained the impulse from channel currents, a triumph of mathematical biology [1]."], ["Systems physiology", "Organs interact through networks no single model captures."], ["Allostasis", "Some researchers argue set points shift adaptively (stress, sleep) rather than stay fixed."]), "Steady vs adaptive."),
+          C("Flashcards", "Spaced review cards.", FC(["Homeostasis coined by", "Walter Cannon"], ["Resting potential", "≈ −70 mV"], ["Depolarization ion", "Na⁺ in"], ["Repolarization ion", "K⁺ out"], ["Positive feedback example", "Oxytocin in labor"]), "Physiology core."),
+        ],
+        quiz: [
+          q("Most homeostatic loops use…", ["positive feedback", "negative feedback", "no feedback", "random feedback"], 1, "Stability."),
+          q("Depolarization is caused by…", ["K⁺ leaving", "Na⁺ entering", "Cl⁻ leaving", "Ca²⁺ pumped out"], 1, "Voltage-gated Na⁺ channels."),
+          q("Hodgkin & Huxley studied…", ["frog heart", "squid giant axon", "human brain", "plant cells"], 1, "1952."),
+        ],
+        links: [["calc-de", "Hodgkin–Huxley is a system of differential equations."], ["chem-thermo", "Ion gradients store free energy."], ["bio-signal", "Hormones act through signaling pathways."]],
+        refs: ["Hodgkin, A. L. & A. F. Huxley. \"A Quantitative Description of Membrane Current and Its Application to Conduction and Excitation in Nerve.\" Journal of Physiology 117 (1952): 500–544.", "Cannon, Walter B. The Wisdom of the Body. W. W. Norton, 1932.", "Hall, John E. Guyton and Hall Textbook of Medical Physiology. 13th ed. Elsevier, 2016."],
+      },
       {
         id: "bio-popgen", title: "Population Genetics", sub: "Hardy–Weinberg, drift, selection", tier: 3,
         cards: [
@@ -1213,7 +1354,78 @@ const SUBJECTS: Subject[] = [
       },
       { id: "gov-cong", title: "Congress", sub: "The first branch", outline: ["House: 435, 2-year terms; Senate: 100, 6-year terms [1][2]", "Speaker, leaders, whips", "Article I, Section 8 powers", "Committees, reapportionment, gerrymandering"] },
       { id: "gov-pres", title: "The Presidency", sub: "Executing the laws", outline: ["Commander in chief, veto, treaties, appointments [1][2]", "Executive orders and agreements", "22nd Amendment (1951): two terms", "Bureaucracy and oversight"] },
-      { id: "gov-courts", title: "The Courts", sub: "Interpreting the law", outline: ["Article III; 9 justices set by Congress [1][2]", "Judicial review and stare decisis", "Restraint vs activism", "Rule of four"] },
+      {
+        id: "gov-conlaw", title: "Constitutional Law: Federal Power", sub: "Commerce, necessary and proper, taxing", tier: 2,
+        cards: [
+          C("Enumerated powers", "Congress has only the powers the Constitution lists, but Chief Justice Marshall read them broadly in McCulloch v. Maryland (1819) [1][6].", TI(["Commerce Clause", "Art. I, §8: regulate commerce among the states"], ["Necessary and Proper", "Means to carry out listed powers"], ["Taxing and Spending", "Tax and spend for the general welfare"], ["Supremacy Clause", "Art. VI: federal law beats state law"]), "Text plus interpretation."),
+          C("McCulloch's logic", "Could Congress charter a national bank, which the Constitution never mentions? [1]", ST("Issue: implied powers? | bank not listed", "'Necessary' means useful or appropriate, not indispensable | Marshall's reading", "Let the end be legitimate and the means plainly adapted | the test", "Maryland can't tax the bank | 'the power to tax involves the power to destroy'", "Holding: bank valid, state tax void | broad federal power"), "Foundation of implied powers."),
+          C("The Commerce Clause over time", "The clause expanded, then met limits [2][3][4][5].", TL(["1824", "Gibbons v. Ogden: commerce includes navigation"], ["1942", "Wickard v. Filburn: home-grown wheat, in aggregate, affects interstate commerce"], ["1995", "United States v. Lopez: guns near schools aren't economic activity, so the law is struck"], ["2012", "NFIB v. Sebelius: the mandate isn't commerce but is valid as a tax"]), "Expansion, then limits."),
+          C("Practice: apply the doctrine", "Reveal one step at a time.", PR(
+            ["Easy", "Can a state tax a federal agency's operations?", ["Supremacy Clause", "McCulloch: states can't tax federal instruments"], "No"],
+            ["Medium", "Congress bans possession of guns near schools, citing commerce. Outcome under Lopez?", ["Is it economic activity? No", "No jurisdictional hook", "Effects too attenuated"], "Unconstitutional"],
+            ["Medium", "Congress regulates home-grown marijuana as part of a national drug market. Under Wickard's logic?", ["Aggregate effect on an interstate market", "Rational basis"], "Likely valid (Gonzales v. Raich, 2005)"],
+            ["Hard", "A law penalizes not buying insurance. Two theories?", ["Commerce: compels activity, rejected in NFIB", "Taxing power: collected by the IRS, not punitive"], "Valid as a tax"]
+          ), "Find the power, then the limit."),
+          C("Debate: how to read the Constitution", "Interpretive theory.", DB(["Originalism", "Original public meaning binds judges; changes need amendment."], ["Living constitutionalism", "Principles adapt to new conditions through precedent."], ["Process theory (Ely)", "Courts should police the democratic process and protect minorities who can't win in it [7]."]), "Method shapes outcomes."),
+          C("Essay practice", "Plan first.", ES("Has the Supreme Court set real limits on federal power since 1995?", "Thesis | Limits are real but narrow.", "Background | New Deal expansion (Wickard).", "Limits | Lopez, Morrison, NFIB commerce holding.", "Counter | Raich; the taxing power rescues laws.", "Conclusion | Federalism revival mostly symbolic but doctrinally real."), "Use cases as evidence."),
+          C("Flashcards", "Spaced review cards.", FC(["McCulloch (1819)", "Implied powers; states can't tax the federal bank"], ["Wickard (1942)", "Aggregation principle"], ["Lopez (1995)", "First commerce limit since 1937"], ["NFIB (2012)", "Mandate upheld as a tax"]), "Cases."),
+        ],
+        quiz: [
+          q("Which case established implied powers?", ["Marbury", "McCulloch", "Lopez", "Gibbons"], 1, "1819."),
+          q("Wickard's key idea is…", ["nullification", "aggregate effects", "dual federalism", "strict scrutiny"], 1, "Small acts add up."),
+          q("NFIB upheld the mandate under…", ["Commerce Clause", "taxing power", "Tenth Amendment", "treaty power"], 1, "Roberts' opinion."),
+        ],
+        links: [["gov-found", "The text of Article I."], ["gov-fed", "Federalism limits on federal power."], ["hist-early", "Hamilton vs Jefferson over the national bank."], ["r-republic", "Early debates about enumerated authority echo Roman magistracies' limits."]],
+        refs: ["McCulloch v. Maryland, 17 U.S. 316 (1819).", "Gibbons v. Ogden, 22 U.S. 1 (1824).", "Wickard v. Filburn, 317 U.S. 111 (1942).", "United States v. Lopez, 514 U.S. 549 (1995).", "National Federation of Independent Business v. Sebelius, 567 U.S. 519 (2012).", "Chemerinsky, Erwin. Constitutional Law: Principles and Policies. 6th ed. Wolters Kluwer, 2019.", "Ely, John Hart. Democracy and Distrust: A Theory of Judicial Review. Harvard University Press, 1980."],
+      },
+      {
+        id: "gov-courts", title: "The Judiciary & Judicial Review", sub: "Structure, power, and limits of courts", tier: 2,
+        cards: [
+          C("Structure", "Article III creates one Supreme Court and lets Congress create lower courts [5].", F("District courts (94): trials", "Courts of appeals (13 circuits)", "Supreme Court: about 60 cases a year by certiorari"), "Most cases end below."),
+          C("Judicial review", "Marbury v. Madison (1803) claimed the power to void unconstitutional laws [1]. Hamilton had argued the judiciary is the 'least dangerous' branch, with 'neither force nor will, but merely judgment' (Federalist No. 78) [5].", ST("Marbury was owed a commission | a right existed", "The law gave a remedy, mandamus | yes", "But the Judiciary Act expanded original jurisdiction beyond Article III | conflict", "The Constitution is supreme law | courts must say what the law is", "So the statute is void | judicial review"), "Strategic genius: power claimed, nothing ordered."),
+          C("The counter-majoritarian difficulty", "Bickel (1962) asked how unelected judges can overrule elected majorities [2].", DB(["Bickel", "Judicial review is a 'deviant institution' in democracy; courts should use the 'passive virtues' of restraint [2]."], ["Dahl (1957)", "The Court rarely stays out of line with national lawmaking majorities for long [3]."], ["Rosenberg (1991)", "Courts alone produce little social change; Brown's effects came after Congress acted [4]."]), "How powerful are courts really?"),
+          C("How the Court decides", "Inside the process.", TI(["Cert", "Rule of four"], ["Briefs and amicus", "Outside groups weigh in"], ["Oral argument", "1 hour per case (often longer now)"], ["Conference", "Vote, then opinion assignment"], ["Opinions", "Majority, concurrence, dissent"]), "Precedent: stare decisis."),
+          C("Practice: reason like a court", "Reveal one step at a time.", PR(
+            ["Easy", "A federal district court rules. Where's the appeal?", ["Federal system", "Next level up"], "U.S. Court of Appeals for that circuit"],
+            ["Medium", "How many justices must agree to hear a case?", ["Certiorari", "Rule of four"], "4 of 9"],
+            ["Medium", "Why was Marbury politically clever?", ["Gave Jefferson the immediate win (no commission)", "Claimed a larger power for the Court"], "Power without a defiable order"],
+            ["Hard", "Use Dahl to predict the Court's long-run direction after many appointments by one party.", ["Appointments track elected coalitions", "The Court follows national majorities with a lag"], "Aligned with the dominant coalition"]
+          ), "Institutions and strategy."),
+          C("Essay practice", "Plan first.", ES("Is judicial review compatible with democracy?", "Thesis | Yes, if it protects democratic process and rights.", "Problem | Bickel's counter-majoritarian difficulty.", "Defense | Ely's representation-reinforcement.", "Empirics | Dahl and Rosenberg: courts follow majorities.", "Conclusion | A constrained, not dominant, institution."), "Theory plus evidence."),
+          C("Flashcards", "Spaced review cards.", FC(["Marbury (1803)", "Judicial review"], ["Federalist No. 78", "Judiciary is the least dangerous branch"], ["Counter-majoritarian difficulty", "Bickel, 1962"], ["Rule of four", "Cert needs 4 votes"]), "Courts."),
+        ],
+        quiz: [
+          q("Who wrote The Least Dangerous Branch?", ["Dahl", "Bickel", "Ely", "Rosenberg"], 1, "1962."),
+          q("Marbury held part of which law unconstitutional?", ["Alien and Sedition Acts", "Judiciary Act of 1789", "Missouri Compromise", "Bill of Rights"], 1, "Section 13."),
+          q("Rosenberg argues courts…", ["drive social change alone", "produce little change alone", "are irrelevant", "are elected"], 1, "The Hollow Hope."),
+        ],
+        links: [["gov-rights", "Courts and civil rights."], ["gov-theory", "Democratic theory behind the debate."], ["hist-crm", "Brown and the movement."], ["gov-conlaw", "Doctrine the courts create."]],
+        refs: ["Marbury v. Madison, 5 U.S. 137 (1803).", "Bickel, Alexander M. The Least Dangerous Branch: The Supreme Court at the Bar of Politics. Bobbs-Merrill, 1962.", "Dahl, Robert A. \"Decision-Making in a Democracy: The Supreme Court as a National Policy-Maker.\" Journal of Public Law 6 (1957): 279–295.", "Rosenberg, Gerald N. The Hollow Hope: Can Courts Bring About Social Change? University of Chicago Press, 1991.", "Hamilton, Alexander, James Madison & John Jay. The Federalist. New York, 1788."],
+      },
+      {
+        id: "gov-fed", title: "Federalism", sub: "States, nation, and who decides", tier: 2,
+        cards: [
+          C("Divided sovereignty", "Madison called the system 'partly federal, partly national' (Federalist No. 39) [1]. The Tenth Amendment reserves undelegated powers to the states.", SP(["National", ["Currency, defense, treaties", "Interstate commerce", "Supremacy Clause"]], ["State", ["Police powers: health, safety, morals", "Elections administration", "Most criminal and family law"]]), "Two governments, one people."),
+          C("Models of federalism", "Scholars describe phases [2][3].", TL(["1789–1930s", "Dual ('layer cake'): separate spheres"], ["1930s–1960s", "Cooperative ('marble cake'): shared programs, as Grodzins described"], ["1960s–70s", "Creative / categorical grants"], ["1980s–", "New federalism: devolution and Court-enforced limits"]), "Layer cake to marble cake."),
+          C("Anti-commandeering and spending", "The Court protects states from being drafted, but money talks [4][5][6].", ST("New York v. U.S. (1992): Congress can't order states to legislate | commandeering", "Printz v. U.S. (1997): or order state officers to enforce federal law | background checks", "South Dakota v. Dole (1987): Congress can attach conditions to grants | 5% highway funds for drinking age", "NFIB (2012): but not coercive ones | Medicaid expansion"), "Persuade, don't command."),
+          C("Why federalism?", "Theory: Riker (1964) argued federations are political bargains for security and expansion [3].", TI(["Laboratories", "States experiment (Brandeis)"], ["Exit", "Citizens and firms can move"], ["Accountability", "Who's responsible gets blurry"], ["Rights", "States' rights once defended segregation"]), "Benefits and dark history."),
+          C("Practice: apply the cases", "Reveal one step at a time.", PR(
+            ["Easy", "Congress orders sheriffs to run background checks. Valid?", ["Commandeering state officers", "Printz"], "No"],
+            ["Medium", "Congress withholds 5% of highway money unless the drinking age is 21. Valid?", ["Spending condition", "Related to highway safety, not coercive"], "Yes (Dole)"],
+            ["Medium", "Congress threatens all existing Medicaid funds unless states expand. Valid?", ["Too large a share of state budgets", "'Gun to the head'"], "Coercive (NFIB)"],
+            ["Hard", "A state legalizes marijuana; federal law bans it. Who wins in court, and why do states still matter?", ["Supremacy: federal law valid (Raich)", "But no commandeering: states needn't enforce federal law"], "Federal law controls; enforcement depends on federal resources"]
+          ), "Commandeering vs conditions."),
+          C("Debate", "Is federalism good for democracy?", DB(["Riker", "Federalism mainly protected slavery and segregation."], ["Defenders", "Policy diversity, innovation, and local voice."], ["Empiricists", "Effects depend on parties and institutions, not federal structure alone."]), "Context-dependent."),
+          C("Flashcards", "Spaced review cards.", FC(["Federalist No. 39", "Partly federal, partly national"], ["Printz (1997)", "No commandeering state officers"], ["Dole (1987)", "Conditional spending OK"], ["Marble cake", "Cooperative federalism (Grodzins)"]), "Federalism."),
+        ],
+        quiz: [
+          q("The anti-commandeering doctrine comes from…", ["McCulloch", "Printz and New York", "Marbury", "Brown"], 1, "1990s cases."),
+          q("'Marble cake' describes…", ["dual federalism", "cooperative federalism", "confederation", "unitary state"], 1, "Grodzins."),
+          q("Dole allowed…", ["commandeering", "conditional grants", "secession", "nullification"], 1, "Drinking age."),
+        ],
+        links: [["gov-conlaw", "The enumerated powers at stake."], ["hist-civil", "States' rights and the Civil War."], ["g-democ", "Greek leagues as early federations."]],
+        refs: ["Hamilton, Alexander, James Madison & John Jay. The Federalist. New York, 1788.", "Grodzins, Morton. The American System: A New View of Government in the United States. Rand McNally, 1966.", "Riker, William H. Federalism: Origin, Operation, Significance. Little, Brown, 1964.", "New York v. United States, 505 U.S. 144 (1992).", "Printz v. United States, 521 U.S. 898 (1997).", "South Dakota v. Dole, 483 U.S. 203 (1987)."],
+      },
       { id: "gov-elec", title: "Elections & Participation", sub: "How citizens shape government", outline: ["538 electors, 270 to win [1]", "Primaries and caucuses", "Parties, interest groups, PACs; Citizens United (2010)", "Voter turnout"] },
       { id: "gov-policy", title: "Ideology & Policy", sub: "What government should do", outline: ["Liberal, conservative, libertarian [1]", "Political socialization", "Fiscal vs monetary policy", "Agenda → enactment → implementation"] },
       {
@@ -2843,12 +3055,6 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "Dalton, John. A New System of Chemical Philosophy. Manchester, 1808."
 ]
 },
-"chem-thermo": {
-"refs": [
-"Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
-"Atkins, Peter & Julio de Paula. Atkins' Physical Chemistry. Oxford University Press."
-]
-},
 "chem-eq": {
 "refs": [
 "Brown, Theodore L., et al. Chemistry: The Central Science. 14th ed. Pearson, 2017.",
@@ -2880,12 +3086,6 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "Alberts, Bruce, et al. Molecular Biology of the Cell. 6th ed. Garland Science, 2015."
 ]
 },
-"bio-gen": {
-"refs": [
-"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
-"Mendel, Gregor. \"Versuche über Pflanzen-Hybriden.\" Verhandlungen des naturforschenden Vereines in Brünn 4 (1866): 3–47."
-]
-},
 "bio-evo": {
 "refs": [
 "Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
@@ -2899,12 +3099,6 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 ]
 },
 "bio-eco": {
-"refs": [
-"Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
-"Clark, Mary Ann, Matthew Douglas & Jung Choi. Biology 2e. OpenStax, 2018."
-]
-},
-"bio-phys": {
 "refs": [
 "Urry, Lisa A., et al. Campbell Biology. 11th ed. Pearson, 2017.",
 "Clark, Mary Ann, Matthew Douglas & Jung Choi. Biology 2e. OpenStax, 2018."
@@ -2935,12 +3129,6 @@ const META: Record<string, { tier?: number; links?: [string, string][]; refs?: s
 "refs": [
 "Constitution of the United States (1787).",
 "Hamilton, Alexander, James Madison & John Jay. The Federalist. New York, 1788."
-]
-},
-"gov-courts": {
-"refs": [
-"Constitution of the United States (1787).",
-"Marbury v. Madison, 5 U.S. 137 (1803)."
 ]
 },
 "gov-elec": {
